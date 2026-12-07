@@ -64,8 +64,8 @@ class hhPlayer : public idPlayer {
 	CLASS_PROTOTYPE(hhPlayer);
 
 public:
-	weaponInfo_t				weaponInfo[15];
-	weaponInfo_t				altWeaponInfo[15];
+	weaponInfo_t				weaponInfo[MAX_WEAPONS];	// d3weapons: was 15
+	weaponInfo_t				altWeaponInfo[MAX_WEAPONS];
 	float						lighterTemperature;			// Temp of the lighter.  0 = cold, 1 = too hot to use
 	renderLight_t				lighter;					// lighter
 	int							lighterHandle;
@@ -367,6 +367,7 @@ public:
 	void				SelectEtherealWeapon();
 	void				PutawayEtherealWeapon();
 	bool				SkipWeapon( int weaponNum ) const;
+	virtual int			ResolveWeaponKey( int key );	// d3weapons
 	hhWeapon*			SpawnWeapon( const char* name );
 	virtual bool		InGUIMode( );	// nla
 	void				CL_UpdateProgress(bool bBar, float value, int state);

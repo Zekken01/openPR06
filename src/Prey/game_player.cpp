@@ -870,24 +870,33 @@ void hhPlayer::UpdateHudAmmo(idUserInterface *_hud) {
 		rover = 0;
 	}
 
-	if (rover) {
+	// d3weapons: a second rover publishes the slots past Prey's nine (the Doom 3
+	// weapons) for the weapon bar's second row.
+	static int extraRover = 9;
+	if ( ++extraRover >= MAX_WEAPONS ) {
+		extraRover = 10;
+	}
+	const int hudSlots[2] = { rover, extraRover };
+	for ( int hudSlot = 0; hudSlot < 2; hudSlot++ ) {
+	const int slot = hudSlots[ hudSlot ];
+	if (slot) {
 		bool bHeld = false;
 		ammoPct = 0.0f;
 		altPct = 0.0f;
-		ammoType = weaponInfo[rover].ammoType;
-		altAmmoType = altWeaponInfo[rover].ammoType;
+		ammoType = weaponInfo[slot].ammoType;
+		altAmmoType = altWeaponInfo[slot].ammoType;
 		ammo = inventory.ammo[ammoType];
 		altAmmo = inventory.ammo[altAmmoType];
 		ammoLow = false;
 		altAmmoLow = false;
 
-		if ( inventory.weapons & ( 1 << rover ) ) {
+		if ( inventory.weapons & ( 1 << slot ) ) {
 			// have this weapon
 			bHeld = true;
-			ammoPct = ammo / weaponInfo[rover].ammoMax;
-			altPct = altAmmo / altWeaponInfo[rover].ammoMax;
-			ammoLow = ammo > 0 && ammo <= weaponInfo[rover].ammoLow;
-			altAmmoLow = altAmmo > 0 && altAmmo <= altWeaponInfo[rover].ammoLow;
+			ammoPct = weaponInfo[slot].ammoMax > 0 ? ammo / weaponInfo[slot].ammoMax : 0.0f;
+			altPct = altWeaponInfo[slot].ammoMax > 0 ? altAmmo / altWeaponInfo[slot].ammoMax : 0.0f;
+			ammoLow = ammo > 0 && ammo <= weaponInfo[slot].ammoLow;
+			altAmmoLow = altAmmo > 0 && altAmmo <= altWeaponInfo[slot].ammoLow;
 		}
 
 		// Spirit ammo doesn't display in a bar
@@ -901,13 +910,14 @@ void hhPlayer::UpdateHudAmmo(idUserInterface *_hud) {
 			altPct = 0.0f;
 		}
 
-		_hud->SetStateBool (va("weapon%d_held", rover), bHeld);
-		_hud->SetStateBool (va("weapon%d_ammolow", rover), ammoLow);
-		_hud->SetStateBool (va("weapon%d_altammolow", rover), altAmmoLow);
-		_hud->SetStateFloat(va("weapon%d_ammo", rover), ammoPct);
-		_hud->SetStateFloat(va("weapon%d_altammo", rover), altPct);
-		_hud->SetStateBool (va("weapon%d_ammoempty", rover), ammoType != 0 && ammo == 0 && altAmmo == 0);
+		_hud->SetStateBool (va("weapon%d_held", slot), bHeld);
+		_hud->SetStateBool (va("weapon%d_ammolow", slot), ammoLow);
+		_hud->SetStateBool (va("weapon%d_altammolow", slot), altAmmoLow);
+		_hud->SetStateFloat(va("weapon%d_ammo", slot), ammoPct);
+		_hud->SetStateFloat(va("weapon%d_altammo", slot), altPct);
+		_hud->SetStateBool (va("weapon%d_ammoempty", slot), ammoType != 0 && ammo == 0 && altAmmo == 0);
 	}
+	}	// d3weapons: hudSlots
 
 	// Update the current weapon's ammo status
 	bool bDisallowAmmoBars = false;
@@ -925,7 +935,7 @@ void hhPlayer::UpdateHudAmmo(idUserInterface *_hud) {
 		bDisallowAmmoBars = true;
 	}
 	else {
-		if (currentWeapon >= 0 && currentWeapon < 15) {
+		if (currentWeapon >= 0 && currentWeapon < MAX_WEAPONS) {
 			ammoType = weaponInfo[currentWeapon].ammoType;
 			altAmmoType = altWeaponInfo[currentWeapon].ammoType;
 			ammo = inventory.ammo[ammoType];
@@ -1405,6 +1415,45 @@ void hhPlayer::PrevWeapon( void ) {
 hhPlayer::SkipWeapon
 ===============
 */
+/*
+===============
+hhPlayer::ResolveWeaponKey
+
+d3weapons: a number key can hold several weapons. "weapon<N>_key" names the
+key slot N answers to (default: its own number). A key press steps to the
+next carried, usable weapon on that key after the one being held.
+===============
+*/
+int hhPlayer::ResolveWeaponKey( int key ) {
+	int group[ MAX_WEAPONS ];
+	int count = 0;
+	for ( int w = 1; w < MAX_WEAPONS; w++ ) {
+		if ( spawnArgs.GetInt( va( "weapon%d_key", w ), va( "%d", w ) ) != key ) {
+			continue;
+		}
+		const char *weap = spawnArgs.GetString( va( "def_weapon%d", w ) );
+		if ( !weap[0] || !( inventory.weapons & ( 1 << w ) ) ) {
+			continue;
+		}
+		if ( !( weaponFlags & ( 1 << ( w - 1 ) ) ) || SkipWeapon( w ) ) {
+			continue;
+		}
+		if ( !inventory.HasAmmo( weap ) && !inventory.HasAltAmmo( weap ) && !spawnArgs.GetBool( va( "weapon%d_allowempty", w ) ) ) {
+			continue;
+		}
+		group[ count++ ] = w;
+	}
+	if ( count == 0 ) {
+		return key;
+	}
+	for ( int i = 0; i < count; i++ ) {
+		if ( group[ i ] == idealWeapon ) {
+			return group[ ( i + 1 ) % count ];
+		}
+	}
+	return group[ 0 ];
+}
+
 bool hhPlayer::SkipWeapon( int weaponNum ) const {
 	//No bow if not in spirit mode
 	return !IsSpiritOrDeathwalking() && weaponNum == spawnArgs.GetInt("spirit_weapon");
@@ -6851,7 +6900,7 @@ bool hhPlayer::ServerReceiveEvent( int event, int time, const idBitMsg &msg ) {
 	// client->server events
 	switch( event ) {
 		case EVENT_IMPULSE: {
-			int impulse = msg.ReadBits( 6 );
+			int impulse = msg.ReadBits( 8 );	// d3weapons: was 6
 			PerformImpulse(impulse);
 			if (vehicleInterfaceLocal.ControllingVehicle()) {
 				hhVehicle *veh = vehicleInterfaceLocal.GetVehicle();
@@ -7293,8 +7342,8 @@ void hhPlayer::Event_DDAHeartBeat() {
 //================
 void hhPlayer::Save( idSaveGame *savefile ) const {
 	// Public vars
-	savefile->Write(weaponInfo, sizeof(weaponInfo_t)*15);
-	savefile->Write(altWeaponInfo, sizeof(weaponInfo_t)*15);
+	savefile->Write(weaponInfo, sizeof(weaponInfo_t)*MAX_WEAPONS);
+	savefile->Write(altWeaponInfo, sizeof(weaponInfo_t)*MAX_WEAPONS);
 	savefile->WriteFloat( lighterTemperature );
 	savefile->WriteRenderLight( lighter );
 	//HUMANHEAD PCF mdl 05/04/06 - Don't save light handles
@@ -7408,8 +7457,8 @@ void hhPlayer::Save( idSaveGame *savefile ) const {
 //================
 void hhPlayer::Restore( idRestoreGame *savefile ) {
 	// Public vars
-	savefile->Read(weaponInfo, sizeof(weaponInfo_t)*15);
-	savefile->Read(altWeaponInfo, sizeof(weaponInfo_t)*15);
+	savefile->Read(weaponInfo, sizeof(weaponInfo_t)*MAX_WEAPONS);
+	savefile->Read(altWeaponInfo, sizeof(weaponInfo_t)*MAX_WEAPONS);
 	savefile->ReadFloat( lighterTemperature );
 	savefile->ReadRenderLight( lighter );
 	//HUMANHEAD PCF mdl 05/04/06 - Don't save light handles
@@ -7664,6 +7713,8 @@ void hhPlayer::SetupWeaponFlags( void ) {
 	if ( weaponFlags == 0 ) {
 		// Allow all weapons by default
 		weaponFlags = -1;
+	} else {
+		weaponFlags |= ~0x7FFF;	// d3weapons: slots 16 and up are never map-disabled
 	}
 }
 
@@ -9361,10 +9412,10 @@ void hhPlayer::SetupWeaponInfo() {
 	const char *ammoName = NULL;
 	float maxAmmo;
 
-	memset(weaponInfo, 0, sizeof(weaponInfo_t)*15);
-	memset(altWeaponInfo, 0, sizeof(weaponInfo_t)*15);
+	memset(weaponInfo, 0, sizeof(weaponInfo_t)*MAX_WEAPONS);
+	memset(altWeaponInfo, 0, sizeof(weaponInfo_t)*MAX_WEAPONS);
 
-	for (int ix=0; ix<15; ix++) {
+	for (int ix=0; ix<MAX_WEAPONS; ix++) {
 		const char *weaponClassName = spawnArgs.GetString( va( "def_weapon%d", ix ), NULL );
 		if ( weaponClassName && *weaponClassName ) {
 

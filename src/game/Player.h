@@ -27,7 +27,8 @@ const int	LAND_RETURN_TIME = 300;
 const int	FOCUS_TIME = 200;		//HUMANHEAD bjk
 const int	FOCUS_GUI_TIME = 300;	//HUMANHEAD bjk
 
-const int MAX_WEAPONS = 16;
+const int MAX_WEAPONS = 28;	// d3weapons: was 16
+const int IMPULSE_WEAPON_DIRECT = 64;	// d3weapons: impulse 64 + N selects weapon N
 
 // openPR06: retail set this true, so no multiplayer player cast a shadow. Players
 // cast shadows in both modes; g_showPlayerShadow decides whether your own shows
@@ -412,6 +413,7 @@ public:
 	bool					CanShowWeaponViewmodel( void ) const;
 
 	void					AddAIKill( void );
+	virtual int				ResolveWeaponKey( int key ) { return key; }	// d3weapons
 
 	virtual bool			HandleSingleGuiCommand( idEntity *entityGui, idLexer *src );
 	bool					GuiActive( void ) { return focusGUIent != NULL; }

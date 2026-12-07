@@ -27,7 +27,7 @@ typedef enum {
 } weaponStatus_t;
 
 typedef int ammo_t;
-static const int AMMO_NUMTYPES = 16;
+static const int AMMO_NUMTYPES = 32;	// d3weapons: was 16
 
 class idPlayer;
 

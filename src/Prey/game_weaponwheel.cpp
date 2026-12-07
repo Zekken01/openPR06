@@ -33,6 +33,14 @@ held control does to the usercmd (the masked buttons, the held view, the
 weapon impulses taken by the wheel) is decided from the usercmd itself, so
 a server and its clients agree.
 
+d3weapons: the wheel has a second, outer ring for the Doom 3 weapons. The
+player's "weaponwheel_outer" lists its weapon numbers clockwise from the
+top; the selector picks the inner ring inside WHEEL_RING_SPLIT and the outer
+ring beyond it. Slots 0-6 are the inner ring, 7 and up the outer. A slot key
+steps through the slots whose weapon answers to it ("weapon<N>_key"), and
+the release equips through IMPULSE_WEAPON_DIRECT + N, so the wheel's choice
+is the weapon equipped even where several share a key.
+
 ===========================================================================
 */
 
@@ -42,10 +50,14 @@ a server and its clients agree.
 #include "prey_local.h"
 
 static const char *const	WHEEL_GUI				= "guis/hud/weapon_wheel.rui";
-static const int			WHEEL_SLOTS				= 7;		// def_weapon1..7, wrench to launcher
+static const int			WHEEL_SLOTS				= 7;		// the inner ring: def_weapon1..7, wrench to launcher
+static const int			WHEEL_OUTER_MAX			= 12;		// d3weapons: the outer ring, as the document draws it
 static const int			WHEEL_TAP_MSEC			= 180;
-static const float			WHEEL_CURSOR_RADIUS		= 118.0f;	// the selector's travel, in its own units
-static const float			WHEEL_DOCUMENT_RIM		= 228.0f;	// the tiles' outer edge in the document, dp
+static const float			WHEEL_CURSOR_RADIUS		= 118.0f;	// the inner ring's rim, in the selector's own units
+static const float			WHEEL_DOCUMENT_RIM		= 228.0f;	// the inner tiles' outer edge in the document, dp
+static const float			WHEEL_OUTER_RIM			= WHEEL_CURSOR_RADIUS * 338.0f / WHEEL_DOCUMENT_RIM;	// the outer tiles' edge, 338 dp
+static const float			WHEEL_RING_SPLIT		= WHEEL_CURSOR_RADIUS * 236.0f / WHEEL_DOCUMENT_RIM;	// between the rings, 236 dp
+static const float			WHEEL_RING_HYSTERESIS	= 5.0f;		// selector units either side of the split
 static const float			WHEEL_MOUSE_SCALE		= 0.70f;	// selector units per mouse count
 static const float			WHEEL_DEADZONE_POINTER	= 32.0f;
 static const float			WHEEL_DEADZONE_CLASSIC	= 24.0f;
@@ -55,8 +67,8 @@ static const float			WHEEL_TIME_SCALE		= 0.18f;	// single player, fully open
 static const float			WHEEL_BLEND_IN			= 8.0f;		// per second
 static const float			WHEEL_BLEND_OUT			= 6.25f;
 static const float			WHEEL_BLEND_REDUCED		= 12.5f;	// both ways under reduced motion
-static const float			WHEEL_DOCUMENT_HALF		= 280.0f;	// the document's 560 dp square
-static const float			WHEEL_DOCUMENT_REACH	= 264.0f;	// its widest art from the centre, dp
+static const float			WHEEL_DOCUMENT_HALF		= 360.0f;	// d3weapons: the document's 720 dp square (was 560)
+static const float			WHEEL_DOCUMENT_REACH	= 352.0f;	// its widest art from the centre, dp (was 264)
 static const float			WHEEL_CANVAS_HEIGHT		= 720.0f;
 
 static float WheelLerp( float a, float b, float t ) {
@@ -102,11 +114,73 @@ static float WheelDeadzone( const usercmd_t &cmd ) {
 	return WheelCVarBool( "ui_radialStickActive" ) ? WHEEL_CURSOR_RADIUS * WHEEL_DEADZONE_STICK : WHEEL_DEADZONE_POINTER;
 }
 
-static void WheelBoundCursor( idVec2 &cursor ) {
+/*
+================
+d3weapons: the outer ring
+
+The outer ring's weapon numbers, clockwise from the top, from the player's
+"weaponwheel_outer" (numbers separated by spaces). Returns how many.
+================
+*/
+static int WheelOuterWeapons( const idDict &args, int weapons[WHEEL_OUTER_MAX] ) {
+	const char *s = args.GetString( "weaponwheel_outer" );
+	int count = 0;
+	while ( *s && count < WHEEL_OUTER_MAX ) {
+		while ( *s == ' ' || *s == '\t' || *s == ',' ) {
+			s++;
+		}
+		if ( *s < '0' || *s > '9' ) {
+			break;
+		}
+		int weaponNum = 0;
+		while ( *s >= '0' && *s <= '9' ) {
+			weaponNum = weaponNum * 10 + ( *s++ - '0' );
+		}
+		if ( weaponNum > 0 && weaponNum < MAX_WEAPONS ) {
+			weapons[count++] = weaponNum;
+		}
+	}
+	return count;
+}
+
+static int WheelOuterCount( const idDict &args ) {
+	int weapons[WHEEL_OUTER_MAX];
+	return WheelOuterWeapons( args, weapons );
+}
+
+// Every slot on the wheel: the inner ring, then the outer.
+static int WheelSlotCount( const idDict &args ) {
+	return WHEEL_SLOTS + WheelOuterCount( args );
+}
+
+// A slot's ring: its first slot and how many slots it holds.
+static void WheelRing( const idDict &args, int slot, int &base, int &count ) {
+	if ( slot >= WHEEL_SLOTS ) {
+		base = WHEEL_SLOTS;
+		count = Max( 1, WheelOuterCount( args ) );
+	} else {
+		base = 0;
+		count = WHEEL_SLOTS;
+	}
+}
+
+// A slot's direction, radians clockwise from the top.
+static float WheelSlotAngle( const idDict &args, int slot ) {
+	int base, count;
+	WheelRing( args, slot, base, count );
+	return ( slot - base ) * idMath::TWO_PI / count;
+}
+
+// How far the selector travels: the outer ring's rim when there is one.
+static float WheelCursorBound( const idDict &args ) {
+	return WheelOuterCount( args ) > 0 ? WHEEL_OUTER_RIM : WHEEL_CURSOR_RADIUS;
+}
+
+static void WheelBoundCursor( idVec2 &cursor, float bound ) {
 	// Held on the rim, so reversing starts back at once.
 	const float length = cursor.Length();
-	if ( length > WHEEL_CURSOR_RADIUS ) {
-		cursor *= WHEEL_CURSOR_RADIUS / length;
+	if ( length > bound ) {
+		cursor *= bound / length;
 	}
 }
 
@@ -148,6 +222,26 @@ void hhPlayer::PrecacheWeaponWheelMedia( void ) {
 	};
 	for ( int i = 0; i < WHEEL_SLOTS; i++ ) {
 		declManager->FindMaterial( va( "_retained/textures/interface/icons/%s", icons[i] ) );
+	}
+	// d3weapons: the outer ring's icons, "weaponwheel_icons" on player_base
+	const idDecl *decl = declManager->FindType( DECL_ENTITYDEF, "player_base", false );
+	const idDeclEntityDef *def = decl != NULL ? static_cast<const idDeclEntityDef *>( decl ) : NULL;
+	if ( def != NULL ) {
+		idStr list = def->dict.GetString( "weaponwheel_icons" );
+		int start = 0;
+		while ( start < list.Length() ) {
+			while ( start < list.Length() && list[start] == ' ' ) {
+				start++;
+			}
+			int end = start;
+			while ( end < list.Length() && list[end] != ' ' ) {
+				end++;
+			}
+			if ( end > start ) {
+				declManager->FindMaterial( va( "_retained/%s", list.Mid( start, end - start ).c_str() ) );
+			}
+			start = end;
+		}
 	}
 }
 
@@ -264,11 +358,26 @@ bool hhPlayer::WeaponWheelTakesImpulse( int impulse ) {
 }
 
 int hhPlayer::WeaponWheelSlotWeapon( int slot ) const {
-	return ( slot >= 0 && slot < WHEEL_SLOTS ) ? slot + 1 : -1;
+	if ( slot >= 0 && slot < WHEEL_SLOTS ) {
+		return slot + 1;
+	}
+	int weapons[WHEEL_OUTER_MAX];
+	const int outer = WheelOuterWeapons( spawnArgs, weapons );
+	return ( slot >= WHEEL_SLOTS && slot < WHEEL_SLOTS + outer ) ? weapons[slot - WHEEL_SLOTS] : -1;
 }
 
 int hhPlayer::WeaponWheelWeaponSlot( int weaponNum ) const {
-	return ( weaponNum >= 1 && weaponNum <= WHEEL_SLOTS ) ? weaponNum - 1 : -1;
+	if ( weaponNum >= 1 && weaponNum <= WHEEL_SLOTS ) {
+		return weaponNum - 1;
+	}
+	int weapons[WHEEL_OUTER_MAX];
+	const int outer = WheelOuterWeapons( spawnArgs, weapons );
+	for ( int i = 0; i < outer; i++ ) {
+		if ( weapons[i] == weaponNum ) {
+			return WHEEL_SLOTS + i;
+		}
+	}
+	return -1;
 }
 
 bool hhPlayer::WeaponWheelSlotOwned( int slot ) {
@@ -312,7 +421,8 @@ int hhPlayer::GetWeaponWheelDefaultSlot( void ) {
 	if ( WeaponWheelSlotOwned( current ) ) {
 		return current;
 	}
-	for ( int slot = 0; slot < WHEEL_SLOTS; slot++ ) {
+	const int total = WheelSlotCount( spawnArgs );
+	for ( int slot = 0; slot < total; slot++ ) {
 		if ( WeaponWheelSlotOwned( slot ) ) {
 			return slot;
 		}
@@ -330,13 +440,26 @@ its edges so the selection does not flicker on a boundary.
 ================
 */
 int hhPlayer::GetWeaponWheelSlotAtAngle( float angle ) {
-	const float slice = idMath::TWO_PI / WHEEL_SLOTS;
-	const int slot = static_cast<int>( angle / slice + 0.5f ) % WHEEL_SLOTS;
+	// d3weapons: the selector's distance picks the ring, with a little
+	// hysteresis across the split so the choice does not flicker on it.
+	const int outerCount = WheelOuterCount( spawnArgs );
+	const float reach = wheelCursor.Length();
+	bool outer = outerCount > 0 && reach >= WHEEL_RING_SPLIT;
+	if ( outerCount > 0 && WeaponWheelSlotOwned( wheelSlot ) ) {
+		const bool currentOuter = wheelSlot >= WHEEL_SLOTS;
+		if ( currentOuter != outer && idMath::Fabs( reach - WHEEL_RING_SPLIT ) < WHEEL_RING_HYSTERESIS ) {
+			outer = currentOuter;
+		}
+	}
+	const int base = outer ? WHEEL_SLOTS : 0;
+	const int count = outer ? outerCount : WHEEL_SLOTS;
+	const float slice = idMath::TWO_PI / count;
+	const int slot = base + static_cast<int>( angle / slice + 0.5f ) % count;
 	if ( !WeaponWheelSlotOwned( slot ) ) {
 		return wheelSlot;
 	}
-	if ( WeaponWheelSlotOwned( wheelSlot ) ) {
-		const float delta = idMath::Fabs( WheelNormalize( angle - wheelSlot * slice ) );
+	if ( WeaponWheelSlotOwned( wheelSlot ) && wheelSlot >= base && wheelSlot < base + count ) {
+		const float delta = idMath::Fabs( WheelNormalize( angle - ( wheelSlot - base ) * slice ) );
 		if ( delta <= slice * 0.5f + WHEEL_HYSTERESIS ) {
 			return wheelSlot;
 		}
@@ -357,14 +480,29 @@ bool hhPlayer::HandleWeaponWheelImpulse( int impulse ) {
 	if ( !wheelActive || entityNumber != gameLocal.localClientNum ) {
 		return false;
 	}
+	const int total = WheelSlotCount( spawnArgs );
 	int slot = -1;
 	if ( impulse >= IMPULSE_1 && impulse <= IMPULSE_12 ) {
-		slot = WeaponWheelWeaponSlot( impulse );
+		// d3weapons: the key steps through the slots whose weapon answers to
+		// it ("weapon<N>_key"), in the wheel's order, from the current choice.
+		const int currentWeapon = WeaponWheelSlotWeapon( wheelSlot );
+		const bool onKey = currentWeapon > 0 &&
+			spawnArgs.GetInt( va( "weapon%d_key", currentWeapon ), va( "%d", currentWeapon ) ) == impulse;
+		const int from = onKey ? wheelSlot + 1 : 0;
+		for ( int i = 0; i < total; i++ ) {
+			const int candidate = ( from + i ) % total;
+			const int weaponNum = WeaponWheelSlotWeapon( candidate );
+			if ( weaponNum > 0 && spawnArgs.GetInt( va( "weapon%d_key", weaponNum ), va( "%d", weaponNum ) ) == impulse &&
+				 WeaponWheelSlotOwned( candidate ) ) {
+				slot = candidate;
+				break;
+			}
+		}
 	} else if ( impulse == IMPULSE_14 || impulse == IMPULSE_15 ) {
-		const int step = impulse == IMPULSE_14 ? 1 : WHEEL_SLOTS - 1;
+		const int step = impulse == IMPULSE_14 ? 1 : total - 1;
 		const int from = wheelSlot >= 0 ? wheelSlot : 0;
-		for ( int i = 1; i <= WHEEL_SLOTS; i++ ) {
-			const int candidate = ( from + step * i ) % WHEEL_SLOTS;
+		for ( int i = 1; i <= total; i++ ) {
+			const int candidate = ( from + step * i ) % total;
 			if ( WeaponWheelSlotOwned( candidate ) ) {
 				slot = candidate;
 				break;
@@ -379,9 +517,15 @@ bool hhPlayer::HandleWeaponWheelImpulse( int impulse ) {
 	wheelSlot = slot;
 	// A selector out on the ring turns to the choice, or its angle would
 	// take the selection straight back; one in the dead zone stays there.
-	const float reach = wheelCursor.Length();
+	// d3weapons: it also moves onto the choice's ring.
+	float reach = wheelCursor.Length();
 	if ( reach > WheelDeadzone( usercmd ) ) {
-		const float angle = slot * idMath::TWO_PI / WHEEL_SLOTS;
+		if ( slot >= WHEEL_SLOTS ) {
+			reach = Max( reach, WHEEL_RING_SPLIT + 2.0f * WHEEL_RING_HYSTERESIS );
+		} else if ( WheelOuterCount( spawnArgs ) > 0 ) {
+			reach = Min( reach, WHEEL_RING_SPLIT - 2.0f * WHEEL_RING_HYSTERESIS );
+		}
+		const float angle = WheelSlotAngle( spawnArgs, slot );
 		wheelCursor.Set( idMath::Sin( angle ) * reach, -idMath::Cos( angle ) * reach );
 	}
 	// A choice made with a control is deliberate: show the wheel at once,
@@ -413,21 +557,23 @@ void hhPlayer::AdvanceWeaponWheelCursor( void ) {
 	wheelLastMouseY = usercmd.my;
 	wheelLastAngles = angles;
 
+	// d3weapons: a stick or finger at full reach points at the outer ring
+	const float bound = WheelCursorBound( spawnArgs );
 	wheelCursor.x += mouseDx * WHEEL_MOUSE_SCALE;
 	wheelCursor.y += mouseDy * WHEEL_MOUSE_SCALE;
 	if ( WheelCVarBool( "ui_radialTouchActive" ) ) {
-		wheelCursor.x = WheelCVarFloat( "ui_radialTouchX", 0.0f ) * WHEEL_CURSOR_RADIUS;
-		wheelCursor.y = WheelCVarFloat( "ui_radialTouchY", 0.0f ) * WHEEL_CURSOR_RADIUS;
+		wheelCursor.x = WheelCVarFloat( "ui_radialTouchX", 0.0f ) * bound;
+		wheelCursor.y = WheelCVarFloat( "ui_radialTouchY", 0.0f ) * bound;
 	} else if ( mouseDx == 0 && mouseDy == 0 && WheelPointsByDirection( usercmd ) ) {
-		wheelCursor.x = WheelCVarFloat( "ui_radialStickX", 0.0f ) * WHEEL_CURSOR_RADIUS;
-		wheelCursor.y = WheelCVarFloat( "ui_radialStickY", 0.0f ) * WHEEL_CURSOR_RADIUS;
+		wheelCursor.x = WheelCVarFloat( "ui_radialStickX", 0.0f ) * bound;
+		wheelCursor.y = WheelCVarFloat( "ui_radialStickY", 0.0f ) * bound;
 	} else if ( mouseDx == 0 && mouseDy == 0 && ( trackedAim || !WheelCVarBool( "ui_retained" ) ) ) {
 		const float sensitivity = idMath::ClampFloat( 0.25f, 16.0f, WheelCVarFloat( "in_weaponWheelSensitivity", 4.0f ) );
 		// Turning right lowers the yaw; the selector's x grows to the right.
 		wheelCursor.x -= lookDx * sensitivity;
 		wheelCursor.y += lookDy * sensitivity;
 	}
-	WheelBoundCursor( wheelCursor );
+	WheelBoundCursor( wheelCursor, bound );
 }
 
 void hhPlayer::ResetWeaponWheel( bool instant ) {
@@ -606,9 +752,11 @@ void hhPlayer::UpdateWeaponWheel( void ) {
 			weaponWheelAmmo_t ammo;
 			GetWeaponWheelAmmo( slot, ammo );
 			if ( !ammo.empty ) {
-				// The ordinary weapon impulse: a multiplayer client predicts it
+				// The ordinary impulse path: a multiplayer client predicts it
 				// and sends it to the server as a weapon key would.
-				PerformImpulse( weaponNum );
+				// d3weapons: the direct impulse, so a key shared by several
+				// weapons cannot step past the one chosen here.
+				PerformImpulse( IMPULSE_WEAPON_DIRECT + weaponNum );
 			}
 		}
 	}
@@ -676,6 +824,8 @@ void hhPlayer::DrawWeaponWheel( void ) {
 	wheelGui->SetStateFloat( "offset", idMath::ClampFloat( -reach, reach, requested ) );
 	wheelGui->SetStateFloat( "fit", fit );
 	wheelGui->SetStateInt( "selected", Max( 0, wheelSlot ) );
+	// d3weapons: the hub's pointer turns to the choice on either ring
+	wheelGui->SetStateFloat( "angle", RAD2DEG( WheelSlotAngle( spawnArgs, Max( 0, wheelSlot ) ) ) );
 	const int previousSlot = WeaponWheelWeaponSlot( wheelPreviousWeapon );
 	wheelGui->SetStateInt( "previous", WeaponWheelSlotOwned( previousSlot ) ? previousSlot : -1 );
 	wheelGui->SetStateBool( "mp", gameLocal.isMultiplayer );
@@ -685,7 +835,8 @@ void hhPlayer::DrawWeaponWheel( void ) {
 	wheelGui->SetStateFloat( "cursorY", wheelCursor.y * rim );
 	// The dot shows once the mouse moves it off the hub, where the name is.
 	wheelGui->SetStateBool( "cursorShown", wheelActive && !WheelPointsByDirection( usercmd ) && wheelCursor.Length() >= 1.0f );
-	for ( int slot = 0; slot < WHEEL_SLOTS; slot++ ) {
+	const int total = WheelSlotCount( spawnArgs );
+	for ( int slot = 0; slot < total; slot++ ) {
 		weaponWheelAmmo_t ammo;
 		GetWeaponWheelAmmo( slot, ammo );
 		const bool owned = WeaponWheelSlotOwned( slot );
@@ -738,7 +889,7 @@ void hhPlayer::DebugWeaponWheel( const idCmdArgs &args ) {
 		wheelCanceled = false;
 		UpdateWeaponWheel();
 	} else if ( action == "slot" && args.Argc() > 2 && wheelDebug ) {
-		const int slot = idMath::ClampInt( 0, WHEEL_SLOTS - 1, atoi( args.Argv( 2 ) ) );
+		const int slot = idMath::ClampInt( 0, WheelSlotCount( spawnArgs ) - 1, atoi( args.Argv( 2 ) ) );
 		if ( WeaponWheelSlotOwned( slot ) ) {
 			wheelSlot = slot;
 		}
@@ -746,7 +897,7 @@ void hhPlayer::DebugWeaponWheel( const idCmdArgs &args ) {
 		// The selector at a point in its own units (rim 118), choosing as the
 		// mouse would.
 		wheelCursor.Set( static_cast<float>( atof( args.Argv( 2 ) ) ), static_cast<float>( atof( args.Argv( 3 ) ) ) );
-		WheelBoundCursor( wheelCursor );
+		WheelBoundCursor( wheelCursor, WheelCursorBound( spawnArgs ) );
 		if ( wheelCursor.Length() > WheelDeadzone( usercmd ) ) {
 			float angle = atan2f( wheelCursor.x, -wheelCursor.y );
 			if ( angle < 0.0f ) {
@@ -763,7 +914,7 @@ void hhPlayer::DebugWeaponWheel( const idCmdArgs &args ) {
 	} else if ( action == "cancel" ) {
 		ResetWeaponWheel( true );
 	} else if ( action == "empty" && args.Argc() > 2 ) {
-		const int weaponNum = WeaponWheelSlotWeapon( idMath::ClampInt( 0, WHEEL_SLOTS - 1, atoi( args.Argv( 2 ) ) ) );
+		const int weaponNum = WeaponWheelSlotWeapon( idMath::ClampInt( 0, WheelSlotCount( spawnArgs ) - 1, atoi( args.Argv( 2 ) ) ) );
 		inventory.ammo[weaponInfo[weaponNum].ammoType] = 0;
 		inventory.ammo[altWeaponInfo[weaponNum].ammoType] = 0;
 	} else if ( action != "probe" && action.Length() ) {

@@ -1248,7 +1248,7 @@ void hhVehicle::DoPlayerImpulse(int impulse) {
 		assert( pl->entityNumber == gameLocal.localClientNum );
 		msg.Init( msgBuf, sizeof( msgBuf ) );
 		msg.BeginWriting();
-		msg.WriteBits( impulse, 6 );
+		msg.WriteBits( impulse, 8 );	// d3weapons: was 6
 		pl->ClientSendEvent( hhPlayer::EVENT_IMPULSE, &msg );
 	}
 

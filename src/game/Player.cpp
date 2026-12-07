@@ -4549,14 +4549,19 @@ void idPlayer::PerformImpulse( int impulse ) {
 		assert( entityNumber == gameLocal.localClientNum );
 		msg.Init( msgBuf, sizeof( msgBuf ) );
 		msg.BeginWriting();
-		msg.WriteBits( impulse, 6 );
+		msg.WriteBits( impulse, 8 );	// d3weapons: was 6
 		ClientSendEvent( EVENT_IMPULSE, &msg );
 	}
 
 	//HUMANHEAD rww - changed from IMPULSE_0 to IMPULSE_1.
 	//IMPULSE_0 for doom3 was fists, but for us it is "no weapon" (not selectable)
 	if ( impulse >= IMPULSE_1 && impulse <= IMPULSE_12 ) {
-		SelectWeapon( impulse, false );
+		SelectWeapon( ResolveWeaponKey( impulse ), false );	// d3weapons
+		return;
+	}
+	// d3weapons: 64 + N selects weapon N itself
+	if ( impulse > IMPULSE_WEAPON_DIRECT && impulse < IMPULSE_WEAPON_DIRECT + MAX_WEAPONS ) {
+		SelectWeapon( impulse - IMPULSE_WEAPON_DIRECT, false );
 		return;
 	}
 
@@ -6358,7 +6363,23 @@ idPlayer::AddAIKill
 =============
 */
 void idPlayer::AddAIKill( void ) {
-// HUMANHEAD pdm: not used
+	// d3weapons: each kill adds a soul to a carried soul cube
+	const int cubeSlot = spawnArgs.GetInt( "soulcube_weapon", "0" );
+	if ( cubeSlot <= 0 || cubeSlot >= MAX_WEAPONS || !( inventory.weapons & ( 1 << cubeSlot ) ) ) {
+		return;
+	}
+	const int ammoIndex = inventory.AmmoIndexForAmmoClass( "ammo_souls" );
+	if ( ammoIndex <= 0 ) {
+		return;
+	}
+	const int maxSouls = inventory.MaxAmmoForAmmoClass( this, "ammo_souls" );
+	if ( inventory.ammo[ ammoIndex ] >= maxSouls ) {
+		return;
+	}
+	inventory.ammo[ ammoIndex ]++;
+	if ( inventory.ammo[ ammoIndex ] == maxSouls ) {
+		StartSound( "snd_soulcube_ready", SND_CHANNEL_ANY, 0, false, NULL );
+	}
 }
 
 /*
@@ -7118,7 +7139,7 @@ bool idPlayer::ServerReceiveEvent( int event, int time, const idBitMsg &msg ) {
 	// client->server events
 	switch( event ) {
 		case EVENT_IMPULSE: {
-			PerformImpulse( msg.ReadBits( 6 ) );
+			PerformImpulse( msg.ReadBits( 8 ) );	// d3weapons: was 6
 			return true;
 		}
 		default: {
