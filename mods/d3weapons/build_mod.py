@@ -5,7 +5,7 @@ The mod's defs and scripts live in content/. They name Doom 3 assets with
 placeholders such as @snd:player_pistol_fire@ or @model:viewmodel_pistol@.
 This script resolves each placeholder against the Doom 3 pk4s, follows every
 dependency (model decl -> md5 files -> materials -> images, sound shaders ->
-sound files, particles -> materials ...), renames anything whose name or path
+sound files, particles -> materials, guis -> materials and fonts ...), renames anything whose name or path
 Prey already uses, and writes two pk4s plus the game module into the mod folder.
 
 Nothing from Doom 3 is stored in this project: it is read from the Doom 3
@@ -286,6 +286,7 @@ class Resolver:
         self.out_decls = {"material": {}, "table": {}, "sound": {}, "particle": {}, "skin": {}, "model": {}}
         self.done = {}  # (kind, lowername) -> final name
         self.missing = []
+        self.d3_strings = None  # Doom 3 #str_ id -> English text, read on first use
 
     # -- naming --------------------------------------------------------------
     def prey_has(self, dtype, name):
@@ -307,6 +308,14 @@ class Resolver:
             self.missing.append(f"file {path}")
             self.done[key] = path
             return path
+        if src.endswith(SOUND_EXTS):
+            # the engine swaps a sound's last extension when it probes, so a
+            # name with a second dot (rocket_launcher_reload.st.ogg) is never
+            # found: rename it without the inner dot
+            folder, _, base = final.rpartition("/")
+            stem, ext = base.rsplit(".", 1)
+            if "." in stem:
+                final = folder + "/" + stem.replace(".", "_") + "." + ext
         if src in self.prey_files:
             final = "d3w/" + final
         self.done[key] = final
@@ -319,6 +328,72 @@ class Resolver:
             data = lwo_rewrite_tags(data, mapping)
         self.files[final] = data
         return final
+
+    def gui(self, path):
+        """Import a Doom 3 gui with the materials, images and fonts it names.
+
+        Returns the path it will have in the mod.
+        """
+        key = ("gui", path.lower().replace("\\", "/"))
+        if key in self.done:
+            return self.done[key]
+        src = key[1]
+        if not self.d3.has(src):
+            self.missing.append(f"gui {path}")
+            self.done[key] = path
+            return path
+        final = path.replace("\\", "/")
+        if src in self.prey_files:
+            final = "d3w/" + final
+        self.done[key] = final
+        text = self.d3.read(src).decode("latin-1")
+        materials = self.d3decls.get("material", {})
+        edits = []
+        for m in re.finditer(r'"([^"\n]*)"', text):
+            v = m.group(1)
+            low = v.lower().replace("\\", "/")
+            if low.startswith("#str_"):
+                # Doom 3's string ids aren't in Prey's tables: use the text
+                new = self.d3_string(v)
+                if new != v:
+                    edits.append((m.start(1), m.end(1), new))
+            elif low.startswith("fonts/"):
+                self.font(low)
+            elif "/" in low and (dkey(v) in materials or low in self.d3_images):
+                new = self.material(v)
+                if new != v:
+                    edits.append((m.start(1), m.end(1), new))
+        self.files[final] = apply_edits(text, edits).encode("latin-1")
+        return final
+
+    def d3_string(self, sid):
+        """The English text of a Doom 3 #str_ id, or the id when it isn't found."""
+        if self.d3_strings is None:
+            self.d3_strings = {}
+            if self.d3.has("strings/english.lang"):
+                text = self.d3.read("strings/english.lang").decode("latin-1")
+                self.d3_strings = {k.lower(): v for k, v in re.findall(r'"(#str_\d+)"\s+"([^"]*)"', text)}
+        if sid.lower() not in self.d3_strings:
+            self.missing.append(f"string {sid}")
+            return sid
+        return self.d3_strings[sid.lower()]
+
+    def font(self, name):
+        """A gui font such as fonts/bank: copy its glyph pages for every language."""
+        key = ("font", name)
+        if key in self.done:
+            return
+        self.done[key] = True
+        face = name.split("/", 1)[1]
+        found = False
+        for n in self.d3.names():
+            parts = n.split("/")
+            if len(parts) == 4 and parts[0] == "fonts" and parts[2] == face:
+                found = True
+                if n not in self.prey_files:
+                    self.files[self.d3.real(n)] = self.d3.read(n)
+        if not found:
+            self.missing.append(f"font {name}")
 
     def md5mesh(self, data):
         text = data.decode("latin-1")
@@ -591,7 +666,7 @@ class Resolver:
         return final
 
     # -- templates --------------------------------------------------------------
-    PLACEHOLDER = re.compile(r"@(mtr|snd|prt|skin|model|file|d3):([^@\s]+)@")
+    PLACEHOLDER = re.compile(r"@(mtr|snd|prt|skin|model|file|gui|d3):([^@\s]+)@")
 
     def template(self, text):
         def sub(m):
@@ -608,6 +683,8 @@ class Resolver:
                 return self.model(arg)
             if kind == "file":
                 return self.file(arg)
+            if kind == "gui":
+                return self.gui(arg)
             if kind == "d3":
                 # @d3:entityDef.key@ -> a value straight from a Doom 3 def
                 ent, k = arg.split(".", 1)

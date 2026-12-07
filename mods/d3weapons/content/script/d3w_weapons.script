@@ -110,6 +110,11 @@ void d3w_weapon::SwitchIfEmpty() {
 }
 
 void d3w_weapon::FireShot() {
+	// Doom 3's muzzle flash surfaces draw for a moment after the shot time
+	// in parm4 (SHADERPARM_TIMEOFFSET); parm5 (SHADERPARM_DIVERSITY) turns them.
+	// Prey's weapons don't set either.
+	setShaderParm( 4, -sys.getTime() );
+	setShaderParm( 5, sys.random( 1 ) );
 	fireProjectiles();
 }
 
@@ -590,6 +595,7 @@ object d3w_rocketlauncher : d3w_weapon {
 
 void d3w_rocketlauncher::Setup() {
 	animFire = "fire";
+	animNoAmmo = "";	// the viewmodel has no noammo anim
 }
 
 /***********************************************************************
@@ -803,33 +809,70 @@ void d3w_handgrenade::Fire() {
 object d3w_bfg : d3w_weapon {
 	void		Setup();
 	void		Fire();
+	void		OnRaised();
+	void		OnLowered();
+	void		Glow( float level );
 };
 
 void d3w_bfg::Setup() {
 	animFire = "fire";
 	animIdleEmpty = "idle_empty";
+	Glow( 0 );
+}
+
+// The view model's blast and flare surfaces take the entity colour, so they
+// stay dark until the BFG charges. The gui's charge gauge reads "powerlevel".
+void d3w_bfg::Glow( float level ) {
+	setColor( level, level, level );
+	setGuiParm( "powerlevel", level );
+}
+
+void d3w_bfg::OnRaised() {
+	Glow( 0 );
+}
+
+void d3w_bfg::OnLowered() {
+	Glow( 0 );
 }
 
 void d3w_bfg::Fire() {
+	float began;
 	float charged;
+	float fired;
+	float level;
 
 	PlayAnim( "fire_begin" );
-	charged = sys.getTime() + 4;
+	began = sys.getTime();
+	charged = began + 4;
 	while ( WEAPON_ATTACK && sys.getTime() < charged ) {
 		if ( Interrupted( D3W_BLEND_LOWER ) ) {
 			return;
 		}
+		// full glow after 2 seconds, Doom 3's full charge
+		level = ( sys.getTime() - began ) / 2;
+		if ( level > 1 ) {
+			level = 1;
+		}
+		Glow( level );
 		waitFrame();
 	}
 	nextFire = sys.getTime() + fireRate;
 	FireShot();
 	PlayAnim( "fire" );
+	fired = sys.getTime();
 	while ( !animDone( ANIMCHANNEL_ALL, 4 ) ) {
 		if ( Interrupted( D3W_BLEND_LOWER ) ) {
 			return;
 		}
+		// the flash fades over half a second
+		level = 1 - ( sys.getTime() - fired ) * 2;
+		if ( level < 0 ) {
+			level = 0;
+		}
+		setColor( level, level, level );
 		waitFrame();
 	}
+	Glow( 0 );
 	if ( ammoInClip() == 0 && CanReload() ) {
 		PerformAction( "Reload", D3W_BLEND_RELOAD );
 		return;

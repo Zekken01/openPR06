@@ -643,6 +643,16 @@ void hhWeapon::UpdateGUI() {
 	renderEntity.gui[ 0 ]->SetStateBool( "altammoempty", ( altammoamount == 0 ) );
 	renderEntity.gui[ 0 ]->SetStateInt( "clipammoAmount", AmmoInClip() );
 	renderEntity.gui[ 0 ]->SetStateInt( "clipaltammoAmount", AltAmmoInClip() );
+	// d3weapons: Doom 3's names; its inventory count includes the clip
+	const int inclip = AmmoInClip();
+	const int clipsize = ClipSize();
+	renderEntity.gui[ 0 ]->SetStateString( "player_totalammo", va( "%i", ammoamount - inclip ) );
+	renderEntity.gui[ 0 ]->SetStateString( "player_ammo", clipsize ? va( "%i", inclip ) : "--" );
+	renderEntity.gui[ 0 ]->SetStateString( "player_clips", clipsize ? va( "%i", ammoamount / clipsize ) : "--" );
+	renderEntity.gui[ 0 ]->SetStateString( "player_allammo", va( "%i/%i", inclip, ammoamount - inclip ) );
+	renderEntity.gui[ 0 ]->SetStateBool( "player_ammo_empty", ( ammoamount == 0 ) );
+	renderEntity.gui[ 0 ]->SetStateBool( "player_clip_empty", ( inclip == 0 ) );
+	renderEntity.gui[ 0 ]->SetStateBool( "player_clip_low", ( inclip <= LowAmmo() ) );
 	renderEntity.gui[ 0 ]->StateChanged(gameLocal.time);
 }
 

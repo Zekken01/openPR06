@@ -330,4 +330,20 @@ edit("Prey/game_inventory.cpp",
      "\t}\n"
      "\tint ammoRequired;\n")
 
+# 12. Weapon guis (the ammo screens on Doom 3's machine gun, chaingun, plasma
+#     gun and BFG view models) also get the state names Doom 3's guis read.
+edit("Prey/prey_baseweapons.cpp",
+     "\trenderEntity.gui[ 0 ]->SetStateInt( \"clipaltammoAmount\", AltAmmoInClip() );\n",
+     "\trenderEntity.gui[ 0 ]->SetStateInt( \"clipaltammoAmount\", AltAmmoInClip() );\n"
+     "\t// d3weapons: Doom 3's names; its inventory count includes the clip\n"
+     "\tconst int inclip = AmmoInClip();\n"
+     "\tconst int clipsize = ClipSize();\n"
+     "\trenderEntity.gui[ 0 ]->SetStateString( \"player_totalammo\", va( \"%i\", ammoamount - inclip ) );\n"
+     "\trenderEntity.gui[ 0 ]->SetStateString( \"player_ammo\", clipsize ? va( \"%i\", inclip ) : \"--\" );\n"
+     "\trenderEntity.gui[ 0 ]->SetStateString( \"player_clips\", clipsize ? va( \"%i\", ammoamount / clipsize ) : \"--\" );\n"
+     "\trenderEntity.gui[ 0 ]->SetStateString( \"player_allammo\", va( \"%i/%i\", inclip, ammoamount - inclip ) );\n"
+     "\trenderEntity.gui[ 0 ]->SetStateBool( \"player_ammo_empty\", ( ammoamount == 0 ) );\n"
+     "\trenderEntity.gui[ 0 ]->SetStateBool( \"player_clip_empty\", ( inclip == 0 ) );\n"
+     "\trenderEntity.gui[ 0 ]->SetStateBool( \"player_clip_low\", ( inclip <= LowAmmo() ) );\n")
+
 print("done")

@@ -119,6 +119,54 @@ entityDef d3w_entranceMark_decal_bullet {
 	"mark_size"				"10 10"
 }
 
+// Doom 3's explosion scorch marks, at its decal_size
+entityDef d3w_scorch_plasma {
+	"mtr_none"		"@mtr:textures/decals/ballburn_plasma@"
+	"mtr_metal"		"@mtr:textures/decals/ballburn_plasma@"
+	"mtr_stone"		"@mtr:textures/decals/ballburn_plasma@"
+	"mtr_wood"		"@mtr:textures/decals/ballburn_plasma@"
+	"mtr_cardboard"	"@mtr:textures/decals/ballburn_plasma@"
+	"mtr_glass"		"@mtr:textures/decals/ballburn_plasma@"
+	"mtr_tile"		"@mtr:textures/decals/ballburn_plasma@"
+	"mtr_wallwalk"	"@mtr:textures/decals/ballburn_plasma@"
+	"mtr_altmetal"	"@mtr:textures/decals/ballburn_plasma@"
+	"mtr_pipe"		"@mtr:textures/decals/ballburn_plasma@"
+	"mtr_chaff"		"@mtr:textures/decals/ballburn_plasma@"
+	"mark_size"		"70 70"
+}
+
+// rocket
+entityDef d3w_scorch_rocket {
+	"mtr_none"		"@mtr:textures/decals/ballburn01@"
+	"mtr_metal"		"@mtr:textures/decals/ballburn01@"
+	"mtr_stone"		"@mtr:textures/decals/ballburn01@"
+	"mtr_wood"		"@mtr:textures/decals/ballburn01@"
+	"mtr_cardboard"	"@mtr:textures/decals/ballburn01@"
+	"mtr_glass"		"@mtr:textures/decals/ballburn01@"
+	"mtr_tile"		"@mtr:textures/decals/ballburn01@"
+	"mtr_wallwalk"	"@mtr:textures/decals/ballburn01@"
+	"mtr_altmetal"	"@mtr:textures/decals/ballburn01@"
+	"mtr_pipe"		"@mtr:textures/decals/ballburn01@"
+	"mtr_chaff"		"@mtr:textures/decals/ballburn01@"
+	"mark_size"		"300 300"
+}
+
+// BFG
+entityDef d3w_scorch_bfg {
+	"mtr_none"		"@mtr:textures/decals/bfg_wallmark@"
+	"mtr_metal"		"@mtr:textures/decals/bfg_wallmark@"
+	"mtr_stone"		"@mtr:textures/decals/bfg_wallmark@"
+	"mtr_wood"		"@mtr:textures/decals/bfg_wallmark@"
+	"mtr_cardboard"	"@mtr:textures/decals/bfg_wallmark@"
+	"mtr_glass"		"@mtr:textures/decals/bfg_wallmark@"
+	"mtr_tile"		"@mtr:textures/decals/bfg_wallmark@"
+	"mtr_wallwalk"	"@mtr:textures/decals/bfg_wallmark@"
+	"mtr_altmetal"	"@mtr:textures/decals/bfg_wallmark@"
+	"mtr_pipe"		"@mtr:textures/decals/bfg_wallmark@"
+	"mtr_chaff"		"@mtr:textures/decals/bfg_wallmark@"
+	"mark_size"		"72 72"
+}
+
 // wounds on characters: Doom 3 projects mtr_wound_* overlays at size 20
 entityDef d3w_entranceMark_overlay_bullet {
 	"mtr_flesh"				"@mtr:textures/decals/hurt02@"
@@ -450,6 +498,7 @@ entityDef weaponobj_d3_machinegun {
 	"scriptobject"			"d3w_machinegun"
 	"model"					"@model:viewmodel_machinegun@"
 	"model_world"			"@model:worldmodel_machinegun@"
+	"gui"					"@gui:guis/weapons/machinegun.gui@"	// the ammo screen on the view model
 	"def_fireInfo"			"d3w_fireinfo_machinegun"
 	"snd_lowammo"			"@snd:player_machinegun_lowammo@"
 }
@@ -499,6 +548,7 @@ entityDef weaponobj_d3_chaingun {
 	"scriptobject"			"d3w_chaingun"
 	"model"					"@model:viewmodel_chaingun@"
 	"model_world"			"@model:worldmodel_chaingun@"
+	"gui"					"@gui:guis/weapons/chaingun.gui@"	// the ammo screen on the view model
 	"def_fireInfo"			"d3w_fireinfo_chaingun"
 	"snd_fire"				"@snd:player_chaingun_fire@"
 	"snd_spin"				"@snd:player_chaingun_motorloop@"
@@ -688,6 +738,7 @@ entityDef weaponobj_d3_plasmagun {
 	"scriptobject"			"d3w_plasmagun"
 	"model"					"@model:viewmodel_plasmagun@"
 	"model_world"			"@model:worldmodel_plasmagun@"
+	"gui"					"@gui:guis/weapons/plasmagun.gui@"	// the ammo screen on the view model
 	"def_fireInfo"			"d3w_fireinfo_plasmagun"
 	"snd_hum"				"@snd:player_plasma_idle@"
 }
@@ -708,7 +759,7 @@ entityDef d3w_fireinfo_plasmagun {
 entityDef d3w_projectile_plasma {
 	"inherit"					"projectile_default"
 	"mass"						"50"				// hhProjectile needs one; Doom 3's value
-	"spawnclass"				"hhProjectile"
+	"spawnclass"				"hhProjectileAutoCannonGrenade"	// explodes on contact
 	"model"						"@file:models/particles/plasma_bolt/plasma_bolt.lwo@"
 	"mins"						"-4 -4 -4"
 	"maxs"						"4 4 4"
@@ -737,6 +788,22 @@ entityDef d3w_damage_plasma {
 	"inherit"				"missile_rifle"
 	"damage"				"20"
 	"push"					"4000"
+	// Doom 3's scorch; the explosion fx and snd_explode replace the rifle's impacts
+	"def_entranceMark_decal"	"d3w_scorch_plasma"
+	"def_entranceWound"		""
+	"def_exitSplat"			""
+	"snd_impact_flesh"		""
+	"snd_impact_metal"		""
+	"snd_impact_altmetal"	""
+	"snd_impact_pipe"		""
+	"snd_impact_wallwalk"	""
+	"snd_impact_wood"		""
+	"snd_impact_stone"		""
+	"snd_impact_tile"		""
+	"snd_impact_glass"		""
+	"snd_impact_cardboard"	""
+	"snd_impact_liquid"		""
+	"snd_impact_chaff"		""
 }
 
 entityDef weapon_d3_plasmagun {
@@ -778,7 +845,7 @@ entityDef d3w_fireinfo_rocketlauncher {
 entityDef d3w_projectile_rocket {
 	"inherit"					"projectile_default"
 	"mass"						"300"				// hhProjectile needs one; Doom 3's value
-	"spawnclass"				"hhProjectile"
+	"spawnclass"				"hhProjectileAutoCannonGrenade"	// explodes on contact
 	"model"						"@file:models/weapons/rocketlauncher/rocket.lwo@"
 	"mins"						"-3 -3 -3"
 	"maxs"						"3 3 3"
@@ -792,6 +859,12 @@ entityDef d3w_projectile_rocket {
 	"detonate_on_death"			"1"
 	"fx_fly"					"fx/d3w_rocket_trail"
 	"def_detonateFx"			"d3w_detonateFx_rocket"
+	"def_debris"				"d3w_debris_largeshrapnel"
+	"debris_count"				"1 5"
+	"debris_spread"				"70"
+	"def_debris2"				"d3w_debris_shrapnel"
+	"debris_count2"				"1 5"
+	"debris_spread2"			"70"
 	"mtr_light_shader"			"lights/circlelight10"
 	"light_color"				"1 0.8 0.4"
 	"light_intensity"			"0.4"
@@ -812,6 +885,8 @@ entityDef d3w_damage_rocket {
 	"inherit"				"missile_autocannon_grenade"
 	"damage"				"170"
 	"push"					"1000"
+	"def_entranceMark_decal"	"d3w_scorch_rocket"
+	"def_entranceWound"		""		// the explosion fx replaces Prey's
 }
 
 entityDef d3w_splash_rocket {
@@ -841,6 +916,7 @@ entityDef weaponobj_d3_bfg {
 	"scriptobject"			"d3w_bfg"
 	"model"					"@model:viewmodel_bfg@"
 	"model_world"			"@model:worldmodel_bfg@"
+	"gui"					"@gui:guis/weapons/bfg.gui@"	// the ammo screen on the view model
 	"def_fireInfo"			"d3w_fireinfo_bfg"
 }
 
@@ -861,7 +937,7 @@ entityDef d3w_fireinfo_bfg {
 entityDef d3w_projectile_bfg {
 	"inherit"					"projectile_default"
 	"mass"						"50"				// hhProjectile needs one; Doom 3's value
-	"spawnclass"				"hhProjectile"
+	"spawnclass"				"hhProjectileAutoCannonGrenade"	// explodes on contact
 	"model"						"@file:models/particles/bfg_bolt/bfg_bolt.lwo@"
 	"mins"						"-10 -10 -10"
 	"maxs"						"10 10 10"
@@ -872,6 +948,12 @@ entityDef d3w_projectile_bfg {
 	"fuse"						"4.5"
 	"detonate_on_fuse"			"1"
 	"def_detonateFx"			"d3w_detonateFx_bfg"
+	"def_debris"				"d3w_debris_largeshrapnel"
+	"debris_count"				"1 5"
+	"debris_spread"				"70"
+	"def_debris2"				"d3w_debris_shrapnel"
+	"debris_count2"				"1 5"
+	"debris_spread2"			"70"
 	"fx_fuse"					"fx/d3w_bfg_explosion"
 	"mtr_light_shader"			"lights/circlelight10"
 	"light_color"				"0.3 1 0.3"
@@ -893,6 +975,8 @@ entityDef d3w_damage_bfg {
 	"inherit"				"missile_autocannon_grenade"
 	"damage"				"200"
 	"push"					"1000"
+	"def_entranceMark_decal"	"d3w_scorch_bfg"
+	"def_entranceWound"		""		// the explosion fx replaces Prey's
 }
 
 entityDef d3w_splash_bfg {
