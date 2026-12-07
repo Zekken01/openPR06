@@ -17,6 +17,8 @@ Prey's engine reads Doom 3's map files as they are (the .map entities, the
   stay speakers and crates stay crates.
 - Powerups: berserk, invisibility and the megahealth, which the mod's game
   module brings back. Adrenaline (singleplayer's) is left out.
+- Items respawn after Doom 3's times: their "respawn" (the defs' and the
+  entities' own) is halved, because Prey's items wait twice theirs.
 - Exploding barrels don't explode (Prey has no idExplodingBarrel).
 - A brush entity that openPR06 would place in no portal area, and so never
   draw, is moved 1/16 unit into one (d3dm4's lower hangar floor).
@@ -39,7 +41,22 @@ KV_RE = re.compile(r'^(\s*)"([^"\n]*)"(\s+)"([^"\n]*)"\s*$')
 QUOTED_RE = re.compile(r'"([^"\n]+)"')
 
 # keys an imported item may keep; the rest describe Doom 3's own classes
-ITEM_KEYS = ("model", "skin", "inv_name", "snd_acquire", "respawn", "spin", "size", "nopulse")
+# ("respawn" is set by prey_respawn)
+ITEM_KEYS = ("model", "skin", "inv_name", "snd_acquire", "spin", "size", "nopulse")
+
+# Doom 3 respawns a multiplayer item after its "respawn" seconds, or 20 when
+# that is missing or 0. Prey's items wait twice their "respawn" in
+# multiplayer, and 5 seconds (so 10) when it is missing; 0 never respawns.
+D3_MP_RESPAWN = 20.0
+
+
+def prey_respawn(seconds):
+    """The "respawn" value that makes a Prey item wait Doom 3's time."""
+    try:
+        s = float(seconds) if seconds else 0.0
+    except ValueError:
+        s = 0.0
+    return "%g" % ((s or D3_MP_RESPAWN) / 2)
 
 
 def strip_comments(text):
@@ -135,6 +152,7 @@ class MapImporter:
         self.defs = {}           # generated entityDef name -> [(key, value)]
         self.class_map = {}      # Doom 3 class -> new class, or None to leave the entity out
         self.def_map = {}        # Doom 3 entityDef named by a def_* key -> imported name
+        self.items = set()       # the generated entityDefs that are items
         self.unknown = set()
         self.dropped = {}
         self.nudged = {}         # map -> names of entities moved into an area
@@ -268,8 +286,10 @@ class MapImporter:
         spawnclass = self.root_spawnclass(keys)
         new = "d3w_" + cls
         item = {k: self.value(k, v) for k, v in keys.items() if k in ITEM_KEYS}
+        item["respawn"] = prey_respawn(keys.get("respawn"))
         inv = {k: v for k, v in keys.items() if k.startswith("inv_ammo_")}
         if spawnclass in ("idItem", "idMoveableItem", "idItemPowerup") or low.startswith(("item_", "ammo_", "weapon_", "powerup_")):
+            self.items.add(new)
             if spawnclass == "idItemPowerup" or low.startswith("powerup_"):
                 # the mod's game module brings back Doom 3's powerups: "type"
                 # 0 berserk and 1 invisibility for "time" seconds, 2 megahealth
@@ -293,9 +313,7 @@ class MapImporter:
                 base = weapon[len("weapon_"):] if weapon.startswith("weapon_") else weapon
                 ours = "weapon_d3_" + base
                 out = [("inherit", ours)] + [(k, v) for k, v in inv.items()]
-                for k in ("respawn",):
-                    if k in keys:
-                        out.append((k, keys[k]))
+                out.append(("respawn", item["respawn"]))
                 self.defs[new] = out
                 return new
             if "inv_armor" in keys:
@@ -478,6 +496,8 @@ class MapImporter:
                 nv = new_cls
             elif k.lower() == "origin" and origin:
                 nv = origin
+            elif k.lower() == "respawn" and new_cls in self.items:
+                nv = prey_respawn(v)	# d3dm1's berserk has its own
             elif k.lower() in ("name", "target", "bind", "call", "origin", "angle", "rotation"):
                 nv = v
             else:

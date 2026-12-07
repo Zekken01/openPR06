@@ -45,6 +45,7 @@ The mod brings Doom 3's five deathmatch maps into Prey multiplayer: Tomiko React
 
 - The maps keep Doom 3's textures, lights, models, sounds, screens and map scripts.
 - Weapon, ammo, medkit and armor pickups give the mod's Doom 3 weapons and ammo, health and armor.
+- Items respawn after Doom 3's times: 20 seconds, invisibility 1 minute, berserk and megahealth 3 minutes (d3dm1's berserk 1 minute).
 - Armor works as in Doom 3.
   - It takes 60% of the damage you take in multiplayer (`g_armorProtectionMP`), and 30% in singleplayer (`g_armorProtection`), until it runs out.
   - It goes up to 200 in multiplayer and 125 in singleplayer.
@@ -63,7 +64,8 @@ The mod brings Doom 3's five deathmatch maps into Prey multiplayer: Tomiko React
   - `give berserk`, `give invis` and `give megahealth` give them. `give all` leaves them out, as in Doom 3.
   - Dying ends them. Singleplayer saves keep them, so saves from builds before the powerups don't load: their map starts over.
   - Players with berserk don't glow: Doom 3's glow is part of its marine model, which Prey's players don't have.
-- A taken multiplayer item stays as Prey's electric ghost of itself until it comes back. On the Doom 3 items the ghost leaves out their glows, flames and halos.- Fuel barrels and tanks don't explode: Prey has no exploding barrel.
+- A taken multiplayer item stays as Prey's electric ghost of itself until it comes back. On the Doom 3 items the ghost leaves out their glows, flames and halos.
+- Fuel barrels and tanks don't explode: Prey has no exploding barrel.
 - The HUD shows Doom 3's location names.
 
 ## Building
