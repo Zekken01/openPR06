@@ -1067,6 +1067,17 @@ def main():
     # save from loading
     code_files["guis/d3w_armor.gui"] = ARMOR_HUD.encode("latin-1")
 
+    # reload on R, as in Doom 3: openPR06's default bindings (run after Prey's
+    # default.cfg on a first launch and by Options > Reset Defaults > Controls)
+    # with Doom 3's reload key added. Prey's default.cfg leaves R unbound.
+    binds = prey.read("openpr06_bindings.cfg")
+    nl = b"\r\n" if b"\r\n" in binds else b"\n"
+    binds = binds.rstrip(b"\r\n") + nl + nl + nl.join([
+        b"// d3weapons: Doom 3's reload key.",
+        b"bind\tr\t\t\t\t_impulse13\t\t\t\t// Reload",
+    ]) + nl
+    code_files["openpr06_bindings.cfg"] = binds
+
     for a in weapons["ammo"]:
         ammo_lines.append(kv(f"max_{a['name']}", a["max"]))
 

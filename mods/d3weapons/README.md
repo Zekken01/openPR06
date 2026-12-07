@@ -25,7 +25,9 @@ Adds all twelve Doom 3 weapons to Prey (openPR06), alongside Prey's own. Assets 
 - The weapon wheel (hold Q) shows Prey's weapons on the inner ring and the Doom 3 weapons on an outer ring. Push the selector further out to reach the outer ring. A number key pressed while the wheel is open steps through that key's weapons.
 - The weapon bar at the top of the HUD, shown when you switch weapons, has a second row for the Doom 3 weapons you hold. The row is in the wheel's order, with each weapon's ammo underneath.
 - The mouse wheel (next/previous weapon) steps through the weapon bar's order: Prey's row, then the Doom 3 row.
-- Reload is `_impulse13`.
+- Reload is R (`_impulse13`), as in Doom 3.
+  - A first launch with the mod binds it, and so does Options > Reset Defaults > Controls. A config you already have keeps its own bindings.
+  - The Options page has no Reload row. Its binding rows are fixed in the openPR06 engine, which the mod doesn't change. To reload with another key, run `bind <key> _impulse13` in the console.
 - Bullets leave Doom 3's impacts: bullet holes, smoke and sparks, wounds, blood splats and impact sounds.
 - Hand grenades: tap fire for a quick throw, or hold it to wind up and release to throw. They bounce, then explode after 3 seconds, or at once on hitting a player. The blast leaves a scorch mark and throws shrapnel.
 - The machine gun, chaingun, plasma gun and BFG show their ammo on the screen built into the weapon, as in Doom 3. The BFG glows as it charges, and its screen shows the charge.
