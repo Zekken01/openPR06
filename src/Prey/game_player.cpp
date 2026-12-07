@@ -755,7 +755,10 @@ void hhPlayer::UpdateHud( idUserInterface *_hud ) {
 
 	// HUMANHEAD pdm: Changed aim logic to always show color-coded aimee
 	if ( MPAim != -1 && gameLocal.entities[ MPAim ]
-			&& gameLocal.entities[ MPAim ]->IsType( idPlayer::Type ) ) {
+			&& gameLocal.entities[ MPAim ]->IsType( idPlayer::Type )
+			// d3weapons: an invisible player's name shows to teammates only
+			&& ( !static_cast< idPlayer * >( gameLocal.entities[ MPAim ] )->PowerUpActive( D3W_INVISIBILITY )
+				|| ( gameLocal.gameType == GAME_TDM && static_cast< idPlayer * >( gameLocal.entities[ MPAim ] )->team == team ) ) ) {
 
 		aimed = static_cast< idPlayer * >( gameLocal.entities[ MPAim ] );
 		_hud->SetStateString( "aim_text", gameLocal.userInfo[ MPAim ].GetString( "ui_name" ) );

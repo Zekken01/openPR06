@@ -443,6 +443,13 @@ void hhWeapon::InitWorldModel( const idDict *dict ) {
 	} else {
 		ent->SetModel( "" );
 		ent->Hide();
+		// d3weapons: kept with the owner, so the server sends it to clients,
+		// which wait for it before they raise the weapon (Doom 3's fists)
+		if ( owner.GetEntity() ) {
+			ent->Bind( owner.GetEntity(), true );
+			ent->GetPhysics()->SetOrigin( vec3_origin );
+			ent->GetPhysics()->SetAxis( mat3_identity );
+		}
 	}
 }
 
@@ -2238,6 +2245,10 @@ void hhWeapon::UpdateCrosshairs( bool &crosshair, bool &targeting ) {
 			ent = gameLocal.GetTraceEntity(traceInfo);
 		}
 		targeting = ( ent && ent->fl.takedamage && !(ent->IsType( hhDoor::Type ) || ent->IsType( hhModelDoor::Type ) || ent->IsType( hhConsole::Type ) ) );
+		// d3weapons: an invisible player leaves the crosshair as it is
+		if ( targeting && ent->IsType( idPlayer::Type ) && static_cast<idPlayer *>( ent )->PowerUpActive( D3W_INVISIBILITY ) ) {
+			targeting = false;
+		}
 	}
 }
 

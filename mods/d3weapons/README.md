@@ -58,12 +58,11 @@ The mod brings Doom 3's five deathmatch maps into Prey multiplayer: Tomiko React
     - The Doom 3 fists and chainsaw do 30 times their damage with twice the reach, and shots that hit a player or monster do twice theirs on top.
     - Monsters can't hurt you.
     - Picking it up raises the fists, and the view streaks and reddens, fading over the last 10 seconds.
-  - Invisibility (d3dm3, d3dm5), for 30 seconds: you, the gun in your hands and your view weapon draw as Doom 3's shimmer.
+  - Invisibility (d3dm3, d3dm5), for 30 seconds: you, the gun in your hands and your view weapon draw as Doom 3's shimmer. Other players see no name over you, and their crosshair doesn't turn red on you.
   - Megahealth (d3dm2, d3dm3): health straight to 200, over the usual 100.
   - `give berserk`, `give invis` and `give megahealth` give them. `give all` leaves them out, as in Doom 3.
   - Dying ends them. Singleplayer saves keep them, so saves from builds before the powerups don't load: their map starts over.
-  - Players with berserk don't glow: Doom 3's glow is part of its marine model, which Prey's players don't have.
-- Fuel barrels and tanks don't explode: Prey has no exploding barrel.
+  - Players with berserk don't glow: Doom 3's glow is part of its marine model, which Prey's players don't have.- Fuel barrels and tanks don't explode: Prey has no exploding barrel.
 - The HUD shows Doom 3's location names.
 
 ## Building

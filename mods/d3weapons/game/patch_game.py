@@ -4,6 +4,7 @@ Usage: python -I patch_game.py <repo>/src
 Each edit must match exactly once; the script stops on the first miss.
 """
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -581,14 +582,24 @@ edit("Prey/game_player.cpp",
 #     Emptied when section 25 put armor, and section 26 the powerups, into
 #     the saved inventory.
 D3W_COMPATIBLE_SAVE_STAMPS = (
+    "9c0eac5bfb2fb76862c38274d3dad8fb0f5bbbf99cd4a1f41f6b2b68555dbc45",	# before section 27
 )
+D3W_STAMP_LIST = ("\tstatic const char *d3wCompatibleStamps[] = {\n"
+                  + "".join(f"\t\t\"{s}\",\n" for s in D3W_COMPATIBLE_SAVE_STAMPS) +
+                  "\t\tnullptr\n"
+                  "\t};\n")
+# A tree this script patched before, with another list: put this list in its place.
+_savegame = root / "game/gamesys/SaveGame.cpp"
+_text = _savegame.read_text(encoding="utf-8", errors="surrogateescape")
+_listed = re.sub(r"\tstatic const char \*d3wCompatibleStamps\[\] = \{\n.*?\t\tnullptr\n\t\};\n",
+                 lambda m: D3W_STAMP_LIST, _text, count=1, flags=re.S)
+if _listed != _text:
+    _savegame.write_text(_listed, encoding="utf-8", errors="surrogateescape", newline="")
+    print("patched: game/gamesys/SaveGame.cpp (compatible save stamps)")
 edit("game/gamesys/SaveGame.cpp",
      "\tif ( openQ4SaveGameCompatibilityStamp.Icmp( OPENQ4_SAVEGAME_COMPAT_SOURCE_HASH ) != 0 ) {\n",
      "\t// d3weapons: earlier builds of the mod's game module with the same saved data\n"
-     "\tstatic const char *d3wCompatibleStamps[] = {\n"
-     + "".join(f"\t\t\"{s}\",\n" for s in D3W_COMPATIBLE_SAVE_STAMPS) +
-     "\t\tnullptr\n"
-     "\t};\n"
+     + D3W_STAMP_LIST +
      "\tbool d3wEarlierBuild = false;\n"
      "\tfor ( int i = 0; d3wCompatibleStamps[i] != nullptr; i++ ) {\n"
      "\t\tif ( openQ4SaveGameCompatibilityStamp.Icmp( d3wCompatibleStamps[i] ) == 0 && openQ4SaveGameCompatibilitySourceFileCount == 396 ) {\n"
@@ -968,5 +979,63 @@ edit("game/gamesys/SysCmds.cpp",
      "\n"
      "\t// d3weapons: Doom 3's armor\n"
      "\tif ( give_all || idStr::Icmp( name, \"armor\" ) == 0 ) {\n")
+
+# 27. Multiplayer clients.
+#     - A client learned which weapons it holds from a 16-bit field
+#       (idPlayer::WritePlayerStateToSnapshot), which dropped the Doom 3
+#       weapons in slots 16-27. The client's weapon bar left them out, the
+#       client never raised berserk's fists, and the server warned about the
+#       overflow on every snapshot. The field now has MAX_WEAPONS bits.
+#     - A client raises a weapon only once its world model entity has arrived
+#       (hhPlayer::UpdateWeapon), and the server sends that entity only while
+#       the client can see it. A weapon with no world model (Doom 3's fists)
+#       left the entity hidden at the map's origin, unbound, so it seldom
+#       arrived, and a client never raised the fists. It is bound to the
+#       owner now, which keeps it in the owner's view.
+#     - Aiming at a player shows their name and turns the crosshair red. An
+#       invisible enemy's name stays hidden, as Doom 3 names no enemies in
+#       deathmatch, and an invisible player leaves the crosshair as it is.
+#       Teammates in Team DM still see each other's names.
+edit("game/Player.cpp",
+     "\tmsg.WriteShort( inventory.weapons );\n",
+     "\tmsg.WriteBits( inventory.weapons, MAX_WEAPONS );\t// d3weapons: was WriteShort, too narrow for the Doom 3 slots\n")
+edit("game/Player.cpp",
+     "\tinventory.weapons = msg.ReadShort();\n",
+     "\tinventory.weapons = msg.ReadBits( MAX_WEAPONS );\t// d3weapons: was ReadShort\n")
+edit("Prey/game_player.cpp",
+     "\tif ( MPAim != -1 && gameLocal.entities[ MPAim ]\n"
+     "\t\t\t&& gameLocal.entities[ MPAim ]->IsType( idPlayer::Type ) ) {\n",
+     "\tif ( MPAim != -1 && gameLocal.entities[ MPAim ]\n"
+     "\t\t\t&& gameLocal.entities[ MPAim ]->IsType( idPlayer::Type )\n"
+     "\t\t\t// d3weapons: an invisible player's name shows to teammates only\n"
+     "\t\t\t&& ( !static_cast< idPlayer * >( gameLocal.entities[ MPAim ] )->PowerUpActive( D3W_INVISIBILITY )\n"
+     "\t\t\t\t|| ( gameLocal.gameType == GAME_TDM && static_cast< idPlayer * >( gameLocal.entities[ MPAim ] )->team == team ) ) ) {\n")
+edit("Prey/prey_baseweapons.cpp",
+     "\t\ttargeting = ( ent && ent->fl.takedamage && !(ent->IsType( hhDoor::Type ) || ent->IsType( hhModelDoor::Type ) || ent->IsType( hhConsole::Type ) ) );\n",
+     "\t\ttargeting = ( ent && ent->fl.takedamage && !(ent->IsType( hhDoor::Type ) || ent->IsType( hhModelDoor::Type ) || ent->IsType( hhConsole::Type ) ) );\n"
+     "\t\t// d3weapons: an invisible player leaves the crosshair as it is\n"
+     "\t\tif ( targeting && ent->IsType( idPlayer::Type ) && static_cast<idPlayer *>( ent )->PowerUpActive( D3W_INVISIBILITY ) ) {\n"
+     "\t\t\ttargeting = false;\n"
+     "\t\t}\n")
+edit("Prey/prey_baseweapons.cpp",
+     "\t\t\tworldModelRenderEntity->suppressShadowInLightID = LIGHTID_VIEW_MUZZLE_FLASH + owner->entityNumber;\n"
+     "\t\t}\n"
+     "\t} else {\n"
+     "\t\tent->SetModel( \"\" );\n"
+     "\t\tent->Hide();\n"
+     "\t}\n",
+     "\t\t\tworldModelRenderEntity->suppressShadowInLightID = LIGHTID_VIEW_MUZZLE_FLASH + owner->entityNumber;\n"
+     "\t\t}\n"
+     "\t} else {\n"
+     "\t\tent->SetModel( \"\" );\n"
+     "\t\tent->Hide();\n"
+     "\t\t// d3weapons: kept with the owner, so the server sends it to clients,\n"
+     "\t\t// which wait for it before they raise the weapon (Doom 3's fists)\n"
+     "\t\tif ( owner.GetEntity() ) {\n"
+     "\t\t\tent->Bind( owner.GetEntity(), true );\n"
+     "\t\t\tent->GetPhysics()->SetOrigin( vec3_origin );\n"
+     "\t\t\tent->GetPhysics()->SetAxis( mat3_identity );\n"
+     "\t\t}\n"
+     "\t}\n")
 
 print("done")

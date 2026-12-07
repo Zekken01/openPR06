@@ -1995,6 +1995,7 @@ void idRestoreGame::ReadBuildNumber( void ) {
 	}
 	// d3weapons: earlier builds of the mod's game module with the same saved data
 	static const char *d3wCompatibleStamps[] = {
+		"9c0eac5bfb2fb76862c38274d3dad8fb0f5bbbf99cd4a1f41f6b2b68555dbc45",
 		nullptr
 	};
 	bool d3wEarlierBuild = false;
