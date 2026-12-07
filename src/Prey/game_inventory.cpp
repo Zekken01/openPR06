@@ -14,6 +14,8 @@ void hhInventory::Clear() {
 	memset( weaponRaised, 0, sizeof( weaponRaised ) );
 	memset( lastShot, 0, sizeof( lastShot ) );		//HUMANHEAD bjk PATCH 7-27-06
 	zoomFov = 0;
+	armor = 0;		// d3weapons
+	maxarmor = 100;
 
 	idInventory::Clear();
 }
@@ -161,6 +163,8 @@ void hhInventory::RestoreInventory( idPlayer *owner, const idDict &dict ) {
 	maxHealth		= dict.GetInt( "maxhealth", "100" );
 	bHasDeathwalked = dict.GetBool( "bHasDeathwalked" );
 	storedHealth	= dict.GetInt( "storedHealth", "0" );
+	armor			= dict.GetInt( "armor", "0" );		// d3weapons
+	maxarmor		= dict.GetInt( "maxarmor", "100" );
 	energyType		= dict.GetString( "energyType", "energy_plasma" );
 	zoomFov			= dict.GetInt( "zoomFov" );
 
@@ -297,6 +301,11 @@ bool hhInventory::Give( idPlayer *owner, const idDict &spawnArgs, const char *st
 		if (playerOwner) {
 			playerOwner->healthPulse = true;
 		}
+	} else if ( !idStr::Icmp( statname, "armor" ) ) {	// d3weapons: Doom 3's armor
+		if ( armor >= maxarmor ) {
+			return false;
+		}
+		armor = Min( armor + atoi( value ), maxarmor );
 	} else if ( !idStr::Icmpn( statname, "ammo_", 5 ) ) {
 		i = AmmoIndexForAmmoClass( statname );
 		max = MaxAmmoForAmmoClass( owner, statname );

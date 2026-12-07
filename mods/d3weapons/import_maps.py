@@ -1,0 +1,404 @@
+"""Import Doom 3's deathmatch maps (d3dm1 to d3dm5) into the mod.
+
+Prey's engine reads Doom 3's map files as they are (the .map entities, the
+.proc render geometry and the .cm collision), so the work is in their names:
+
+- Materials: the .proc and .cm name the materials their surfaces use. Those
+  go through the resolver, which imports each material with its images and
+  renames the ones Prey already has. The .map's own brushes keep the old
+  names: the .cm is only used while its checksum matches the .map's geometry,
+  material names included, and the brushes are not drawn from the .map.
+- Entities: every key that names an asset (model, texture, s_shader, snd_*,
+  gui, skin, fx, mtr_*) is resolved the same way. Classes that both games
+  share by name (func_*, light, speaker, trigger_*, info_*, path_*, target_*)
+  stay as they are. Doom 3's own classes become generated d3w_* entityDefs:
+  weapons become the mod's weapons, ammo the mod's ammo, medkits health,
+  armor armor (the mod's game module brings Doom 3's armor back), speakers
+  stay speakers and crates stay crates.
+- Until powerups are in: the megahealth is Prey's multiplayer Constitution
+  Boost (health up to 200), and berserk and invisibility are left out.
+  Exploding barrels don't explode (Prey has no idExplodingBarrel).
+- Each map gets a mapDef, so it is listed for Deathmatch and Team DM.
+
+Map scripts are copied as they are: they only use events Prey keeps, and they
+find entities by name, which is never changed.
+"""
+import re
+
+MAPS = [f"d3dm{i}" for i in range(1, 6)]
+MAP_DIR = "maps/game/mp"
+
+# entity classes both games define under the same name
+SHARED_PREFIXES = ("func_", "light", "speaker", "trigger_", "info_", "path_", "target_", "worldspawn", "env_")
+
+MODEL_FILE_EXTS = (".lwo", ".ase", ".md5mesh", ".ma", ".flt")
+KV_RE = re.compile(r'^(\s*)"([^"\n]*)"(\s+)"([^"\n]*)"\s*$')
+QUOTED_RE = re.compile(r'"([^"\n]+)"')
+
+# keys an imported item may keep; the rest describe Doom 3's own classes
+ITEM_KEYS = ("model", "skin", "inv_name", "snd_acquire", "respawn", "spin", "size", "nopulse")
+
+
+def strip_comments(text):
+    return re.sub(r"//[^\n]*", "", text)
+
+
+def def_kvs(body):
+    return re.findall(r'"([^"\n]+)"\s+"([^"\n]*)"', strip_comments(body))
+
+
+class MapImporter:
+    def __init__(self, r, dkey):
+        self.r = r
+        self.dkey = dkey
+        self.d3defs = r.d3decls.get("entitydef", {})
+        self.defs = {}           # generated entityDef name -> [(key, value)]
+        self.class_map = {}      # Doom 3 class -> new class, or None to leave the entity out
+        self.def_map = {}        # Doom 3 entityDef named by a def_* key -> imported name
+        self.unknown = set()
+        self.dropped = {}
+
+    # -- Doom 3 entityDefs --------------------------------------------------------
+    def flatten(self, name, depth=0):
+        """A Doom 3 entityDef's keys with its inherit chain merged (child wins)."""
+        decl = self.d3defs.get(self.dkey(name))
+        if decl is None or depth > 16:
+            return None
+        own = [(k, v) for k, v in def_kvs(decl.body) if not k.startswith("editor_")]
+        parent = next((v for k, v in own if k.lower() == "inherit"), None)
+        merged = {}
+        if parent:
+            base = self.flatten(parent, depth + 1)
+            if base:
+                merged.update(base)
+        for k, v in own:
+            if k.lower() != "inherit":
+                merged[k] = v
+        return merged
+
+    def root_spawnclass(self, keys):
+        return keys.get("spawnclass", "")
+
+    # -- values -------------------------------------------------------------------
+    def value(self, key, val):
+        """A key's value with the asset it names imported (and renamed if need be)."""
+        r = self.r
+        k = key.lower()
+        if not val:
+            return val
+        if val.lower().startswith("#str_"):
+            # Doom 3's string ids aren't in Prey's tables: use the text
+            return r.d3_string(val)
+        if k in ("model", "broken") or k.startswith("model_"):
+            low = val.lower()
+            if low.endswith(".prt"):
+                return r.particle(val) + ".prt"
+            if low.endswith(MODEL_FILE_EXTS):
+                return r.file(val)
+            if self.dkey(val) in r.d3decls.get("model", {}):
+                return r.model(val)
+            return val  # a brush model inside the map: the entity's own name
+        if k == "texture" or k.startswith("mtr_"):
+            return r.material(val)
+        if k == "skin" or k.startswith("skin_"):
+            return r.skin(val)
+        if k == "s_shader" or k.startswith("snd_"):
+            return r.sound(val)
+        if re.fullmatch(r"gui\d*", k):
+            return r.gui(val)
+        if k == "fx" or k.startswith("fx_"):
+            return r.fx(val)
+        if k.startswith("smoke_") and val.lower().endswith(".prt"):
+            return r.particle(val) + ".prt"
+        if k.startswith("def_"):
+            return self.entitydef(val)
+        return val
+
+    def entitydef(self, name):
+        """Import a Doom 3 entityDef that a def_* key names, as d3w_<name>."""
+        key = self.dkey(name)
+        if key in self.def_map:
+            return self.def_map[key]
+        keys = self.flatten(name)
+        if keys is None:
+            self.r.missing.append(f"entityDef {name}")
+            self.def_map[key] = name
+            return name
+        new = "d3w_" + name
+        self.def_map[key] = new
+        self.defs[new] = [(k, self.value(k, v)) for k, v in keys.items()]
+        return new
+
+    # -- entity classes -------------------------------------------------------------
+    def convert_class(self, cls):
+        """The class a map entity of Doom 3 class cls becomes, or None to leave it out."""
+        key = cls.lower()
+        if key in self.class_map:
+            return self.class_map[key]
+        new = self._convert_class(cls)
+        self.class_map[key] = new
+        return new
+
+    def _convert_class(self, cls):
+        low = cls.lower()
+        if low.startswith(SHARED_PREFIXES) and self.r.prey_has("entitydef", cls):
+            return cls
+        keys = self.flatten(cls)
+        if keys is None:
+            if self.r.prey_has("entitydef", cls):
+                return cls
+            self.unknown.add(cls)
+            return cls
+        spawnclass = self.root_spawnclass(keys)
+        new = "d3w_" + cls
+        item = {k: self.value(k, v) for k, v in keys.items() if k in ITEM_KEYS}
+        inv = {k: v for k, v in keys.items() if k.startswith("inv_ammo_")}
+        if spawnclass in ("idItem", "idMoveableItem", "idItemPowerup") or low.startswith(("item_", "ammo_", "weapon_", "powerup_")):
+            if spawnclass == "idItemPowerup" or low.startswith("powerup_"):
+                if keys.get("type") == "2" or "megahealth" in low:
+                    # Prey's multiplayer Constitution Boost: max health 200, +100
+                    out = [("inherit", "item_default")] + list(item.items())
+                    out += [("inv_maxhealth", "200"), ("inv_healthspecial", "100")]
+                    self.defs[new] = out
+                    return new
+                return None  # berserk, invisibility: not yet
+            if "inv_weapon" in keys:
+                weapon = keys["inv_weapon"].split(",")[0].strip()
+                base = weapon[len("weapon_"):] if weapon.startswith("weapon_") else weapon
+                ours = "weapon_d3_" + base
+                out = [("inherit", ours)] + [(k, v) for k, v in inv.items()]
+                for k in ("respawn",):
+                    if k in keys:
+                        out.append((k, keys[k]))
+                self.defs[new] = out
+                return new
+            if "inv_armor" in keys:
+                # the mod's game module brings back Doom 3's armor
+                out = [("inherit", "item_default")] + list(item.items()) + [("inv_armor", keys["inv_armor"])]
+                self.defs[new] = out
+                return new
+            if "inv_health" in keys:
+                out = [("inherit", "item_default")] + list(item.items()) + [("inv_health", keys["inv_health"])]
+                self.defs[new] = out
+                return new
+            out = [("inherit", "d3w_ammo_item_base")] + list(item.items()) + list(inv.items())
+            self.defs[new] = out
+            return new
+        if spawnclass == "idSound":
+            out = [("inherit", "speaker")]
+            out += [(k, self.value(k, v)) for k, v in keys.items() if k.startswith(("s_", "snd_"))]
+            self.defs[new] = out
+            return new
+        if spawnclass in ("idMoveable", "idExplodingBarrel", "idBarrel"):
+            # Prey has no idExplodingBarrel: barrels are plain moveables for now
+            keep = ("model", "skin", "density", "friction", "bouncyness", "mass", "snd_bounce",
+                    "networkSync", "clipmodel", "nodrop", "health", "noimpact", "allowStep")
+            out = [("spawnclass", "idMoveable")]
+            out += [(k, self.value(k, v)) for k, v in keys.items() if k in keep]
+            self.defs[new] = out
+            return new
+        self.unknown.add(cls)
+        return cls
+
+    # -- files ------------------------------------------------------------------------
+    def rewrite_materials(self, text):
+        """Rename the materials a .proc or .cm names."""
+        r = self.r
+        mats = r.d3decls.get("material", {})
+
+        def sub(m):
+            s = m.group(1)
+            if "/" not in s:
+                return m.group(0)
+            low = self.dkey(s)
+            if low in mats or low in r.d3_images:
+                new = r.material(s)
+                if new != s:
+                    return f'"{new}"'
+            return m.group(0)
+
+        return QUOTED_RE.sub(sub, text)
+
+    def rewrite_map(self, text, name):
+        """Convert the entities of a .map; its brushes and patches are left alone."""
+        out = []
+        pos = 0
+        n = len(text)
+        dropped = 0
+        self.names = set(m.lower() for m in re.findall(r'"name"\s+"([^"\n]*)"', text))
+        while True:
+            start = self._next_entity(text, pos)
+            if start < 0:
+                out.append(text[pos:])
+                break
+            end = self._block_end(text, start)
+            body = text[start:end]
+            self._brush_materials(body)
+            new_body = self._entity(body)
+            # keep the "// entity N" comment with its entity
+            out.append(text[pos:start])
+            if new_body is None:
+                # a stand-in with the same name and place, for scripts that look it up
+                dropped += 1
+                keep = re.findall(r'(?m)^\s*"(name|origin)"\s+"([^"\n]*)"\s*$', body)
+                kvs = dict(keep)
+                kvs.setdefault("name", "d3w_dropped_%d" % dropped)
+                out.append("{\n\"classname\" \"target_null\"\n"
+                           + "".join(f'"{k}" "{v}"\n' for k, v in kvs.items()) + "}")
+            else:
+                out.append(new_body)
+            pos = end
+            if pos >= n:
+                break
+        if dropped:
+            self.dropped[name] = dropped
+        return "".join(out)
+
+    def _brush_materials(self, body):
+        """Import the materials an entity's brushes and patches name, keeping their names.
+
+        Most are in the .proc too, but a brush the compiler left out of it is
+        still loaded from the .map.
+        """
+        r = self.r
+        mats = r.d3decls.get("material", {})
+        for m in re.finditer(r'\)\s*"([^"\n]+/[^"\n]+)"', body):
+            low = self.dkey(m.group(1))
+            if low in mats or low in r.d3_images:
+                r.material(m.group(1))
+
+    @staticmethod
+    def _next_entity(text, pos):
+        i = pos
+        n = len(text)
+        while i < n:
+            c = text[i]
+            if c == "/" and text.startswith("//", i):
+                j = text.find("\n", i)
+                i = n if j < 0 else j + 1
+                continue
+            if c == "{":
+                return i
+            i += 1
+        return -1
+
+    @staticmethod
+    def _block_end(text, start):
+        depth = 0
+        i = start
+        n = len(text)
+        in_str = False
+        while i < n:
+            c = text[i]
+            if in_str:
+                if c == '"':
+                    in_str = False
+            elif c == '"':
+                in_str = True
+            elif c == "/" and text.startswith("//", i):
+                j = text.find("\n", i)
+                i = n if j < 0 else j
+                continue
+            elif c == "{":
+                depth += 1
+            elif c == "}":
+                depth -= 1
+                if depth == 0:
+                    return i + 1
+            i += 1
+        return n
+
+    def _entity(self, body):
+        """One entity's text with its keys converted; None leaves the entity out."""
+        lines = body.split("\n")
+        depth = 0
+        kv_lines = []
+        for idx, line in enumerate(lines):
+            if depth == 1:
+                m = KV_RE.match(line)
+                if m:
+                    kv_lines.append((idx, m))
+            # brace depth, ignoring braces inside quotes and comments
+            stripped = re.sub(r'"[^"\n]*"', "", line.split("//", 1)[0])
+            depth += stripped.count("{") - stripped.count("}")
+        keys = {m.group(2).lower(): m.group(4) for _, m in kv_lines}
+        cls = keys.get("classname", "")
+        new_cls = self.convert_class(cls) if cls else cls
+        if new_cls is None:
+            return None
+        loc_name = None
+        if cls.lower() == "info_location" and keys.get("location"):
+            # Prey's HUD shows a location entity's name, where Doom 3 used its
+            # "location" key: name it after the place (names must stay unique)
+            base = self.value("location", keys["location"])
+            loc_name, i = base, 2
+            while loc_name.lower() in self.names:
+                loc_name, i = f"{base} {i}", i + 1
+            self.names.add(loc_name.lower())
+        for idx, m in kv_lines:
+            k, v = m.group(2), m.group(4)
+            if k.lower() == "name" and loc_name:
+                nv = loc_name
+            elif k.lower() == "classname":
+                nv = new_cls
+            elif k.lower() in ("name", "target", "bind", "call", "origin", "angle", "rotation"):
+                nv = v
+            else:
+                nv = self.value(k, v)
+            if nv != v:
+                lines[idx] = f'{m.group(1)}"{k}"{m.group(3)}"{nv}"'
+        return "\n".join(lines)
+
+    # -- output -----------------------------------------------------------------------
+    def emit_defs(self):
+        hdr = "// generated by build_mod.py (import_maps.py) from your Doom 3 install. Do not edit.\n\n"
+        parts = [hdr]
+        for name in sorted(self.defs):
+            parts.append(f"entityDef {name} {{\n")
+            for k, v in self.defs[name]:
+                parts.append(f'\t"{k}"\t"{v}"\n')
+            parts.append("}\n\n")
+        return "".join(parts)
+
+
+def import_maps(r, d3, dkey):
+    """Returns ({asset path: bytes}, {code path: bytes}, report lines)."""
+    mi = MapImporter(r, dkey)
+    files = {}
+    map_defs = ["// generated by build_mod.py (import_maps.py). Do not edit.\n"]
+    d3_mapdefs = r.d3decls.get("mapdef", {})
+    d3_maps_def = d3.read("def/maps.def").decode("latin-1") if d3.has("def/maps.def") else ""
+    for m in MAPS:
+        base = f"{MAP_DIR}/{m}"
+        if not d3.has(base + ".map"):
+            r.missing.append(f"map {base}")
+            continue
+        files[base + ".map"] = mi.rewrite_map(d3.read(base + ".map").decode("latin-1"), m).encode("latin-1")
+        for ext in (".proc", ".cm"):
+            files[base + ext] = mi.rewrite_materials(d3.read(base + ext).decode("latin-1")).encode("latin-1")
+        if d3.has(base + ".script"):
+            files[base + ".script"] = d3.read(base + ".script")
+        title = m
+        md = re.search(r"mapDef\s+game/mp/" + m + r"\s*\{([^}]*)\}", d3_maps_def)
+        if md:
+            sid = re.search(r'"name"\s+"([^"]+)"', md.group(1))
+            if sid:
+                title = r.d3_string(sid.group(1)) if sid.group(1).startswith("#") else sid.group(1)
+        map_defs.append(
+            f"mapDef game/mp/{m} {{\n"
+            f'\t"devname"\t\t"{m}"\n'
+            f'\t"name"\t\t"{title}"\n'
+            f'\t"deathwalkmap"\t\t"none"\n'
+            f'\t"Deathmatch"\t\t"1"\n'
+            f'\t"Team DM"\t\t"1"\n'
+            f'\t"snd_loadmusic"\t\t"mapload_multiplayer1"\n'
+            "}\n")
+    code = {
+        "def/d3w_maps.def": ("\n".join(map_defs) + "\n" + mi.emit_defs()).encode("latin-1"),
+    }
+    report = []
+    if mi.unknown:
+        report.append("map entity classes left as they are: " + ", ".join(sorted(mi.unknown)))
+    for m, n in sorted(mi.dropped.items()):
+        report.append(f"{m}: {n} entities left out (powerups not in yet)")
+    return files, code, report

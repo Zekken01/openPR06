@@ -1030,6 +1030,9 @@ void hhPlayer::UpdateHudStats( idUserInterface *_hud ) {
 	_hud->SetStateFloat( "player_healthPulseB", inventory.maxHealth > 100 ? 1.0f : 0.0f );
 	_hud->SetStateInt( "player_health", health );
 	_hud->SetStateInt( "player_maxhealth", inventory.maxHealth ); //rww
+	// d3weapons: Doom 3's armor
+	_hud->SetStateInt( "player_armor", inventory.armor );
+	_hud->SetStateFloat( "player_armorpercent", inventory.maxarmor > 0 ? idMath::ClampFloat( 0.0f, 1.0f, static_cast<float>( inventory.armor ) / inventory.maxarmor ) : 0.0f );
 	_hud->SetStateString( "player_spirit", spiritPower<0 ? "0" : va("%d", spiritPower) );
 	_hud->SetStateFloat( "progress", progressBarGuiValue.GetCurrentValue(gameLocal.time) );
 
@@ -6515,6 +6518,7 @@ void hhPlayer::WriteToSnapshot( idBitMsgDelta &msg ) const {
 	WriteBindToSnapshot( msg );
 //===================END OF ID DATA
 	msg.WriteShort(inventory.maxHealth); //rww - since maxhealth can go above 100 in mp now
+	msg.WriteShort( inventory.armor );	// d3weapons
 
 	msg.WriteBits( spiritProxy.GetSpawnId(), 32 );
 
@@ -6702,6 +6706,7 @@ void hhPlayer::ReadFromSnapshot( const idBitMsgDelta &msg ) {
 //===================END OF ID DATA
 
 	inventory.maxHealth = msg.ReadShort(); //rww - since maxhealth can go above 100 in mp now
+	inventory.armor = msg.ReadShort();	// d3weapons
 
 	idQuat quat;
 

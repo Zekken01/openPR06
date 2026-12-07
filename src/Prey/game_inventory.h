@@ -47,6 +47,10 @@ public:
 	bool				weaponRaised[ MAX_WEAPONS ];
 	int					lastShot[ MAX_WEAPONS ];		//HUMANHEAD bjk PATCH 7-27-06
 	int					zoomFov;
+
+	// d3weapons: Doom 3's armor (not saved)
+	int					armor = 0;
+	int					maxarmor = 100;
 };
 
 

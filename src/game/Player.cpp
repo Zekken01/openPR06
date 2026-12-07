@@ -5608,7 +5608,21 @@ void idPlayer::CalcDamagePoints( idEntity *inflictor, idEntity *attacker, const 
 	attacker->DamageFeedback( this, inflictor, damage );
 
 #if HUMANHEAD // HUMANHEAD CJR:  No armor in Prey
+	// d3weapons: Doom 3's armor, for its deathmatch maps' armor pickups
 	armorSave = 0;
+	if ( !damageDef->GetBool( "noArmor" ) && inventory.armor > 0 && damage > 0 ) {
+		float armor_protection = gameLocal.isMultiplayer ? g_armorProtectionMP.GetFloat() : g_armorProtection.GetFloat();
+		armorSave = static_cast<int>( ceil( damage * armor_protection ) );
+		if ( armorSave >= inventory.armor ) {
+			armorSave = inventory.armor;
+		}
+		if ( armorSave >= damage ) {
+			armorSave = damage - 1;
+			damage = 1;
+		} else {
+			damage -= armorSave;
+		}
+	}
 #else /*
 	// save some from armor
 	if ( !damageDef->GetBool( "noArmor" ) ) {
@@ -5726,6 +5740,11 @@ void idPlayer::Damage( idEntity *inflictor, idEntity *attacker, const idVec3 &di
 
 		// set the timer so that the player can't cancel out the movement immediately
 		physicsObj.SetKnockBack( idMath::ClampInt( 50, 200, knockback * 2 ) );
+	}
+
+	// d3weapons: the armor that soaked up part of the damage is used up
+	if ( armorSave > 0 ) {
+		inventory.armor -= armorSave;
 	}
 
 /* HUMANHEAD aob: we have no armour

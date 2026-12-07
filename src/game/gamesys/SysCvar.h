@@ -93,8 +93,8 @@ extern idCVar	g_debugMover;
 extern idCVar	g_debugTriggers;
 extern idCVar	g_debugCinematic;
 extern idCVar	g_stopTime;
-//extern idCVar	g_armorProtection;			// HUMANHEAD pdm: not used
-//extern idCVar	g_armorProtectionMP;		// HUMANHEAD pdm: not used
+extern idCVar	g_armorProtection;			// d3weapons: used again, for Doom 3's armor
+extern idCVar	g_armorProtectionMP;
 //extern idCVar	g_damageScale;				// HUMANHEAD pdm: not used
 //extern idCVar	g_useDynamicProtection;		// HUMANHEAD pdm: not used
 //extern idCVar	g_healthTakeTime;			// HUMANHEAD pdm: not used

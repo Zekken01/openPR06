@@ -582,6 +582,7 @@ D3W_COMPATIBLE_SAVE_STAMPS = (
     "77f65ece01dd4f7ef1bc7021c39b4ec4634720a14d14c7eb6cf08b6e10546fce",  # cebc63f42 and before
     "6accdcc9bbf5e6fb020d742c7c424e6da8922e13e8df940da8ff29bee949e92e",  # d1378195c
     "6a9a4a19882091078e034004779154f2473ddf065e56ce363026e3214f7e9583",  # dd147b2ea
+    "2ccdbba1c61ad12e4cbf998c9d248fb090e430dc3c43c9d24117a726a1f024ea",  # 40b9d53ef
 )
 edit("game/gamesys/SaveGame.cpp",
      "\tif ( openQ4SaveGameCompatibilityStamp.Icmp( OPENQ4_SAVEGAME_COMPAT_SOURCE_HASH ) != 0 ) {\n",
@@ -617,5 +618,95 @@ edit("Prey/game_player.cpp",
      "\t\t_hud->SetStateFloat( \"player_ammopercent\", 0.0f );\n"
      "\t\t_hud->SetStateFloat( \"player_altammopercent\", 0.0f );\n"
      "\t}\n")
+
+# 23. Armor, for the armor pickups on Doom 3's deathmatch maps. Prey keeps
+#     Doom 3's armor in the inventory (the "armor" give key, maxarmor, and the
+#     player's armor 0 on every spawn) but took out the part that soaks up
+#     damage. This puts it back as Doom 3 has it: armor takes
+#     g_armorProtection of the damage (g_armorProtectionMP in multiplayer)
+#     while it lasts, unless the damage def says noArmor. Clients get their
+#     armor in the player snapshot, and the HUD gets player_armor and
+#     player_armorpercent. Prey's own inventory class has no armor fields, so
+#     they are added here; like Doom 3's, they are not saved.
+edit("Prey/game_inventory.h",
+     "\tint\t\t\t\t\tzoomFov;\n};\n",
+     "\tint\t\t\t\t\tzoomFov;\n"
+     "\n"
+     "\t// d3weapons: Doom 3's armor (not saved)\n"
+     "\tint\t\t\t\t\tarmor = 0;\n"
+     "\tint\t\t\t\t\tmaxarmor = 100;\n"
+     "};\n")
+edit("Prey/game_inventory.cpp",
+     "\tzoomFov = 0;\n",
+     "\tzoomFov = 0;\n"
+     "\tarmor = 0;\t\t// d3weapons\n"
+     "\tmaxarmor = 100;\n")
+edit("Prey/game_inventory.cpp",
+     "\tstoredHealth\t= dict.GetInt( \"storedHealth\", \"0\" );\n",
+     "\tstoredHealth\t= dict.GetInt( \"storedHealth\", \"0\" );\n"
+     "\tarmor\t\t\t= dict.GetInt( \"armor\", \"0\" );\t\t// d3weapons\n"
+     "\tmaxarmor\t\t= dict.GetInt( \"maxarmor\", \"100\" );\n")
+edit("Prey/game_inventory.cpp",
+     "\t} else if ( !idStr::Icmpn( statname, \"ammo_\", 5 ) ) {\n\t\ti = ",
+     "\t} else if ( !idStr::Icmp( statname, \"armor\" ) ) {\t// d3weapons: Doom 3's armor\n"
+     "\t\tif ( armor >= maxarmor ) {\n"
+     "\t\t\treturn false;\n"
+     "\t\t}\n"
+     "\t\tarmor = Min( armor + atoi( value ), maxarmor );\n"
+     "\t} else if ( !idStr::Icmpn( statname, \"ammo_\", 5 ) ) {\n\t\ti = ")
+edit("game/gamesys/SysCvar.cpp",
+     "/* HUMANHEAD pdm: not used\nidCVar g_damageScale(",
+     "// d3weapons: Doom 3's armor\n"
+     "idCVar g_armorProtection(\t\t\t\"g_armorProtection\",\t\t\"0.3\",\t\t\tCVAR_GAME | CVAR_FLOAT | CVAR_ARCHIVE, \"armor takes this percentage of damage\" );\n"
+     "idCVar g_armorProtectionMP(\t\t\t\"g_armorProtectionMP\",\t\t\"0.6\",\t\t\tCVAR_GAME | CVAR_FLOAT | CVAR_ARCHIVE, \"armor takes this percentage of damage in mp\" );\n"
+     "/* HUMANHEAD pdm: not used\nidCVar g_damageScale(")
+edit("game/gamesys/SysCvar.h",
+     "//extern idCVar\tg_armorProtection;\t\t\t// HUMANHEAD pdm: not used\n"
+     "//extern idCVar\tg_armorProtectionMP;\t\t// HUMANHEAD pdm: not used\n",
+     "extern idCVar\tg_armorProtection;\t\t\t// d3weapons: used again, for Doom 3's armor\n"
+     "extern idCVar\tg_armorProtectionMP;\n")
+edit("game/Player.cpp",
+     "#if HUMANHEAD // HUMANHEAD CJR:  No armor in Prey\n"
+     "\tarmorSave = 0;\n"
+     "#else /*\n",
+     "#if HUMANHEAD // HUMANHEAD CJR:  No armor in Prey\n"
+     "\t// d3weapons: Doom 3's armor, for its deathmatch maps' armor pickups\n"
+     "\tarmorSave = 0;\n"
+     "\tif ( !damageDef->GetBool( \"noArmor\" ) && inventory.armor > 0 && damage > 0 ) {\n"
+     "\t\tfloat armor_protection = gameLocal.isMultiplayer ? g_armorProtectionMP.GetFloat() : g_armorProtection.GetFloat();\n"
+     "\t\tarmorSave = static_cast<int>( ceil( damage * armor_protection ) );\n"
+     "\t\tif ( armorSave >= inventory.armor ) {\n"
+     "\t\t\tarmorSave = inventory.armor;\n"
+     "\t\t}\n"
+     "\t\tif ( armorSave >= damage ) {\n"
+     "\t\t\tarmorSave = damage - 1;\n"
+     "\t\t\tdamage = 1;\n"
+     "\t\t} else {\n"
+     "\t\t\tdamage -= armorSave;\n"
+     "\t\t}\n"
+     "\t}\n"
+     "#else /*\n")
+edit("game/Player.cpp",
+     "/* HUMANHEAD aob: we have no armour\n",
+     "\t// d3weapons: the armor that soaked up part of the damage is used up\n"
+     "\tif ( armorSave > 0 ) {\n"
+     "\t\tinventory.armor -= armorSave;\n"
+     "\t}\n"
+     "\n"
+     "/* HUMANHEAD aob: we have no armour\n")
+edit("Prey/game_player.cpp",
+     "\tmsg.WriteShort(inventory.maxHealth); //rww - since maxhealth can go above 100 in mp now\n",
+     "\tmsg.WriteShort(inventory.maxHealth); //rww - since maxhealth can go above 100 in mp now\n"
+     "\tmsg.WriteShort( inventory.armor );\t// d3weapons\n")
+edit("Prey/game_player.cpp",
+     "\tinventory.maxHealth = msg.ReadShort(); //rww - since maxhealth can go above 100 in mp now\n",
+     "\tinventory.maxHealth = msg.ReadShort(); //rww - since maxhealth can go above 100 in mp now\n"
+     "\tinventory.armor = msg.ReadShort();\t// d3weapons\n")
+edit("Prey/game_player.cpp",
+     "\t_hud->SetStateInt( \"player_maxhealth\", inventory.maxHealth ); //rww\n",
+     "\t_hud->SetStateInt( \"player_maxhealth\", inventory.maxHealth ); //rww\n"
+     "\t// d3weapons: Doom 3's armor\n"
+     "\t_hud->SetStateInt( \"player_armor\", inventory.armor );\n"
+     "\t_hud->SetStateFloat( \"player_armorpercent\", inventory.maxarmor > 0 ? idMath::ClampFloat( 0.0f, 1.0f, static_cast<float>( inventory.armor ) / inventory.maxarmor ) : 0.0f );\n")
 
 print("done")

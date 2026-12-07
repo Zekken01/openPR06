@@ -26,6 +26,7 @@ import zipfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # python -I leaves the script's folder off the path
+import import_maps  # noqa: E402
 import retarget  # noqa: E402
 CONTENT = HERE / "content"
 OUT = HERE / "build"
@@ -179,8 +180,13 @@ TYPE_ALIASES = {"entitydef": "entitydef", "material": "material", "table": "tabl
 
 
 def dkey(name):
-    """Decl lookup key: the engine ignores case and treats backslashes as slashes."""
-    return name.lower().replace("\\", "/")
+    """Decl lookup key: the engine ignores case, treats backslashes as slashes and
+    drops the extension, so a material declared as "a_pipe.tga" is a_pipe."""
+    key = name.lower().replace("\\", "/")
+    dot = key.rfind(".")
+    if dot > key.rfind("/"):
+        key = key[:dot]
+    return key
 
 
 def load_decls(paks, first_wins=True):
@@ -285,7 +291,7 @@ class Resolver:
                 self.d3_images.setdefault(stem, []).append(n)
         # outputs
         self.files = {}  # out path -> bytes
-        self.out_decls = {"material": {}, "table": {}, "sound": {}, "particle": {}, "skin": {}, "model": {}}
+        self.out_decls = {"material": {}, "table": {}, "sound": {}, "particle": {}, "skin": {}, "model": {}, "fx": {}}
         self.done = {}  # (kind, lowername) -> final name
         self.missing = []
         self.d3_strings = None  # Doom 3 #str_ id -> English text, read on first use
@@ -328,8 +334,24 @@ class Resolver:
             _, names = lwo_tags(data)
             mapping = {n: self.material(n) for n in names}
             data = lwo_rewrite_tags(data, mapping)
+        elif src.endswith(".ase"):
+            data = self.ase(data)
         self.files[final] = data
         return final
+
+    def ase(self, data):
+        """An ASE model names each material by its diffuse bitmap's path below base/."""
+        text = data.decode("latin-1")
+        edits = []
+        for m in re.finditer(r'\*BITMAP\s+"([^"]*)"', text):
+            path = m.group(1).replace("\\", "/")
+            i = path.lower().find("base/")
+            rel = path[i + 5:] if i >= 0 else path.lstrip("/")
+            stem = rel.rsplit(".", 1)[0] if rel.lower().endswith(IMAGE_EXTS) else rel
+            new = self.material(stem)
+            if new != stem:
+                edits.append((m.start(1), m.end(1), "//base/" + new + ".tga"))
+        return apply_edits(text, edits).encode("latin-1")
 
     def gui(self, path):
         """Import a Doom 3 gui with the materials, images and fonts it names.
@@ -349,8 +371,20 @@ class Resolver:
             final = "d3w/" + final
         self.done[key] = final
         text = self.d3.read(src).decode("latin-1")
+        # Prey's gui expressions read a name that is also a table decl as that
+        # table, so a gui variable named like one of Prey's tables gets renamed
+        for var in set(re.findall(r'\b(?:float|definefloat|definevec4)\s+"?([A-Za-z_]\w*)"?', text)):
+            if self.prey_has("table", var):
+                text = re.sub(r"(?<![\w/.])" + re.escape(var) + r"(?![\w/.])", "d3w_" + var, text)
         materials = self.d3decls.get("material", {})
         edits = []
+        # tables the gui's expressions look up: name[ ... ]
+        d3tables = self.d3decls.get("table", {})
+        for m in re.finditer(r"(?<![\w\"])([A-Za-z_]\w*)\s*\[", text):
+            if dkey(m.group(1)) in d3tables:
+                new = self.table(m.group(1))
+                if new != m.group(1):
+                    edits.append((m.start(1), m.end(1), new))
         for m in re.finditer(r'"([^"\n]*)"', text):
             v = m.group(1)
             low = v.lower().replace("\\", "/")
@@ -361,10 +395,17 @@ class Resolver:
                     edits.append((m.start(1), m.end(1), new))
             elif low.startswith("fonts/"):
                 self.font(low)
-            elif "/" in low and (dkey(v) in materials or low in self.d3_images):
+            elif "/" in low and (dkey(v) in materials or low in self.d3_images
+                                 or (low.endswith(IMAGE_EXTS) and low.rsplit(".", 1)[0] in self.d3_images)):
                 new = self.material(v)
                 if new != v:
                     edits.append((m.start(1), m.end(1), new))
+            else:
+                # console commands the gui runs: "play <sound shader>"
+                for pm in re.finditer(r"\bplay\s+([\w/]+)", v):
+                    snd = self.sound(pm.group(1))
+                    if snd != pm.group(1):
+                        edits.append((m.start(1) + pm.start(1), m.start(1) + pm.end(1), snd))
         self.files[final] = apply_edits(text, edits).encode("latin-1")
         return final
 
@@ -458,6 +499,10 @@ class Resolver:
         key = ("material", name.lower())
         if key in self.done:
             return self.done[key]
+        if name.lower().startswith(("textures/common/", "textures/editor/")) and self.prey_has("material", name):
+            # caulk, clip, nodraw and the like: Prey's own mean the same
+            self.done[key] = name
+            return name
         decl = self.d3decls.get("material", {}).get(dkey(name))
         if decl is None:
             # implicit material: the name is an image path
@@ -578,6 +623,50 @@ class Resolver:
         self.out_decls["particle"][final] = apply_edits(decl.body, edits)
         return final
 
+    def fx(self, name):
+        """A Doom 3 fx decl (fx/sparks or fx/sparks.fx) with what its actions name."""
+        base = name.replace("\\", "/")
+        ext = ""
+        if base.lower().endswith(".fx"):
+            base, ext = base[:-3], ".fx"
+        key = ("fx", base.lower())
+        if key in self.done:
+            return self.done[key] + ext
+        decl = self.d3decls.get("fx", {}).get(dkey(base))
+        if decl is None:
+            self.missing.append(f"fx {name}")
+            self.done[key] = base
+            return name
+        final = base
+        if self.prey_has("fx", base):
+            folder, _, leaf = base.rpartition("/")
+            final = (folder + "/" if folder else "") + "d3w_" + leaf
+        self.done[key] = final
+        toks = tokenize(decl.body)
+        edits = []
+        for i, t in enumerate(toks):
+            if i == 0 or t.kind not in ("word", "str") or toks[i - 1].kind != "word":
+                continue
+            prev = toks[i - 1].value.lower()
+            v = t.value
+            if prev in ("light", "decal"):
+                new = self.material(v)
+            elif prev in ("model", "particle"):
+                if v.lower().endswith(".prt"):
+                    new = self.particle(v) + ".prt"
+                elif v.lower().endswith(MODEL_EXTS):
+                    new = self.file(v)
+                else:
+                    continue
+            elif prev == "sound":
+                new = self.sound(v)
+            else:
+                continue
+            if new != v:
+                edits.append((t.start, t.end, requote(t, new)))
+        self.out_decls["fx"][final] = apply_edits(decl.body, edits)
+        return final + ext
+
     def skin(self, name):
         if name.lower().endswith(".skin"):
             name = name[:-5]
@@ -585,6 +674,11 @@ class Resolver:
         if key in self.done:
             return self.done[key]
         decl = self.d3decls.get("skin", {}).get(dkey(name))
+        if decl is None and (dkey(name) in self.d3decls.get("material", {}) or dkey(name) in self.d3_images):
+            # the engine makes a skin named after a material put that material on every surface
+            final = self.material(name)
+            self.done[key] = final
+            return final
         if decl is None:
             self.missing.append(f"skin {name}")
             self.done[key] = name
@@ -713,6 +807,7 @@ class Resolver:
         out["particles/d3w_import.prt"] = hdr + block("particle", self.out_decls["particle"])
         out["skins/d3w_import.skin"] = hdr + block("skin", self.out_decls["skin"])
         out["def/d3w_models.def"] = hdr + block("model", self.out_decls["model"])
+        out["fx/d3w_import.fx"] = hdr + block("fx", self.out_decls["fx"])
         return {k: v.encode("latin-1") for k, v in out.items()}
 
 
@@ -772,6 +867,41 @@ WEAPON_BAR = {
     "guis/hud/hud_mpweaponswitch.guifragment": (50, 35, 30, 6),
 }
 BAR_OVERLAY_VISIBLE = 'visible\t\t("gui::idealweapon" >= 0)'
+
+# Doom 3's armor (the game module sets player_armor and player_armorpercent):
+# a green bar right of the health figure, with the count beside it
+ARMOR_HUD = """
+//---------------------------------------------
+// d3weapons: armor
+//---------------------------------------------
+	windowDef d3wArmor {
+		rect		68, 373, 7, 90
+		screenalignx	left
+		screenaligny	bottom
+		visible		("gui::showhealth" != 0) && ("gui::player_armor" > 0)
+
+		windowDef d3wArmorBack {
+			rect		0, 0, 7, 90
+			backcolor	0, 0.12, 0.04, 0.6
+		}
+		windowDef d3wArmorBar {
+			rect		1, 1 + 88 * (1 - "gui::player_armorpercent"), 5, 88 * "gui::player_armorpercent"
+			backcolor	0.25, 0.85, 0.35, 0.9
+		}
+	}
+	windowDef d3wArmorCount {
+		rect		78, 440, 30, 16
+		screenalignx	left
+		screenaligny	bottom
+		forecolor	0.35, 0.95, 0.45, 1
+		textscale	0.25
+		textalign	0
+		textaligny	-3
+		shadow		1
+		text		"gui::player_armor"
+		visible		("gui::showhealth" != 0) && ("gui::player_armor" > 0)
+	}
+"""
 
 
 def weapon_bar(text, row, layout, files):
@@ -862,6 +992,7 @@ def main():
     ap.add_argument("--openpr06", default=str(DEFAULT_OPENPR06), help="openPR06 install folder")
     ap.add_argument("--dll", default=str(HERE / "game" / "game_x64.dll"), help="patched game module")
     ap.add_argument("--no-install", action="store_true", help="only build into ./build")
+    ap.add_argument("--no-maps", action="store_true", help="leave out the Doom 3 deathmatch maps")
     args = ap.parse_args()
 
     d3base = pathlib.Path(args.doom3) / "base"
@@ -925,6 +1056,17 @@ def main():
         text = prey.read(frag).decode("latin-1")
         code_files[frag] = weapon_bar(text, ring, layout, r.files).encode("latin-1")
 
+    # armor: a bar and a count beside the health figure, while there is armor.
+    # Only in the multiplayer HUD: a save holds the singleplayer HUD's windows,
+    # and one more window there would stop every earlier save from loading
+    code_files["guis/hud/d3w_armor.guifragment"] = ARMOR_HUD.encode("latin-1")
+    anchor = '\t#include "guis/hud/hud_healthbars.guifragment"\n'
+    mphud = prey.read("guis/mphud.gui").decode("latin-1")
+    if anchor not in mphud:
+        raise SystemExit("mphud.gui: health bar include not found")
+    mphud = mphud.replace(anchor, anchor + '\t#include "guis/hud/d3w_armor.guifragment"\t// d3weapons\n', 1)
+    code_files["guis/mphud.gui"] = mphud.encode("latin-1")
+
     for a in weapons["ammo"]:
         ammo_lines.append(kv(f"max_{a['name']}", a["max"]))
 
@@ -968,9 +1110,21 @@ def main():
     sp_files, sp_lines = retarget.build(sp_rtg, read_d3, marine.body, attachers, retarget.SP_ANIM_DIR)
     r.files.update(sp_files)
     player = code_files["def/player.def"].decode("latin-1")
-    code_files["def/player.def"] = inject_into_decl(player, "model", retarget.PREY_SP_MODEL, sp_lines).encode("latin-1")
+    player = inject_into_decl(player, "model", retarget.PREY_SP_MODEL, sp_lines)
+    # Doom 3's armor limits: 125 in singleplayer, 200 in multiplayer
+    player = inject_into_decl(player, "entitydef", "player_tommy", [kv("maxarmor", 125)])
+    player = inject_into_decl(player, "entitydef", "player_tommy_mp", [kv("maxarmor", 200)])
+    code_files["def/player.def"] = player.encode("latin-1")
 
-    # 5. imported decls
+    # 5. Doom 3's deathmatch maps
+    if not args.no_maps:
+        map_files, map_code, report = import_maps.import_maps(r, d3, dkey)
+        r.files.update(map_files)
+        code_files.update(map_code)
+        for line in report:
+            print(line)
+
+    # 6. imported decls
     asset_files = dict(r.files)
     asset_files.update(r.emit_decl_files())
 
@@ -979,7 +1133,7 @@ def main():
         for m in sorted(set(r.missing)):
             print("  ", m)
 
-    # 6. write
+    # 7. write
     if OUT.exists():
         shutil.rmtree(OUT)
     mod = OUT / MOD_DIR_NAME

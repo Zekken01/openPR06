@@ -37,9 +37,29 @@ Adds all twelve Doom 3 weapons to Prey (openPR06), alongside Prey's own. Assets 
   - Only the upper body is retargeted. The legs keep Prey's own animations: its idle stance when standing, and its walk and run when moving.
 - Hosting multiplayer: the mod ships its own game DLL, so the server needs `net_serverAllowServerMod 1`. Every client needs the same mod.
 
+## Doom 3 deathmatch maps
+
+The mod brings Doom 3's five deathmatch maps into Prey multiplayer: Tomiko Reactor (`game/mp/d3dm1`), Delta Lab (`d3dm2`), Frag Chamber (`d3dm3`), The Edge 2 (`d3dm4`) and Lights Out (`d3dm5`). They are listed for Deathmatch and Team DM when you create a server, or start one with `si_map game/mp/d3dm1`.
+
+- The maps keep Doom 3's textures, lights, models, sounds, screens and map scripts.
+- Weapon, ammo, medkit and armor pickups give the mod's Doom 3 weapons and ammo, health and armor.
+- Armor works as in Doom 3.
+  - It takes 60% of the damage you take in multiplayer (`g_armorProtectionMP`), and 30% in singleplayer (`g_armorProtection`), until it runs out.
+  - It goes up to 200 in multiplayer and 125 in singleplayer, and starts at 0 on every spawn.
+  - The multiplayer HUD shows it as a green bar with a count, beside the health figure.
+  - Prey had taken armor out. The mod's game module puts it back.
+- Until powerups are in:
+  - The megasphere is Prey's Constitution Boost: health up to 200.
+  - Berserk and invisibility are left out.
+- Fuel barrels and tanks don't explode: Prey has no exploding barrel.
+- The HUD shows Doom 3's location names.
+- Singleplayer saves don't keep armor, and the singleplayer HUD doesn't show it. Both would change what a save holds, so earlier saves would stop loading.
+
 ## Building
 
 1. Run `python -I build_mod.py`. It reads Doom 3 from `--doom3` (default: the Steam install) and openPR06 from `--openpr06`. It writes `build/d3weapons/` and installs to `<openPR06>/d3weapons`. Pass `--no-install` to only build.
+   - The deathmatch maps come from `import_maps.py`. They take the asset pk4 from about 50 MB to about 270 MB, so make sure the drive has room. Pass `--no-maps` to leave them out.
+   - Prey's engine reads Doom 3's .map, .proc and .cm files as they are. The import renames the materials and other assets the maps use, where Prey already has one of that name. Doom 3's entity classes become generated `d3w_*` entityDefs.
 2. The game DLL (`game/game_x64.dll`) is prebuilt. It is not in the git branch. To rebuild it:
    1. Clone openPR06 with its full history, check out commit `74f2c270`, and run `python -I game/patch_game.py <checkout>/src`.
       - Don't use a shallow clone (`--depth`) or a ZIP download. The game module's build number is the checkout's commit count, and openPR06 refuses saves stamped below build 640. The script stops on such a checkout.
