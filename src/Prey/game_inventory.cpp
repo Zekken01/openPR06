@@ -31,6 +31,8 @@ void hhInventory::Save(idSaveGame *savefile) const {
 	savefile->Write(&altMode, sizeof(altMode));
 	savefile->Write(&weaponRaised, sizeof(weaponRaised));
 	savefile->WriteInt( zoomFov );
+	savefile->WriteInt( armor );		// d3weapons
+	savefile->WriteInt( maxarmor );
 }
 
 void hhInventory::Restore( idRestoreGame *savefile ) {
@@ -45,6 +47,8 @@ void hhInventory::Restore( idRestoreGame *savefile ) {
 	savefile->Read(&weaponRaised, sizeof(weaponRaised));
 	memset( lastShot, 0, sizeof( lastShot ) );		//HUMANHEAD bjk PATCH 7-27-06
 	savefile->ReadInt( zoomFov );
+	savefile->ReadInt( armor );		// d3weapons
+	savefile->ReadInt( maxarmor );
 }
 
 /*

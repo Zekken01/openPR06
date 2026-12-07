@@ -578,23 +578,18 @@ edit("Prey/game_player.cpp",
 #     When a change leaves the saved data alone, add the stamp of the build
 #     before it (from a save it wrote); when a change alters saved data, empty
 #     the list.
+#     Emptied when section 25 put armor into the saved inventory.
 D3W_COMPATIBLE_SAVE_STAMPS = (
-    "77f65ece01dd4f7ef1bc7021c39b4ec4634720a14d14c7eb6cf08b6e10546fce",  # cebc63f42 and before
-    "6accdcc9bbf5e6fb020d742c7c424e6da8922e13e8df940da8ff29bee949e92e",  # d1378195c
-    "6a9a4a19882091078e034004779154f2473ddf065e56ce363026e3214f7e9583",  # dd147b2ea
-    "2ccdbba1c61ad12e4cbf998c9d248fb090e430dc3c43c9d24117a726a1f024ea",  # 40b9d53ef
-    "f08c92eba41b0e598b3861ce41d4636922574dce9596f8126d788260cb18a230",  # 6dae56570
-    "73ad321a55dcf03eaab88c1acd723ecd0ebb0614f90b4f04c01b6264378226f9",  # ec97999ae
-    "4ff1a1a1c6677bc3d471c4dd621af6387634d8594c4a02813ef8bf2d05664c59",  # first armor-HUD build
 )
 edit("game/gamesys/SaveGame.cpp",
      "\tif ( openQ4SaveGameCompatibilityStamp.Icmp( OPENQ4_SAVEGAME_COMPAT_SOURCE_HASH ) != 0 ) {\n",
      "\t// d3weapons: earlier builds of the mod's game module with the same saved data\n"
      "\tstatic const char *d3wCompatibleStamps[] = {\n"
      + "".join(f"\t\t\"{s}\",\n" for s in D3W_COMPATIBLE_SAVE_STAMPS) +
+     "\t\tnullptr\n"
      "\t};\n"
      "\tbool d3wEarlierBuild = false;\n"
-     "\tfor ( int i = 0; i < static_cast<int>( sizeof( d3wCompatibleStamps ) / sizeof( d3wCompatibleStamps[0] ) ); i++ ) {\n"
+     "\tfor ( int i = 0; d3wCompatibleStamps[i] != nullptr; i++ ) {\n"
      "\t\tif ( openQ4SaveGameCompatibilityStamp.Icmp( d3wCompatibleStamps[i] ) == 0 && openQ4SaveGameCompatibilitySourceFileCount == 396 ) {\n"
      "\t\t\td3wEarlierBuild = true;\n"
      "\t\t}\n"
@@ -731,14 +726,12 @@ edit("game/gamesys/SysCmds.cpp",
      "/*\n"
      "\tif ( give_all || idStr::Icmp( name, \"armor\" ) == 0 ) {\n")
 
-# 25. Armor in singleplayer: on the HUD, through saves and to the next level,
-#     with nothing new in a save. A save holds the HUD's windows and refuses
-#     a HUD with more of them, so the armor bar is a gui of its own
-#     (guis/d3w_armor.gui), drawn over the HUD and never saved; it serves
-#     multiplayer too. The armor goes into the player's spawnArgs just before
-#     a save, since a save already holds those, and comes back from them on
-#     load (an older save has none: no armor). Level changes carry it in the
-#     persistent player info, as Doom 3 does.
+# 25. Armor in singleplayer: on the HUD, through saves and to the next level.
+#     The armor bar is a gui of its own (guis/d3w_armor.gui), drawn over the
+#     HUD in singleplayer and multiplayer; a save holds the HUD's windows, and
+#     this keeps them Prey's. The saved inventory holds armor and its limit,
+#     so saves of earlier builds don't load (section 21's list is empty).
+#     Level changes carry armor in the persistent player info, as Doom 3 does.
 edit("Prey/game_player.cpp",
      "\telse {\n"
      "\t\t_hud->Redraw( gameLocal.realClientTime );\n"
@@ -756,24 +749,16 @@ edit("Prey/game_player.cpp",
      "\t\t\td3wArmorGui->Redraw( gameLocal.realClientTime );\n"
      "\t\t}\n"
      "\t}\n")
-edit("game/Game_local.cpp",
-     "\t// go through all entities and threads and add them to the object list\n",
-     "\t// d3weapons: the saved inventory has no armor; the player's spawnArgs are saved\n"
-     "\tidPlayer *d3wPlayer = GetLocalPlayer();\n"
-     "\tif ( d3wPlayer ) {\n"
-     "\t\td3wPlayer->spawnArgs.SetInt( \"d3w_armor\", d3wPlayer->inventory.armor );\n"
-     "\t}\n"
-     "\n"
-     "\t// go through all entities and threads and add them to the object list\n")
-edit("Prey/game_player.cpp",
-     "\t// openPR06: the weapon wheel is never saved; a restored game starts with it shut\n",
-     "\t// d3weapons: armor comes back from the spawnArgs (see idGameLocal::SaveGame),\n"
-     "\t// and its limit from the player's entityDef (an older save's spawnArgs predate it)\n"
-     "\tinventory.armor = spawnArgs.GetInt( \"d3w_armor\", \"0\" );\n"
-     "\tconst idDict *d3wPlayerDef = gameLocal.FindEntityDefDict( spawnArgs.GetString( \"classname\" ), false );\n"
-     "\tinventory.maxarmor = d3wPlayerDef ? d3wPlayerDef->GetInt( \"maxarmor\", \"100\" ) : spawnArgs.GetInt( \"maxarmor\", \"100\" );\n"
-     "\n"
-     "\t// openPR06: the weapon wheel is never saved; a restored game starts with it shut\n")
+edit("Prey/game_inventory.cpp",
+     "\tsavefile->WriteInt( zoomFov );\n",
+     "\tsavefile->WriteInt( zoomFov );\n"
+     "\tsavefile->WriteInt( armor );\t\t// d3weapons\n"
+     "\tsavefile->WriteInt( maxarmor );\n")
+edit("Prey/game_inventory.cpp",
+     "\tsavefile->ReadInt( zoomFov );\n",
+     "\tsavefile->ReadInt( zoomFov );\n"
+     "\tsavefile->ReadInt( armor );\t\t// d3weapons\n"
+     "\tsavefile->ReadInt( maxarmor );\n")
 edit("Prey/game_inventory.cpp",
      "\tdict.SetInt( \"maxhealth\", maxHealth);\n",
      "\tdict.SetInt( \"maxhealth\", maxHealth);\n"

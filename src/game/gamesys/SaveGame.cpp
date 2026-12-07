@@ -1995,16 +1995,10 @@ void idRestoreGame::ReadBuildNumber( void ) {
 	}
 	// d3weapons: earlier builds of the mod's game module with the same saved data
 	static const char *d3wCompatibleStamps[] = {
-		"77f65ece01dd4f7ef1bc7021c39b4ec4634720a14d14c7eb6cf08b6e10546fce",
-		"6accdcc9bbf5e6fb020d742c7c424e6da8922e13e8df940da8ff29bee949e92e",
-		"6a9a4a19882091078e034004779154f2473ddf065e56ce363026e3214f7e9583",
-		"2ccdbba1c61ad12e4cbf998c9d248fb090e430dc3c43c9d24117a726a1f024ea",
-		"f08c92eba41b0e598b3861ce41d4636922574dce9596f8126d788260cb18a230",
-		"73ad321a55dcf03eaab88c1acd723ecd0ebb0614f90b4f04c01b6264378226f9",
-		"4ff1a1a1c6677bc3d471c4dd621af6387634d8594c4a02813ef8bf2d05664c59",
+		nullptr
 	};
 	bool d3wEarlierBuild = false;
-	for ( int i = 0; i < static_cast<int>( sizeof( d3wCompatibleStamps ) / sizeof( d3wCompatibleStamps[0] ) ); i++ ) {
+	for ( int i = 0; d3wCompatibleStamps[i] != nullptr; i++ ) {
 		if ( openQ4SaveGameCompatibilityStamp.Icmp( d3wCompatibleStamps[i] ) == 0 && openQ4SaveGameCompatibilitySourceFileCount == 396 ) {
 			d3wEarlierBuild = true;
 		}

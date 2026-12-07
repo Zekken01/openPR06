@@ -46,7 +46,7 @@ The mod brings Doom 3's five deathmatch maps into Prey multiplayer: Tomiko React
 - Armor works as in Doom 3.
   - It takes 60% of the damage you take in multiplayer (`g_armorProtectionMP`), and 30% in singleplayer (`g_armorProtection`), until it runs out.
   - It goes up to 200 in multiplayer and 125 in singleplayer.
-  - It starts at 0 on every multiplayer spawn. In singleplayer it carries through saves and level changes. Saves from before the mod had armor load with none.
+  - It starts at 0 on every multiplayer spawn. In singleplayer it carries through saves and level changes. Saves from builds before armor was saved don't load: their map starts over.
   - `give armor` and `give all` fill it, in singleplayer too.
   - The HUD shows it as a green bar with a count, beside the health figure, in singleplayer and multiplayer.
   - Prey had taken armor out. The mod's game module puts it back.

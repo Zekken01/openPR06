@@ -7707,12 +7707,6 @@ void hhPlayer::Restore( idRestoreGame *savefile ) {
 		lighterHandle = gameRenderWorld->AddLightDef( &lighter );
 	}
 
-	// d3weapons: armor comes back from the spawnArgs (see idGameLocal::SaveGame),
-	// and its limit from the player's entityDef (an older save's spawnArgs predate it)
-	inventory.armor = spawnArgs.GetInt( "d3w_armor", "0" );
-	const idDict *d3wPlayerDef = gameLocal.FindEntityDefDict( spawnArgs.GetString( "classname" ), false );
-	inventory.maxarmor = d3wPlayerDef ? d3wPlayerDef->GetInt( "maxarmor", "100" ) : spawnArgs.GetInt( "maxarmor", "100" );
-
 	// openPR06: the weapon wheel is never saved; a restored game starts with it shut
 	ResetWeaponWheel( true );
 }
