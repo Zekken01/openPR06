@@ -62,7 +62,8 @@ The mod brings Doom 3's five deathmatch maps into Prey multiplayer: Tomiko React
   - Megahealth (d3dm2, d3dm3): health straight to 200, over the usual 100.
   - `give berserk`, `give invis` and `give megahealth` give them. `give all` leaves them out, as in Doom 3.
   - Dying ends them. Singleplayer saves keep them, so saves from builds before the powerups don't load: their map starts over.
-  - Players with berserk don't glow: Doom 3's glow is part of its marine model, which Prey's players don't have.- Fuel barrels and tanks don't explode: Prey has no exploding barrel.
+  - Players with berserk don't glow: Doom 3's glow is part of its marine model, which Prey's players don't have.
+- A taken multiplayer item stays as Prey's electric ghost of itself until it comes back. On the Doom 3 items the ghost leaves out their glows, flames and halos.- Fuel barrels and tanks don't explode: Prey has no exploding barrel.
 - The HUD shows Doom 3's location names.
 
 ## Building

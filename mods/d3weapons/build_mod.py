@@ -858,6 +858,108 @@ def kv(k, v):
     return f'"{k}"\t\t"{v}"'
 
 
+# ----------------------------------------------------------------------------
+# items' respawning skins
+# ----------------------------------------------------------------------------
+
+PREY_RESPAWNING_SKIN = "skins/weapons/mpweapongone"	# item_default's skin_itemRespawning
+ITEM_ROOTS = ("item_default", "weapon_default", "ammo_default")
+LIT_STAGES = ("diffusemap", "bumpmap", "specularmap")
+
+
+def model_surfaces(path, data):
+    """The material names a model's surfaces use."""
+    low = path.lower()
+    if low.endswith(".lwo"):
+        return lwo_tags(data)[1]
+    text = data.decode("latin-1")
+    if low.endswith(".ase"):
+        out = []
+        for m in re.finditer(r'\*BITMAP\s+"([^"]*)"', text):
+            p = m.group(1).replace("\\", "/")
+            i = p.lower().find("base/")
+            rel = p[i + 5:] if i >= 0 else p.lstrip("/")
+            out.append(rel.rsplit(".", 1)[0] if rel.lower().endswith(IMAGE_EXTS) else rel)
+        return out
+    if low.endswith(".md5mesh"):
+        return re.findall(r'\bshader\s+"([^"]*)"', text)
+    return []
+
+
+def def_value(body, key):
+    """An entityDef body's value for key (its key/value pairs, in order)."""
+    words = [t.value for t in tokenize(body) if t.kind in ("word", "str")]
+    for i in range(0, len(words) - 1, 2):
+        if words[i].lower() == key:
+            return words[i + 1]
+    return None
+
+
+def respawning_skins(r, code_files):
+    """In multiplayer Prey doesn't hide a taken item: it puts skin_itemRespawning
+    on the model until the item comes back, an electric ghost of it. On a Doom 3
+    model that skin also replaces the glows, flames and sprites, which then lose
+    their deform and draw as flat slabs of the effect (the powerups' flame and
+    halo, the BFG ammo's glow). Each item whose model has such surfaces gets a
+    skin of its own: it hides them and puts the ghost on the rest."""
+    prey_skin = r.preydecls.get("skin", {}).get(dkey(PREY_RESPAWNING_SKIN))
+    if prey_skin is None:
+        raise SystemExit(f"Prey skin {PREY_RESPAWNING_SKIN} not found")
+    words = [t.value for t in tokenize(prey_skin.body) if t.kind in ("word", "str")]
+    ghost = words[words.index("*") + 1]
+
+    # every entityDef: Prey's, then the mod's over them
+    defs = {k: d.body for k, d in r.preydecls.get("entitydef", {}).items()}
+    def_files = {}
+    for path, data in code_files.items():
+        if path.endswith(".def"):
+            for d in parse_decls(data.decode("latin-1"), "entitydef", path):
+                if d.type == "entitydef":
+                    defs[dkey(d.name)] = d.body
+                    def_files.setdefault(path, []).append(d.name)
+
+    def is_item(name):
+        seen = set()
+        while name and name not in seen:
+            if name in ITEM_ROOTS:
+                return True
+            seen.add(name)
+            body = defs.get(name)
+            name = dkey(def_value(body, "inherit") or "") if body else ""
+        return False
+
+    def hidden(material):
+        body = r.out_decls["material"].get(material)
+        if body is None:
+            return False	# an image's implicit material, or Prey's own: lit
+        words = {t.value.lower() for t in tokenize(body) if t.kind == "word"}
+        return "deform" in words or not words & set(LIT_STAGES)
+
+    skins = {}	# model path -> skin name, or None for a model the ghost suits
+    for path, names in sorted(def_files.items()):
+        text = code_files[path].decode("latin-1")
+        changed = False
+        for name in names:
+            body = defs[dkey(name)]
+            model = def_value(body, "model")
+            if not model or model not in r.files or not is_item(dkey(name)):
+                continue
+            if model not in skins:
+                fx = [m for m in model_surfaces(model, r.files[model]) if hidden(m)]
+                skins[model] = None
+                if fx:
+                    skin = "skins/d3w/respawning/" + model.rsplit(".", 1)[0]
+                    lines = "".join(f"\t{m}\ttextures/common/nodraw\n" for m in dict.fromkeys(fx))
+                    r.out_decls["skin"][skin] = "{\n" + lines + f"\t*\t{ghost}\n}}"
+                    skins[model] = skin
+            if skins[model]:
+                text = inject_into_decl(text, "entitydef", name, [kv("skin_itemRespawning", skins[model])])
+                changed = True
+        if changed:
+            code_files[path] = text.encode("latin-1")
+    print(f"respawning skins: {sum(1 for s in skins.values() if s)} item models")
+
+
 # The HUD's weapon bar: guis/hud.gui and guis/mphud.gui include these
 # fragments. Each gains a second row under Prey's icons for the Doom 3
 # weapons. Layout inside the bar's WeaponSwitchBar window, in its 640x480
@@ -1143,6 +1245,9 @@ def main():
         code_files.update(map_code)
         for line in report:
             print(line)
+
+    # the items' respawning skins (needs every def and model in place)
+    respawning_skins(r, code_files)
 
     # 6. imported decls
     asset_files = dict(r.files)
