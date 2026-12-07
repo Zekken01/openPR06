@@ -654,6 +654,18 @@ void hhPlayerView::DrawViewOverlays( bool allowCapture ) {
 		renderSystem->SetColor4( hurtValue/25.0f, 1, 1, 1 );
 		renderSystem->DrawStretchPic(0, 0, 640, 480, 0, 1, 1, 0, hurtMaterial);
 	}
+
+	// d3weapons: Doom 3's berserk overlay, fading over its last 10 seconds
+	if ( player->PowerUpActive( D3W_BERSERK ) ) {
+		const int berserkTime = player->inventory.powerupEndTime[ D3W_BERSERK ] - gameLocal.time;
+		const char *berserkName = player->spawnArgs.GetString( "mtr_d3w_berserk" );
+		const idMaterial *berserkMaterial = berserkName[0] ? declManager->FindMaterial( berserkName, false ) : NULL;
+		if ( berserkTime > 0 && berserkMaterial ) {
+			// red, over part of the view (textures/decals/d3w_berserkview)
+			renderSystem->SetColor4( 1.0f, 0.4f, 0.4f, 0.55f * ( berserkTime < 10000 ? berserkTime / 10000.0f : 1.0f ) );
+			renderSystem->DrawStretchPic( 0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 0.0f, 1.0f, 1.0f, berserkMaterial );
+		}
+	}
 }
 
 /*
@@ -993,6 +1005,28 @@ void hhPlayerView::MotionBlurVision(idUserInterface *hud, const renderView_t *vi
 }
 
 //------------------------------------------------------
+// D3wBerserkVision
+//	d3weapons: Doom 3's berserk view (idPlayerView::BerserkVision). The view
+//	goes through _scratch, which the berserk overlay in SingleView smears.
+//------------------------------------------------------
+void hhPlayerView::D3wBerserkVision( idUserInterface *hud, const renderView_t *view ) {
+	int captureWidth = SCREEN_WIDTH;
+	int captureHeight = SCREEN_HEIGHT;
+	bool forceCaptureDimensions = false;
+	HH_GetMotionBlurCaptureSize( view, captureWidth, captureHeight, forceCaptureDimensions );
+
+	RENDER_DEMO_VIEWRENDER(view, this);
+	renderSystem->CropRenderSize( captureWidth, captureHeight, false, forceCaptureDimensions );
+	SingleView( hud, view );
+	renderSystem->CaptureRenderToImage( "_scratch" );
+	renderSystem->UnCrop();
+	RENDER_DEMO_VIEWRENDER_END();
+
+	renderSystem->SetColor4( 1.0f, 1.0f, 1.0f, 1.0f );
+	renderSystem->DrawStretchPic( 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0, 1, 1, 0, scratchMaterial );
+}
+
+//------------------------------------------------------
 // SpiritVision
 //	HUMANHEAD cjr
 //------------------------------------------------------
@@ -1148,6 +1182,8 @@ void hhPlayerView::RenderPlayerView( idUserInterface *hud ) {
 			MotionBlurVision(hud, view);
 		} else if ( ((hhPlayer *)player)->IsSpiritWalking() ) {
 			SpiritVision( hud, view );
+		} else if ( player->PowerUpActive( D3W_BERSERK ) ) {
+			D3wBerserkVision( hud, view );	// d3weapons
 		} else {
 			SingleView(hud, view);
 		}

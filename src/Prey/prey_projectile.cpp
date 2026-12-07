@@ -444,6 +444,10 @@ void hhProjectile::Launch( const idVec3 &start, const idMat3 &axis, const idVec3
 	mass				= spawnArgs.GetFloat( "mass" );
 	gravity				= spawnArgs.GetFloat( "gravity" );
 	fuse				= spawnArgs.GetFloat( "fuse" );
+	// d3weapons: Doom 3's berserk doubles melee reach
+	if ( spawnArgs.GetBool( "d3w_melee" ) && owner.GetEntity() && owner.GetEntity()->IsType( idPlayer::Type ) ) {
+		fuse *= static_cast<idPlayer *>( owner.GetEntity() )->PowerUpModifier( D3W_MELEE_DISTANCE );
+	}
 
 	projectileFlags.detonate_on_world	= spawnArgs.GetBool( "detonate_on_world" );
 	projectileFlags.detonate_on_actor	= spawnArgs.GetBool( "detonate_on_actor" );
@@ -837,6 +841,13 @@ void hhProjectile::DamageEntityHit( const trace_t* collision, const idVec3& velo
 					}
 				}
 
+				// d3weapons: Doom 3's berserk: 30x melee, 2x shots that hit an actor
+				if ( killer && killer->IsType( idPlayer::Type ) ) {
+					const bool d3wMelee = spawnArgs.GetBool( "d3w_melee" );
+					if ( d3wMelee || entHit->IsType( idActor::Type ) ) {
+						damageScale *= static_cast<idPlayer *>( killer )->PowerUpModifier( d3wMelee ? D3W_MELEE_DAMAGE : D3W_PROJECTILE_DAMAGE );
+					}
+				}
 				entHit->Damage( this, killer, dir, damage, damageScale, CLIPMODEL_ID_TO_JOINT_HANDLE(collision->c.id) );
 
 				if ( playerHit && def->dict.GetInt( "freeze_duration" ) > 0 ) {

@@ -223,6 +223,7 @@ entityDef d3w_exitSplat_bullet {
 // melee: a very short-lived projectile, as Prey's wrench does it
 entityDef d3w_projectile_melee {
 	"inherit"				"projectile_wrench"
+	"d3w_melee"				"1"	// the game module: Doom 3's berserk scales melee damage and reach
 	"velocity"				"1600 0 0"
 	"fuse"					"0.03"
 }

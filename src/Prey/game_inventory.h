@@ -3,6 +3,20 @@
 #define __PREY_GAME_INVENTORY_H__
 
 
+// d3weapons: Doom 3's powerups (its Player.h), and what berserk changes
+enum {
+	D3W_BERSERK = 0,
+	D3W_INVISIBILITY,
+	D3W_MEGAHEALTH,		// never on: it only sets health
+	D3W_MAX_POWERUPS
+};
+enum {
+	D3W_SPEED = 0,
+	D3W_PROJECTILE_DAMAGE,
+	D3W_MELEE_DAMAGE,
+	D3W_MELEE_DISTANCE
+};
+
 class hhInventory : public idInventory {
 
 public:
@@ -48,9 +62,12 @@ public:
 	int					lastShot[ MAX_WEAPONS ];		//HUMANHEAD bjk PATCH 7-27-06
 	int					zoomFov;
 
-	// d3weapons: Doom 3's armor (not saved)
+	// d3weapons: Doom 3's armor
 	int					armor = 0;
 	int					maxarmor = 100;
+	// d3weapons: Doom 3's powerups: those on, and when each runs out
+	int					powerups = 0;
+	int					powerupEndTime[ D3W_MAX_POWERUPS ] = {};
 };
 
 

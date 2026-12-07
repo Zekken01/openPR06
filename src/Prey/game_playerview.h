@@ -38,6 +38,7 @@ protected:
 	void				MotionBlurVision(idUserInterface *hud, const renderView_t *view);
 	void				ApplyLetterBox(const renderView_t *view);
 	void				SpiritVision( idUserInterface *hud, const renderView_t *view );
+	void				D3wBerserkVision( idUserInterface *hud, const renderView_t *view );	// d3weapons
 
 	// openPR06 VR: the world once per headset eye (game_playerview.cpp)
 	bool				GetVRView( vrFrameState_t &frame, float &trackingYaw );

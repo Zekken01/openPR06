@@ -445,6 +445,18 @@ void Cmd_Give_f( const idCmdArgs &args ) {
 		}
 	}
 
+	// d3weapons: Doom 3's powerups ("give all" leaves them out, as in Doom 3)
+	if ( idStr::Icmp( name, "berserk" ) == 0 || idStr::Icmp( name, "invis" ) == 0 || idStr::Icmp( name, "invisibility" ) == 0 ) {
+		player->GivePowerUp( idStr::Icmp( name, "berserk" ) == 0 ? D3W_BERSERK : D3W_INVISIBILITY, SEC2MS( 30.0f ) );
+		declManager->SetInsideLevelLoad( wasInside );
+		return;
+	}
+	if ( idStr::Icmp( name, "megahealth" ) == 0 ) {
+		player->GiveMegaHealth( 200 );
+		declManager->SetInsideLevelLoad( wasInside );
+		return;
+	}
+
 	// d3weapons: Doom 3's armor
 	if ( give_all || idStr::Icmp( name, "armor" ) == 0 ) {
 		player->inventory.armor = player->inventory.maxarmor;

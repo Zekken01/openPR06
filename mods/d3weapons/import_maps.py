@@ -15,14 +15,17 @@ Prey's engine reads Doom 3's map files as they are (the .map entities, the
   weapons become the mod's weapons, ammo the mod's ammo, medkits health,
   armor armor (the mod's game module brings Doom 3's armor back), speakers
   stay speakers and crates stay crates.
-- Until powerups are in: the megahealth is Prey's multiplayer Constitution
-  Boost (health up to 200), and berserk and invisibility are left out.
-  Exploding barrels don't explode (Prey has no idExplodingBarrel).
+- Powerups: berserk, invisibility and the megahealth, which the mod's game
+  module brings back. Adrenaline (singleplayer's) is left out.
+- Exploding barrels don't explode (Prey has no idExplodingBarrel).
+- A brush entity that openPR06 would place in no portal area, and so never
+  draw, is moved 1/16 unit into one (d3dm4's lower hangar floor).
 - Each map gets a mapDef, so it is listed for Deathmatch and Team DM.
 
 Map scripts are copied as they are: they only use events Prey keeps, and they
 find entities by name, which is never changed.
 """
+import math
 import re
 
 MAPS = [f"d3dm{i}" for i in range(1, 6)]
@@ -47,6 +50,83 @@ def def_kvs(body):
     return re.findall(r'"([^"\n]+)"\s+"([^"\n]*)"', strip_comments(body))
 
 
+# -- brush models the engine would leave out ---------------------------------------------
+# openPR06 puts an entity in the portal areas its box reaches, walking the
+# .proc's area BSP with an exact test: a box that only touches a plane goes to
+# the side it lies on. A brush model built inside world solid with one face
+# flush on the area's boundary (d3dm4's lower hangar floor, a caulk-backed
+# func_static) so lands in no area and is never drawn. Moving such an entity
+# 1/16 unit lets its box reach the area; nothing can see or feel the move.
+NUDGE = 1.0 / 16
+NUDGE_DIRS = ((2, 1), (2, -1), (0, 1), (0, -1), (1, 1), (1, -1))  # (axis, sign), up first
+VERT_RE = re.compile(r"\(\s*(-?[\d.e+-]+)\s+(-?[\d.e+-]+)\s+(-?[\d.e+-]+)(?:\s+-?[\d.e+-]+){5}\s*\)")
+
+
+def proc_nodes(proc):
+    """The .proc's area BSP: [((a, b, c, d), front child, back child)]."""
+    i = proc.find("nodes {")
+    if i < 0:
+        return []
+    body = re.sub(r"/\*.*?\*/", "", proc[i:proc.find("\n}", i)], flags=re.S)
+    return [(tuple(map(float, m.group(1).split())), int(m.group(2)), int(m.group(3)))
+            for m in re.finditer(r"\(\s*([^)]+)\)\s*(-?\d+)\s+(-?\d+)", body)]
+
+
+def proc_model_bounds(proc):
+    """{brush model name (lowercase): (mins, maxs)} of the .proc's entity models."""
+    out = {}
+    for m in re.finditer(r'model\s*\{\s*/\* name = \*/\s*"([^"]+)"', proc):
+        name = m.group(1)
+        if name.startswith("_area"):
+            continue
+        end = MapImporter._block_end(proc, proc.rfind("{", 0, m.end()))
+        lo, hi = [float("inf")] * 3, [float("-inf")] * 3
+        for v in VERT_RE.finditer(proc, m.end(), end):
+            p = [float(x) for x in v.groups()]
+            lo = [min(a, b) for a, b in zip(lo, p)]
+            hi = [max(a, b) for a, b in zip(hi, p)]
+        if lo[0] != float("inf"):
+            out[name.lower()] = (lo, hi)
+    return out
+
+
+def box_areas(nodes, center, extents, axis):
+    """The areas an oriented box reaches, by the engine's own test."""
+    areas = set()
+    stack = [0]
+    while stack:
+        n = stack.pop()
+        while n >= 0:
+            (a, b, c, d), front, back = nodes[n]
+            dist = center[0] * a + center[1] * b + center[2] * c + d
+            rad = sum(abs(ax[0] * a + ax[1] * b + ax[2] * c) * e for ax, e in zip(axis, extents))
+            if dist - rad >= 0.0:
+                n = front
+            elif dist + rad <= 0.0:
+                n = back
+            else:
+                if front:
+                    stack.append(front)
+                n = back
+            if n == 0:  # solid
+                break
+        else:
+            areas.add(-1 - n)
+    return areas
+
+
+def entity_axis(keys):
+    if "rotation" in keys:
+        v = [float(x) for x in keys["rotation"].split()]
+        if len(v) == 9:
+            return (v[0:3], v[3:6], v[6:9])
+    if "angle" in keys:
+        yaw = math.radians(float(keys["angle"]))
+        c, s = math.cos(yaw), math.sin(yaw)
+        return ((c, s, 0.0), (-s, c, 0.0), (0.0, 0.0, 1.0))
+    return ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
+
+
 class MapImporter:
     def __init__(self, r, dkey):
         self.r = r
@@ -57,6 +137,42 @@ class MapImporter:
         self.def_map = {}        # Doom 3 entityDef named by a def_* key -> imported name
         self.unknown = set()
         self.dropped = {}
+        self.nudged = {}         # map -> names of entities moved into an area
+        self.cur_map = ""
+        self.nodes = []          # the current map's area BSP
+        self.model_bounds = {}   # the current map's brush models
+
+    def nudged_origin(self, keys):
+        """The origin that puts a brush model the engine would leave out into an area, or None."""
+        b = self.model_bounds.get(keys.get("model", "").lower())
+        if b is None or not self.nodes:
+            return None
+        parts = keys.get("origin", "0 0 0").split()
+        try:
+            origin = [float(x) for x in parts]
+        except ValueError:
+            return None
+        if len(origin) != 3:
+            return None
+        lo, hi = b
+        axis = entity_axis(keys)
+        local = [(lo[k] + hi[k]) / 2 for k in range(3)]
+        extents = [(hi[k] - lo[k]) / 2 or 0.001 for k in range(3)]  # the engine pads a flat side by 0.001
+
+        def areas(o):
+            center = [o[j] + sum(local[k] * axis[k][j] for k in range(3)) for j in range(3)]
+            return box_areas(self.nodes, center, extents, axis)
+
+        if areas(origin):
+            return None
+        for k, sign in NUDGE_DIRS:
+            o = list(origin)
+            o[k] += sign * NUDGE
+            if areas(o):
+                parts = list(parts)
+                parts[k] = ("%.4f" % o[k]).rstrip("0").rstrip(".")
+                return " ".join(parts)
+        return None
 
     # -- Doom 3 entityDefs --------------------------------------------------------
     def flatten(self, name, depth=0):
@@ -155,13 +271,23 @@ class MapImporter:
         inv = {k: v for k, v in keys.items() if k.startswith("inv_ammo_")}
         if spawnclass in ("idItem", "idMoveableItem", "idItemPowerup") or low.startswith(("item_", "ammo_", "weapon_", "powerup_")):
             if spawnclass == "idItemPowerup" or low.startswith("powerup_"):
-                if keys.get("type") == "2" or "megahealth" in low:
-                    # Prey's multiplayer Constitution Boost: max health 200, +100
-                    out = [("inherit", "item_default")] + list(item.items())
-                    out += [("inv_maxhealth", "200"), ("inv_healthspecial", "100")]
-                    self.defs[new] = out
-                    return new
-                return None  # berserk, invisibility: not yet
+                # the mod's game module brings back Doom 3's powerups: "type"
+                # 0 berserk and 1 invisibility for "time" seconds, 2 megahealth
+                # (health to "inv_health"); 3, adrenaline, is singleplayer's
+                kind = {"0": "berserk", "1": "invisibility", "2": "megahealth"}.get(keys.get("type", ""))
+                if kind is None:
+                    return None
+                out = [("inherit", "item_default")] + list(item.items())
+                if kind == "megahealth":
+                    out.append(("inv_megahealth", keys.get("inv_health", "200")))
+                else:
+                    out.append((f"inv_{kind}", keys.get("time", "30")))
+                # Doom 3's berserk and invisibility spell their pickup sound
+                # "snd_aquire", so only the player's own powerup sound plays
+                if "snd_respawn" in keys:
+                    out.append(("snd_respawn", self.value("snd_respawn", keys["snd_respawn"])))
+                self.defs[new] = out
+                return new
             if "inv_weapon" in keys:
                 weapon = keys["inv_weapon"].split(",")[0].strip()
                 base = weapon[len("weapon_"):] if weapon.startswith("weapon_") else weapon
@@ -219,8 +345,14 @@ class MapImporter:
 
         return QUOTED_RE.sub(sub, text)
 
-    def rewrite_map(self, text, name):
-        """Convert the entities of a .map; its brushes and patches are left alone."""
+    def rewrite_map(self, text, name, proc=""):
+        """Convert the entities of a .map; its brushes and patches are left alone.
+
+        proc is the map's .proc, to find the brush models the engine would leave out.
+        """
+        self.cur_map = name
+        self.nodes = proc_nodes(proc)
+        self.model_bounds = proc_model_bounds(proc)
         out = []
         pos = 0
         n = len(text)
@@ -335,18 +467,28 @@ class MapImporter:
             while loc_name.lower() in self.names:
                 loc_name, i = f"{base} {i}", i + 1
             self.names.add(loc_name.lower())
+        origin = self.nudged_origin(keys) if "origin" in keys else None
+        if origin:
+            self.nudged.setdefault(self.cur_map, []).append(keys.get("name", "?"))
         for idx, m in kv_lines:
             k, v = m.group(2), m.group(4)
             if k.lower() == "name" and loc_name:
                 nv = loc_name
             elif k.lower() == "classname":
                 nv = new_cls
+            elif k.lower() == "origin" and origin:
+                nv = origin
             elif k.lower() in ("name", "target", "bind", "call", "origin", "angle", "rotation"):
                 nv = v
             else:
                 nv = self.value(k, v)
             if nv != v:
                 lines[idx] = f'{m.group(1)}"{k}"{m.group(3)}"{nv}"'
+        if cls.lower() == "trigger_hurt" and "on" in keys and "enabled" not in keys:
+            # Doom 3 starts a trigger_hurt off with "on" "0" (d3dm1's reactor
+            # pit, which its script switches on); Prey's reads "enabled"
+            idx, m = next((i, m) for i, m in kv_lines if m.group(2).lower() == "classname")
+            lines.insert(idx + 1, f'{m.group(1)}"enabled"{m.group(3)}"{keys["on"]}"')
         return "\n".join(lines)
 
     # -- output -----------------------------------------------------------------------
@@ -373,7 +515,8 @@ def import_maps(r, d3, dkey):
         if not d3.has(base + ".map"):
             r.missing.append(f"map {base}")
             continue
-        files[base + ".map"] = mi.rewrite_map(d3.read(base + ".map").decode("latin-1"), m).encode("latin-1")
+        proc = d3.read(base + ".proc").decode("latin-1") if d3.has(base + ".proc") else ""
+        files[base + ".map"] = mi.rewrite_map(d3.read(base + ".map").decode("latin-1"), m, proc).encode("latin-1")
         for ext in (".proc", ".cm"):
             files[base + ext] = mi.rewrite_materials(d3.read(base + ext).decode("latin-1")).encode("latin-1")
         if d3.has(base + ".script"):
@@ -400,5 +543,7 @@ def import_maps(r, d3, dkey):
     if mi.unknown:
         report.append("map entity classes left as they are: " + ", ".join(sorted(mi.unknown)))
     for m, n in sorted(mi.dropped.items()):
-        report.append(f"{m}: {n} entities left out (powerups not in yet)")
+        report.append(f"{m}: {n} entities left out (adrenaline)")
+    for m, names in sorted(mi.nudged.items()):
+        report.append(f"{m}: moved 1/16 unit into a portal area: " + ", ".join(names))
     return files, code, report

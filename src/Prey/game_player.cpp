@@ -3621,6 +3621,10 @@ hhPlayer::Damage
 */
 void hhPlayer::Damage( idEntity *inflictor, idEntity *attacker, const idVec3 &dir,
 					   const char *damageDefName, const float damageScale, const int location ) {
+	// d3weapons: berserk shrugs off monsters, as in Doom 3
+	if ( attacker && attacker->IsType( idAI::Type ) && PowerUpActive( D3W_BERSERK ) ) {
+		return;
+	}
 
 	if(	IsSpiritOrDeathwalking() ) { //Player is spirit-walking, so check for special immunities
 		const idKeyValue *kv = spawnArgs.MatchPrefix("immunityspirit");
@@ -3943,6 +3947,7 @@ void hhPlayer::Killed( idEntity *inflictor, idEntity *attacker, int damage, cons
 	if( AI_DEAD ) {
 		return;
 	}
+	ClearPowerUps();	// d3weapons
 
 	CancelEvents(&EV_DamagePlayer); //rww - don't do any more posted damage events once dead
 
@@ -5317,6 +5322,8 @@ void hhPlayer::Think( void ) {
 
 	UpdatePossession();
 
+	UpdatePowerUps();	// d3weapons: Doom 3's powerups
+
 	UpdatePlayerIcons();
 
 	// latch button actions
@@ -6529,6 +6536,7 @@ void hhPlayer::WriteToSnapshot( idBitMsgDelta &msg ) const {
 //===================END OF ID DATA
 	msg.WriteShort(inventory.maxHealth); //rww - since maxhealth can go above 100 in mp now
 	msg.WriteShort( inventory.armor );	// d3weapons
+	WritePowerUpsToSnapshot( msg );	// d3weapons
 
 	msg.WriteBits( spiritProxy.GetSpawnId(), 32 );
 
@@ -6717,6 +6725,7 @@ void hhPlayer::ReadFromSnapshot( const idBitMsgDelta &msg ) {
 
 	inventory.maxHealth = msg.ReadShort(); //rww - since maxhealth can go above 100 in mp now
 	inventory.armor = msg.ReadShort();	// d3weapons
+	ReadPowerUpsFromSnapshot( msg );	// d3weapons
 
 	idQuat quat;
 
@@ -7085,6 +7094,9 @@ hhPlayer::ClientPredictionThink
 ================
 */
 void hhPlayer::ClientPredictionThink( void ) {
+	if ( gameLocal.isNewFrame ) {
+		UpdatePowerUps();	// d3weapons: Doom 3's powerups
+	}
 	if (gameLocal.localClientNum != entityNumber && forcePredictionButtons) {
 		//used by some weapons which rely on prediction-based projectiles, to ensure we don't miss a launch
 		gameLocal.usercmds[ entityNumber ].buttons |= forcePredictionButtons;

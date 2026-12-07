@@ -4726,6 +4726,7 @@ void idPlayer::AdjustSpeed( void ) {
 		bobFrac = 0.0f;
 	}
 
+	speed *= PowerUpModifier( D3W_SPEED );	// d3weapons: Doom 3's berserk
 	physicsObj.SetSpeed( speed, pm_crouchspeed.GetFloat() );
 }
 
@@ -5522,6 +5523,8 @@ callback function for when another entity received damage from this entity.  dam
 */
 void idPlayer::DamageFeedback( idEntity *victim, idEntity *inflictor, int &damage ) {
 	assert( !gameLocal.isClient );
+	// d3weapons: Doom 3's berserk (its DamageFeedback scales by the SPEED modifier)
+	damage = static_cast<int>( damage * PowerUpModifier( D3W_SPEED ) );
 	if ( damage && ( victim != this ) && victim->IsType( idActor::Type ) ) {
 		SetLastHitTime( gameLocal.time );
 	}

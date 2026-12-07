@@ -578,7 +578,8 @@ edit("Prey/game_player.cpp",
 #     When a change leaves the saved data alone, add the stamp of the build
 #     before it (from a save it wrote); when a change alters saved data, empty
 #     the list.
-#     Emptied when section 25 put armor into the saved inventory.
+#     Emptied when section 25 put armor, and section 26 the powerups, into
+#     the saved inventory.
 D3W_COMPATIBLE_SAVE_STAMPS = (
 )
 edit("game/gamesys/SaveGame.cpp",
@@ -625,15 +626,14 @@ edit("Prey/game_player.cpp",
 #     while it lasts, unless the damage def says noArmor. Clients get their
 #     armor in the player snapshot, and the HUD gets player_armor and
 #     player_armorpercent. Prey's own inventory class has no armor fields, so
-#     they are added here; like Doom 3's, they are not saved.
+#     they are added here (section 25 saves them).
 edit("Prey/game_inventory.h",
-     "\tint\t\t\t\t\tzoomFov;\n};\n",
+     "\tint\t\t\t\t\tzoomFov;\n",
      "\tint\t\t\t\t\tzoomFov;\n"
      "\n"
-     "\t// d3weapons: Doom 3's armor (not saved)\n"
+     "\t// d3weapons: Doom 3's armor\n"
      "\tint\t\t\t\t\tarmor = 0;\n"
-     "\tint\t\t\t\t\tmaxarmor = 100;\n"
-     "};\n")
+     "\tint\t\t\t\t\tmaxarmor = 100;\n")
 edit("Prey/game_inventory.cpp",
      "\tzoomFov = 0;\n",
      "\tzoomFov = 0;\n"
@@ -763,5 +763,210 @@ edit("Prey/game_inventory.cpp",
      "\tdict.SetInt( \"maxhealth\", maxHealth);\n",
      "\tdict.SetInt( \"maxhealth\", maxHealth);\n"
      "\tdict.SetInt( \"armor\", armor );\t// d3weapons: carried to the next level\n")
+
+# 26. Doom 3's powerups: berserk, invisibility and the megahealth, for the
+#     deathmatch maps' powerup items ("inv_berserk" and "inv_invisibility" in
+#     seconds, "inv_megahealth" in health) and "give berserk", "give invis",
+#     "give megahealth". The rules are in game/src/d3w_powerups.cpp (a new
+#     source file: configure the build after patching). The inventory keeps
+#     them, so saves of earlier builds don't load.
+edit("Prey/game_inventory.h",
+     "\n\nclass hhInventory : public idInventory {\n",
+     "\n\n// d3weapons: Doom 3's powerups (its Player.h), and what berserk changes\n"
+     "enum {\n"
+     "\tD3W_BERSERK = 0,\n"
+     "\tD3W_INVISIBILITY,\n"
+     "\tD3W_MEGAHEALTH,\t\t// never on: it only sets health\n"
+     "\tD3W_MAX_POWERUPS\n"
+     "};\n"
+     "enum {\n"
+     "\tD3W_SPEED = 0,\n"
+     "\tD3W_PROJECTILE_DAMAGE,\n"
+     "\tD3W_MELEE_DAMAGE,\n"
+     "\tD3W_MELEE_DISTANCE\n"
+     "};\n"
+     "\n"
+     "class hhInventory : public idInventory {\n")
+edit("Prey/game_inventory.h",
+     "\tint\t\t\t\t\tmaxarmor = 100;\n",
+     "\tint\t\t\t\t\tmaxarmor = 100;\n"
+     "\t// d3weapons: Doom 3's powerups: those on, and when each runs out\n"
+     "\tint\t\t\t\t\tpowerups = 0;\n"
+     "\tint\t\t\t\t\tpowerupEndTime[ D3W_MAX_POWERUPS ] = {};\n")
+edit("Prey/game_inventory.cpp",
+     "\tarmor = 0;\t\t// d3weapons\n\tmaxarmor = 100;\n",
+     "\tarmor = 0;\t\t// d3weapons\n\tmaxarmor = 100;\n"
+     "\tpowerups = 0;\n"
+     "\tmemset( powerupEndTime, 0, sizeof( powerupEndTime ) );\n")
+edit("Prey/game_inventory.cpp",
+     "\tsavefile->WriteInt( maxarmor );\n",
+     "\tsavefile->WriteInt( maxarmor );\n"
+     "\tsavefile->WriteInt( powerups );\n"
+     "\tfor ( int i = 0; i < D3W_MAX_POWERUPS; i++ ) {\n"
+     "\t\tsavefile->WriteInt( powerupEndTime[ i ] );\n"
+     "\t}\n")
+edit("Prey/game_inventory.cpp",
+     "\tsavefile->ReadInt( maxarmor );\n",
+     "\tsavefile->ReadInt( maxarmor );\n"
+     "\tsavefile->ReadInt( powerups );\n"
+     "\tfor ( int i = 0; i < D3W_MAX_POWERUPS; i++ ) {\n"
+     "\t\tsavefile->ReadInt( powerupEndTime[ i ] );\n"
+     "\t}\n")
+edit("Prey/game_inventory.cpp",
+     "\t} else if ( !idStr::Icmp( statname, \"armor\" ) ) {\t// d3weapons: Doom 3's armor\n",
+     "\t} else if ( !idStr::Icmp( statname, \"berserk\" ) ) {\t// d3weapons: Doom 3's powerups, for \"value\" seconds\n"
+     "\t\treturn owner->GivePowerUp( D3W_BERSERK, SEC2MS( atof( value ) ) );\n"
+     "\t} else if ( !idStr::Icmp( statname, \"invisibility\" ) ) {\n"
+     "\t\treturn owner->GivePowerUp( D3W_INVISIBILITY, SEC2MS( atof( value ) ) );\n"
+     "\t} else if ( !idStr::Icmp( statname, \"megahealth\" ) ) {\t// d3weapons: health straight to \"value\"\n"
+     "\t\treturn owner->GiveMegaHealth( atoi( value ) );\n"
+     "\t} else if ( !idStr::Icmp( statname, \"armor\" ) ) {\t// d3weapons: Doom 3's armor\n")
+edit("game/Player.h",
+     "\tvoid\t\t\t\t\tGiveItem( const char *name );\n",
+     "\tvoid\t\t\t\t\tGiveItem( const char *name );\n"
+     "\t// d3weapons: Doom 3's powerups (d3w_powerups.cpp)\n"
+     "\tbool\t\t\t\t\tGivePowerUp( int powerup, int msec );\n"
+     "\tbool\t\t\t\t\tGiveMegaHealth( int amount );\n"
+     "\tvoid\t\t\t\t\tClearPowerup( int i );\n"
+     "\tvoid\t\t\t\t\tClearPowerUps( void );\n"
+     "\tbool\t\t\t\t\tPowerUpActive( int powerup ) const;\n"
+     "\tfloat\t\t\t\t\tPowerUpModifier( int type ) const;\n"
+     "\tvoid\t\t\t\t\tWritePowerUpsToSnapshot( idBitMsgDelta &msg ) const;\n"
+     "\tvoid\t\t\t\t\tReadPowerUpsFromSnapshot( const idBitMsgDelta &msg );\n"
+     "\tvoid\t\t\t\t\tUpdatePowerUpShaders( void );\n"
+     "\tvoid\t\t\t\t\tUpdatePowerUps( void );\n")
+powerups_src = pathlib.Path(__file__).resolve().parent / "src" / "d3w_powerups.cpp"
+powerups_dst = root / "Prey" / "d3w_powerups.cpp"
+if not powerups_dst.exists() or powerups_dst.read_bytes() != powerups_src.read_bytes():
+    powerups_dst.write_bytes(powerups_src.read_bytes())
+    print("copied: Prey/d3w_powerups.cpp")
+else:
+    print("skip (already applied): Prey/d3w_powerups.cpp")
+edit("Prey/game_player.cpp",
+     "void hhPlayer::Think( void ) {\n\trenderEntity_t *headRenderEnt;\n\n\tUpdatePossession();\n",
+     "void hhPlayer::Think( void ) {\n\trenderEntity_t *headRenderEnt;\n\n\tUpdatePossession();\n"
+     "\n\tUpdatePowerUps();\t// d3weapons: Doom 3's powerups\n")
+edit("Prey/game_player.cpp",
+     "void hhPlayer::ClientPredictionThink( void ) {\n",
+     "void hhPlayer::ClientPredictionThink( void ) {\n"
+     "\tif ( gameLocal.isNewFrame ) {\n"
+     "\t\tUpdatePowerUps();\t// d3weapons: Doom 3's powerups\n"
+     "\t}\n")
+edit("Prey/game_player.cpp",
+     "void hhPlayer::Killed( idEntity *inflictor, idEntity *attacker, int damage, const idVec3 &dir, int location ) {\n"
+     "\t//you only die once\n\tif( AI_DEAD ) {\n\t\treturn;\n\t}\n",
+     "void hhPlayer::Killed( idEntity *inflictor, idEntity *attacker, int damage, const idVec3 &dir, int location ) {\n"
+     "\t//you only die once\n\tif( AI_DEAD ) {\n\t\treturn;\n\t}\n"
+     "\tClearPowerUps();\t// d3weapons\n")
+edit("Prey/game_player.cpp",
+     "void hhPlayer::Damage( idEntity *inflictor, idEntity *attacker, const idVec3 &dir,\n"
+     "\t\t\t\t\t   const char *damageDefName, const float damageScale, const int location ) {\n",
+     "void hhPlayer::Damage( idEntity *inflictor, idEntity *attacker, const idVec3 &dir,\n"
+     "\t\t\t\t\t   const char *damageDefName, const float damageScale, const int location ) {\n"
+     "\t// d3weapons: berserk shrugs off monsters, as in Doom 3\n"
+     "\tif ( attacker && attacker->IsType( idAI::Type ) && PowerUpActive( D3W_BERSERK ) ) {\n"
+     "\t\treturn;\n"
+     "\t}\n")
+edit("Prey/game_player.cpp",
+     "\tmsg.WriteShort( inventory.armor );\t// d3weapons\n",
+     "\tmsg.WriteShort( inventory.armor );\t// d3weapons\n"
+     "\tWritePowerUpsToSnapshot( msg );\t// d3weapons\n")
+edit("Prey/game_player.cpp",
+     "\tinventory.armor = msg.ReadShort();\t// d3weapons\n",
+     "\tinventory.armor = msg.ReadShort();\t// d3weapons\n"
+     "\tReadPowerUpsFromSnapshot( msg );\t// d3weapons\n")
+edit("game/Player.cpp",
+     "\tphysicsObj.SetSpeed( speed, pm_crouchspeed.GetFloat() );\n",
+     "\tspeed *= PowerUpModifier( D3W_SPEED );\t// d3weapons: Doom 3's berserk\n"
+     "\tphysicsObj.SetSpeed( speed, pm_crouchspeed.GetFloat() );\n")
+edit("game/Player.cpp",
+     "void idPlayer::DamageFeedback( idEntity *victim, idEntity *inflictor, int &damage ) {\n\tassert( !gameLocal.isClient );\n",
+     "void idPlayer::DamageFeedback( idEntity *victim, idEntity *inflictor, int &damage ) {\n\tassert( !gameLocal.isClient );\n"
+     "\t// d3weapons: Doom 3's berserk (its DamageFeedback scales by the SPEED modifier)\n"
+     "\tdamage = static_cast<int>( damage * PowerUpModifier( D3W_SPEED ) );\n")
+edit("Prey/prey_projectile.cpp",
+     "\t\t\t\tentHit->Damage( this, killer, dir, damage, damageScale, CLIPMODEL_ID_TO_JOINT_HANDLE(collision->c.id) );\n",
+     "\t\t\t\t// d3weapons: Doom 3's berserk: 30x melee, 2x shots that hit an actor\n"
+     "\t\t\t\tif ( killer && killer->IsType( idPlayer::Type ) ) {\n"
+     "\t\t\t\t\tconst bool d3wMelee = spawnArgs.GetBool( \"d3w_melee\" );\n"
+     "\t\t\t\t\tif ( d3wMelee || entHit->IsType( idActor::Type ) ) {\n"
+     "\t\t\t\t\t\tdamageScale *= static_cast<idPlayer *>( killer )->PowerUpModifier( d3wMelee ? D3W_MELEE_DAMAGE : D3W_PROJECTILE_DAMAGE );\n"
+     "\t\t\t\t\t}\n"
+     "\t\t\t\t}\n"
+     "\t\t\t\tentHit->Damage( this, killer, dir, damage, damageScale, CLIPMODEL_ID_TO_JOINT_HANDLE(collision->c.id) );\n")
+edit("Prey/prey_projectile.cpp",
+     "\tfuse\t\t\t\t= spawnArgs.GetFloat( \"fuse\" );\n",
+     "\tfuse\t\t\t\t= spawnArgs.GetFloat( \"fuse\" );\n"
+     "\t// d3weapons: Doom 3's berserk doubles melee reach\n"
+     "\tif ( spawnArgs.GetBool( \"d3w_melee\" ) && owner.GetEntity() && owner.GetEntity()->IsType( idPlayer::Type ) ) {\n"
+     "\t\tfuse *= static_cast<idPlayer *>( owner.GetEntity() )->PowerUpModifier( D3W_MELEE_DISTANCE );\n"
+     "\t}\n")
+edit("Prey/game_playerview.h",
+     "\tvoid\t\t\t\tSpiritVision( idUserInterface *hud, const renderView_t *view );\n",
+     "\tvoid\t\t\t\tSpiritVision( idUserInterface *hud, const renderView_t *view );\n"
+     "\tvoid\t\t\t\tD3wBerserkVision( idUserInterface *hud, const renderView_t *view );\t// d3weapons\n")
+edit("Prey/game_playerview.cpp",
+     "\t\t} else if ( ((hhPlayer *)player)->IsSpiritWalking() ) {\n\t\t\tSpiritVision( hud, view );\n\t\t} else {\n",
+     "\t\t} else if ( ((hhPlayer *)player)->IsSpiritWalking() ) {\n\t\t\tSpiritVision( hud, view );\n"
+     "\t\t} else if ( player->PowerUpActive( D3W_BERSERK ) ) {\n\t\t\tD3wBerserkVision( hud, view );\t// d3weapons\n"
+     "\t\t} else {\n")
+edit("Prey/game_playerview.cpp",
+     "//------------------------------------------------------\n// SpiritVision\n",
+     "//------------------------------------------------------\n"
+     "// D3wBerserkVision\n"
+     "//\td3weapons: Doom 3's berserk view (idPlayerView::BerserkVision). The view\n"
+     "//\tgoes through _scratch, which the berserk overlay in SingleView smears.\n"
+     "//------------------------------------------------------\n"
+     "void hhPlayerView::D3wBerserkVision( idUserInterface *hud, const renderView_t *view ) {\n"
+     "\tint captureWidth = SCREEN_WIDTH;\n"
+     "\tint captureHeight = SCREEN_HEIGHT;\n"
+     "\tbool forceCaptureDimensions = false;\n"
+     "\tHH_GetMotionBlurCaptureSize( view, captureWidth, captureHeight, forceCaptureDimensions );\n"
+     "\n"
+     "\tRENDER_DEMO_VIEWRENDER(view, this);\n"
+     "\trenderSystem->CropRenderSize( captureWidth, captureHeight, false, forceCaptureDimensions );\n"
+     "\tSingleView( hud, view );\n"
+     "\trenderSystem->CaptureRenderToImage( \"_scratch\" );\n"
+     "\trenderSystem->UnCrop();\n"
+     "\tRENDER_DEMO_VIEWRENDER_END();\n"
+     "\n"
+     "\trenderSystem->SetColor4( 1.0f, 1.0f, 1.0f, 1.0f );\n"
+     "\trenderSystem->DrawStretchPic( 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0, 1, 1, 0, scratchMaterial );\n"
+     "}\n"
+     "\n"
+     "//------------------------------------------------------\n// SpiritVision\n")
+edit("Prey/game_playerview.cpp",
+     "\t\trenderSystem->DrawStretchPic(0, 0, 640, 480, 0, 1, 1, 0, hurtMaterial);\n\t}\n}\n",
+     "\t\trenderSystem->DrawStretchPic(0, 0, 640, 480, 0, 1, 1, 0, hurtMaterial);\n\t}\n"
+     "\n"
+     "\t// d3weapons: Doom 3's berserk overlay, fading over its last 10 seconds\n"
+     "\tif ( player->PowerUpActive( D3W_BERSERK ) ) {\n"
+     "\t\tconst int berserkTime = player->inventory.powerupEndTime[ D3W_BERSERK ] - gameLocal.time;\n"
+     "\t\tconst char *berserkName = player->spawnArgs.GetString( \"mtr_d3w_berserk\" );\n"
+     "\t\tconst idMaterial *berserkMaterial = berserkName[0] ? declManager->FindMaterial( berserkName, false ) : NULL;\n"
+     "\t\tif ( berserkTime > 0 && berserkMaterial ) {\n"
+     "\t\t\t// red, over part of the view (textures/decals/d3w_berserkview)\n"
+     "\t\t\trenderSystem->SetColor4( 1.0f, 0.4f, 0.4f, 0.55f * ( berserkTime < 10000 ? berserkTime / 10000.0f : 1.0f ) );\n"
+     "\t\t\trenderSystem->DrawStretchPic( 0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 0.0f, 1.0f, 1.0f, berserkMaterial );\n"
+     "\t\t}\n"
+     "\t}\n"
+     "}\n")
+edit("game/gamesys/SysCmds.cpp",
+     "\t// d3weapons: Doom 3's armor\n"
+     "\tif ( give_all || idStr::Icmp( name, \"armor\" ) == 0 ) {\n",
+     "\t// d3weapons: Doom 3's powerups (\"give all\" leaves them out, as in Doom 3)\n"
+     "\tif ( idStr::Icmp( name, \"berserk\" ) == 0 || idStr::Icmp( name, \"invis\" ) == 0 || idStr::Icmp( name, \"invisibility\" ) == 0 ) {\n"
+     "\t\tplayer->GivePowerUp( idStr::Icmp( name, \"berserk\" ) == 0 ? D3W_BERSERK : D3W_INVISIBILITY, SEC2MS( 30.0f ) );\n"
+     "\t\tdeclManager->SetInsideLevelLoad( wasInside );\n"
+     "\t\treturn;\n"
+     "\t}\n"
+     "\tif ( idStr::Icmp( name, \"megahealth\" ) == 0 ) {\n"
+     "\t\tplayer->GiveMegaHealth( 200 );\n"
+     "\t\tdeclManager->SetInsideLevelLoad( wasInside );\n"
+     "\t\treturn;\n"
+     "\t}\n"
+     "\n"
+     "\t// d3weapons: Doom 3's armor\n"
+     "\tif ( give_all || idStr::Icmp( name, \"armor\" ) == 0 ) {\n")
 
 print("done")

@@ -52,9 +52,17 @@ The mod brings Doom 3's five deathmatch maps into Prey multiplayer: Tomiko React
   - `give armor` and `give all` fill it, in singleplayer too.
   - The HUD shows it as a green bar with a count, beside the health figure, in singleplayer and multiplayer.
   - Prey had taken armor out. The mod's game module puts it back.
-- Until powerups are in:
-  - The megasphere is Prey's Constitution Boost: health up to 200.
-  - Berserk and invisibility are left out.
+- Powerups work as in Doom 3. Prey had taken them out; the mod's game module puts them back.
+  - Berserk (d3dm1, in the reactor pit, and d3dm4), for 30 seconds:
+    - You move 1.7 times as fast and deal 1.7 times the damage.
+    - The Doom 3 fists and chainsaw do 30 times their damage with twice the reach, and shots that hit a player or monster do twice theirs on top.
+    - Monsters can't hurt you.
+    - Picking it up raises the fists, and the view streaks and reddens, fading over the last 10 seconds.
+  - Invisibility (d3dm3, d3dm5), for 30 seconds: you, the gun in your hands and your view weapon draw as Doom 3's shimmer.
+  - Megahealth (d3dm2, d3dm3): health straight to 200, over the usual 100.
+  - `give berserk`, `give invis` and `give megahealth` give them. `give all` leaves them out, as in Doom 3.
+  - Dying ends them. Singleplayer saves keep them, so saves from builds before the powerups don't load: their map starts over.
+  - Players with berserk don't glow: Doom 3's glow is part of its marine model, which Prey's players don't have.
 - Fuel barrels and tanks don't explode: Prey has no exploding barrel.
 - The HUD shows Doom 3's location names.
 
@@ -66,7 +74,7 @@ The mod brings Doom 3's five deathmatch maps into Prey multiplayer: Tomiko React
 2. The game DLL (`game/game_x64.dll`) is prebuilt. It is not in the git branch. To rebuild it:
    1. Clone openPR06 with its full history, check out commit `74f2c270`, and run `python -I game/patch_game.py <checkout>/src`.
       - Don't use a shallow clone (`--depth`) or a ZIP download. The game module's build number is the checkout's commit count, and openPR06 refuses saves stamped below build 640. The script stops on such a checkout.
-      - The script is idempotent, and it copies in `game/src/game_weaponwheel.cpp` and `game/src/d3w_projectilebfg.cpp`.
+      - The script is idempotent, and it copies in `game/src/game_weaponwheel.cpp`, `game/src/d3w_projectilebfg.cpp` and `game/src/d3w_powerups.cpp`.
       - Meson lists source files when it configures. After the patch adds a file, run `meson_setup.ps1 setup --reconfigure builddir-game` on an existing build folder.
       - The `d3weapons` branch of [Zekken01/openPR06](https://github.com/Zekken01/openPR06/tree/d3weapons) already has these changes in `src/`, with this folder under `mods/d3weapons/`. There, skip to the build.
    2. Build the game module only: `tools/build/meson_setup.ps1 setup builddir-game --buildtype=release --wrap-mode=forcefallback -Dbuild_engine=false -Dbuild_games=true`, then `meson_setup.ps1 compile -C builddir-game`.

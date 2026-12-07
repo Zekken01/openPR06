@@ -16,6 +16,8 @@ void hhInventory::Clear() {
 	zoomFov = 0;
 	armor = 0;		// d3weapons
 	maxarmor = 100;
+	powerups = 0;
+	memset( powerupEndTime, 0, sizeof( powerupEndTime ) );
 
 	idInventory::Clear();
 }
@@ -33,6 +35,10 @@ void hhInventory::Save(idSaveGame *savefile) const {
 	savefile->WriteInt( zoomFov );
 	savefile->WriteInt( armor );		// d3weapons
 	savefile->WriteInt( maxarmor );
+	savefile->WriteInt( powerups );
+	for ( int i = 0; i < D3W_MAX_POWERUPS; i++ ) {
+		savefile->WriteInt( powerupEndTime[ i ] );
+	}
 }
 
 void hhInventory::Restore( idRestoreGame *savefile ) {
@@ -49,6 +55,10 @@ void hhInventory::Restore( idRestoreGame *savefile ) {
 	savefile->ReadInt( zoomFov );
 	savefile->ReadInt( armor );		// d3weapons
 	savefile->ReadInt( maxarmor );
+	savefile->ReadInt( powerups );
+	for ( int i = 0; i < D3W_MAX_POWERUPS; i++ ) {
+		savefile->ReadInt( powerupEndTime[ i ] );
+	}
 }
 
 /*
@@ -306,6 +316,12 @@ bool hhInventory::Give( idPlayer *owner, const idDict &spawnArgs, const char *st
 		if (playerOwner) {
 			playerOwner->healthPulse = true;
 		}
+	} else if ( !idStr::Icmp( statname, "berserk" ) ) {	// d3weapons: Doom 3's powerups, for "value" seconds
+		return owner->GivePowerUp( D3W_BERSERK, SEC2MS( atof( value ) ) );
+	} else if ( !idStr::Icmp( statname, "invisibility" ) ) {
+		return owner->GivePowerUp( D3W_INVISIBILITY, SEC2MS( atof( value ) ) );
+	} else if ( !idStr::Icmp( statname, "megahealth" ) ) {	// d3weapons: health straight to "value"
+		return owner->GiveMegaHealth( atoi( value ) );
 	} else if ( !idStr::Icmp( statname, "armor" ) ) {	// d3weapons: Doom 3's armor
 		if ( armor >= maxarmor ) {
 			return false;

@@ -380,6 +380,17 @@ public:
 	virtual				// HUMANHEAD
 	bool					GiveItem( idItem *item );
 	void					GiveItem( const char *name );
+	// d3weapons: Doom 3's powerups (d3w_powerups.cpp)
+	bool					GivePowerUp( int powerup, int msec );
+	bool					GiveMegaHealth( int amount );
+	void					ClearPowerup( int i );
+	void					ClearPowerUps( void );
+	bool					PowerUpActive( int powerup ) const;
+	float					PowerUpModifier( int type ) const;
+	void					WritePowerUpsToSnapshot( idBitMsgDelta &msg ) const;
+	void					ReadPowerUpsFromSnapshot( const idBitMsgDelta &msg );
+	void					UpdatePowerUpShaders( void );
+	void					UpdatePowerUps( void );
 	void					GiveHealthPool( float amt );
 	
 	virtual				// HUMANHEAD

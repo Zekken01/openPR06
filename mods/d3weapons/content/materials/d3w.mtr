@@ -25,3 +25,24 @@ textures/particles/d3w_bfgbolt
 		translate	time * -1.4 + parm5, 0
 	}
 }
+
+// The berserk view (the game module's d3w_powerups). Doom 3's
+// textures/decals/berserk draws the last frame, zoomed in a little, through a
+// destination-alpha mask, which openPR06's renderer doesn't keep: the zoom
+// covered the whole view and fed back into a tunnel. This draws it over part
+// of the view instead (the entity color: red, and the alpha that fades it), so
+// the view streaks outward and reddens and the scene stays in sight.
+textures/decals/d3w_berserkview
+{
+	noshadows
+	translucent
+	{
+		blend		blend
+		map			_scratch
+		scale		1, -1
+		translate	0, -1
+		centerscale	0.97, 0.97
+		colored
+		clamp
+	}
+}
