@@ -41,7 +41,8 @@ Adds all twelve Doom 3 weapons to Prey (openPR06), alongside Prey's own. Assets 
 
 1. Run `python -I build_mod.py`. It reads Doom 3 from `--doom3` (default: the Steam install) and openPR06 from `--openpr06`. It writes `build/d3weapons/` and installs to `<openPR06>/d3weapons`. Pass `--no-install` to only build.
 2. The game DLL (`game/game_x64.dll`) is prebuilt. It is not in the git branch. To rebuild it:
-   1. Clone openPR06 at commit `74f2c270` and run `python -I game/patch_game.py <checkout>/src`.
+   1. Clone openPR06 with its full history, check out commit `74f2c270`, and run `python -I game/patch_game.py <checkout>/src`.
+      - Don't use a shallow clone (`--depth`) or a ZIP download. The game module's build number is the checkout's commit count, and openPR06 refuses saves stamped below build 640. The script stops on such a checkout.
       - The script is idempotent, and it copies in `game/src/game_weaponwheel.cpp` and `game/src/d3w_projectilebfg.cpp`.
       - Meson lists source files when it configures. After the patch adds a file, run `meson_setup.ps1 setup --reconfigure builddir-game` on an existing build folder.
       - The `d3weapons` branch of [Zekken01/openPR06](https://github.com/Zekken01/openPR06/tree/d3weapons) already has these changes in `src/`, with this folder under `mods/d3weapons/`. There, skip to the build.

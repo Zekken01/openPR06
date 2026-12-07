@@ -4,9 +4,23 @@ Usage: python -I patch_game.py <repo>/src
 Each edit must match exactly once; the script stops on the first miss.
 """
 import pathlib
+import subprocess
 import sys
 
 root = pathlib.Path(sys.argv[1])
+
+# The game module stamps its build number (the checkout's commit count) into
+# every save, and openPR06 refuses saves stamped below build 640. A shallow
+# clone builds as build 1 and a ZIP download as build 0, so the mod could
+# never save. Refuse those trees here, before anything is built from them.
+shallow = subprocess.run(["git", "-C", str(root), "rev-parse", "--is-shallow-repository"],
+                         capture_output=True, text=True)
+if shallow.returncode != 0:
+    raise SystemExit(f"{root} is not in a git checkout. Clone openPR06 with git (full history): "
+                     "the game module's build number comes from the commit count, and saves need it.")
+if shallow.stdout.strip() == "true":
+    raise SystemExit(f"{root} is in a shallow clone. Run 'git fetch --unshallow' first: "
+                     "the game module's build number comes from the commit count, and saves need it.")
 
 
 def edit(rel, old, new, count=1):
