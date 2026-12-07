@@ -719,6 +719,19 @@ bool hhProjectile::ProcessCollisionEvent( const trace_t* collision, const idVec3
 	assert( collision );
 
 	idEntity* ent = gameLocal.entities[ collision->c.entityNum ];
+	if ( spawnArgs.GetBool( "bounce_on_world" ) ) {	// d3weapons
+		if ( ent && ent->IsType( idActor::Type ) && spawnArgs.GetBool( "detonate_on_actor" ) ) {
+			if ( gameLocal.isClient ) {
+				return false;
+			}
+			Explode( collision, velocity, ProcessCollision( collision, velocity ) );
+			return true;
+		}
+		if ( velocity * collision->c.normal < -50.0f ) {
+			StartSound( "snd_bounce", SND_CHANNEL_BODY, 0, false, NULL );
+		}
+		return false;
+	}
 	const idEventDef* eventDef = matterEventsCollision.GetPartner( ent, collision->c.material );
 	assert( eventDef );
 

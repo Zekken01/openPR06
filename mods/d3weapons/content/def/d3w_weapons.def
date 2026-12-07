@@ -64,21 +64,112 @@ entityDef d3w_ammo_item_base {
 	"snd_acquire"			"@snd:guisounds_ammo@"
 }
 
-// bullets: Prey's rifle impacts (decals, sparks, impact sounds), Doom 3 damage
+// bullets: Doom 3's impacts (bullet holes, smoke and sparks, wounds, impact
+// sounds) fed through Prey's damage-effect keys, on a rifle-fast projectile
 entityDef d3w_projectile_bullet {
-	"inherit"				"projectile_rifle"
-	"scale"					"0.25"
-	"fx_fly"				""
-	"snd_fly"				""
-	"snd_fizzle"			""
-	"velocity"				"7200 0 0"
-	"fuse"					"4"
+	"inherit"					"projectile_rifle"
+	"scale"						"0.25"
+	"fx_fly"					""
+	"snd_fly"					""
+	"snd_fizzle"				""
+	"snd_explode"				""
+	"mtr_explode_light_shader"	""
+	"explode_light_size"		"0 0 0"
+	"velocity"					"7200 0 0"
+	"fuse"						"4"
 }
 
 entityDef d3w_damage_bullet {
-	"inherit"				"missile_rifle"
-	"push"					"15000"
-	"push_ragdoll"			"8000"
+	"inherit"					"missile_rifle"
+	"push"						"15000"
+	"push_ragdoll"				"8000"
+	"def_entranceMark_overlay"	"d3w_entranceMark_overlay_bullet"
+	"def_entranceMark_decal"	"d3w_entranceMark_decal_bullet"
+	"def_entranceWound"			"d3w_entranceWound_bullet"
+	"def_exitSplat"				"d3w_exitSplat_bullet"
+	"snd_impact_none"			"@snd:bullet_impact_metal@"
+	"snd_impact_flesh"			"@snd:bullet_impact_flesh@"
+	"snd_impact_metal"			"@snd:bullet_impact_metal@"
+	"snd_impact_altmetal"		"@snd:bullet_impact_metal@"
+	"snd_impact_pipe"			"@snd:bullet_impact_metal@"
+	"snd_impact_wallwalk"		"@snd:bullet_impact_metal@"
+	"snd_impact_wood"			"@snd:bullet_impact_wood@"
+	"snd_impact_stone"			"@snd:bullet_impact_stone@"
+	"snd_impact_tile"			"@snd:bullet_impact_stone@"
+	"snd_impact_glass"			"@snd:bullet_impact_glass@"
+	"snd_impact_forcefield"		"@snd:bullet_impact_metal@"
+	"snd_impact_cardboard"		"@snd:bullet_impact_cardboard@"
+	"snd_impact_liquid"			"@snd:bullet_impact_liquid@"
+	"snd_impact_chaff"			"@snd:bullet_impact_cardboard@"
+}
+
+// bullet holes on the world: Doom 3's decal_size is 10
+entityDef d3w_entranceMark_decal_bullet {
+	"mtr_none"				"@mtr:textures/decals/bulleth02@"
+	"mtr_metal"				"@mtr:textures/decals/bulleth02@"
+	"mtr_stone"				"@mtr:textures/decals/bulleth02@"
+	"mtr_wood"				"@mtr:textures/decals/bulleth02@"
+	"mtr_cardboard"			"@mtr:textures/decals/bulleth02@"
+	"mtr_glass"				"@mtr:textures/decals/testbulletglass1@"
+	"mtr_tile"				"@mtr:textures/decals/bulleth02@"
+	"mtr_wallwalk"			"@mtr:textures/decals/bulleth02@"
+	"mtr_altmetal"			"@mtr:textures/decals/bulleth02@"
+	"mtr_pipe"				"@mtr:textures/decals/bulleth02@"
+	"mtr_chaff"				"@mtr:textures/decals/bulleth02@"
+	"mark_size"				"10 10"
+}
+
+// wounds on characters: Doom 3 projects mtr_wound_* overlays at size 20
+entityDef d3w_entranceMark_overlay_bullet {
+	"mtr_flesh"				"@mtr:textures/decals/hurt02@"
+	"mtr_metal"				"@mtr:textures/decals/hurtmetal@"
+	"mtr_altmetal"			"@mtr:textures/decals/hurtmetal@"
+	"mtr_pipe"				"@mtr:textures/decals/hurtmetal@"
+	"mtr_wallwalk"			"@mtr:textures/decals/hurtmetal@"
+	"mtr_wood"				"@mtr:textures/decals/hurtmetal@"
+	"mtr_stone"				"@mtr:textures/decals/hurtmetal@"
+	"mtr_tile"				"@mtr:textures/decals/hurtmetal@"
+	"mtr_cardboard"			"@mtr:textures/decals/hurtmetal@"
+	"mtr_chaff"				"@mtr:textures/decals/hurtmetal@"
+	"mark_size"				"20"
+}
+
+// impact particles: Doom 3's model_smokespark, and smoke_wound_flesh on flesh
+entityDef d3w_entranceWound_bullet {
+	"fx_wound_flesh"			"fx/d3w_bullet_wound_flesh"
+	"fx_wound_metal"			"fx/d3w_bullet_impact"
+	"fx_wound_stone"			"fx/d3w_bullet_impact"
+	"fx_wound_wood"				"fx/d3w_bullet_impact"
+	"fx_wound_cardboard"		"fx/d3w_bullet_impact"
+	"fx_wound_glass"			"fx/d3w_bullet_impact"
+	"fx_wound_tile"				"fx/d3w_bullet_impact"
+	"fx_wound_wallwalk"			"fx/d3w_bullet_impact"
+	"fx_wound_altmetal"			"fx/d3w_bullet_impact"
+	"fx_wound_pipe"				"fx/d3w_bullet_impact"
+	"fx_wound_chaff"			"fx/d3w_bullet_impact"
+}
+
+entityDef d3w_entranceWound_shotgun {
+	"fx_wound_flesh"			"fx/d3w_bullet_wound_flesh"
+	"fx_wound_metal"			"fx/d3w_shotgun_impact"
+	"fx_wound_stone"			"fx/d3w_shotgun_impact"
+	"fx_wound_wood"				"fx/d3w_shotgun_impact"
+	"fx_wound_cardboard"		"fx/d3w_shotgun_impact"
+	"fx_wound_glass"			"fx/d3w_shotgun_impact"
+	"fx_wound_tile"				"fx/d3w_shotgun_impact"
+	"fx_wound_wallwalk"			"fx/d3w_shotgun_impact"
+	"fx_wound_altmetal"			"fx/d3w_shotgun_impact"
+	"fx_wound_pipe"				"fx/d3w_shotgun_impact"
+	"fx_wound_chaff"			"fx/d3w_shotgun_impact"
+}
+
+// blood behind a hit character: Doom 3's mtr_splat_flesh*
+entityDef d3w_exitSplat_bullet {
+	"mtr_flesh1"			"@mtr:textures/decals/dsplat2@"
+	"mtr_flesh2"			"@mtr:textures/decals/dsplat5@"
+	"mtr_flesh3"			"@mtr:textures/decals/dsplat7@"
+	"mtr_flesh4"			"@mtr:textures/decals/dsplat11@"
+	"mark_size"				"32 64"
 }
 
 // melee: a very short-lived projectile, as Prey's wrench does it
@@ -335,6 +426,8 @@ entityDef d3w_damage_shotgun {
 	"inherit"				"d3w_damage_bullet"
 	"damage"				"14"
 	"push"					"5000"
+	"def_entranceWound"		"d3w_entranceWound_shotgun"
+	"snd_impact_metal"		"@snd:shotgun_impact_metal@"
 }
 
 entityDef weapon_d3_shotgun {
@@ -495,10 +588,15 @@ entityDef d3w_projectile_grenade {
 	"mass"						"10"
 	"bounce"					"0.6"
 	"gravity"					"1066"
+	"linear_friction"			"0.6"
+	"angular_friction"			"0.4"
+	"contact_friction"			"0.1"
 	"fuse"						"3"
 	"detonate_on_fuse"			"1"
 	"detonate_on_world"			"0"
-	"detonate_on_actor"			"0"
+	"detonate_on_actor"			"1"
+	"bounce_on_world"			"1"		// game DLL: bounce off all but characters
+	"net_fullphysics"			"1"
 	"health"					"0"
 	"fx_fly"					"fx/d3w_grenade_trail"
 	"def_detonateFx"			"d3w_detonateFx_grenade"

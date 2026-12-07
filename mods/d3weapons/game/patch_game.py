@@ -215,4 +215,30 @@ if wheel_dst.read_bytes() != wheel_src.read_bytes():
 else:
     print("skip (already applied): Prey/game_weaponwheel.cpp")
 
+# 9. Projectiles with "bounce_on_world" (Doom 3's hand grenade) bounce off
+#    anything but a character. hhProjectile reads detonate_on_world but never
+#    uses it: every world hit removed the projectile, so a thrown grenade
+#    vanished where it first landed, without exploding. Returning false here
+#    leaves the rigid body's own impulse (the "bounce" key) to bounce it. A
+#    character hit detonates it when "detonate_on_actor" is set (on the server;
+#    clients get the explosion from it), otherwise the fuse does.
+edit("Prey/prey_projectile.cpp",
+     "\tidEntity* ent = gameLocal.entities[ collision->c.entityNum ];\n"
+     "\tconst idEventDef* eventDef = matterEventsCollision.GetPartner( ent, collision->c.material );\n",
+     "\tidEntity* ent = gameLocal.entities[ collision->c.entityNum ];\n"
+     "\tif ( spawnArgs.GetBool( \"bounce_on_world\" ) ) {\t// d3weapons\n"
+     "\t\tif ( ent && ent->IsType( idActor::Type ) && spawnArgs.GetBool( \"detonate_on_actor\" ) ) {\n"
+     "\t\t\tif ( gameLocal.isClient ) {\n"
+     "\t\t\t\treturn false;\n"
+     "\t\t\t}\n"
+     "\t\t\tExplode( collision, velocity, ProcessCollision( collision, velocity ) );\n"
+     "\t\t\treturn true;\n"
+     "\t\t}\n"
+     "\t\tif ( velocity * collision->c.normal < -50.0f ) {\n"
+     "\t\t\tStartSound( \"snd_bounce\", SND_CHANNEL_BODY, 0, false, NULL );\n"
+     "\t\t}\n"
+     "\t\treturn false;\n"
+     "\t}\n"
+     "\tconst idEventDef* eventDef = matterEventsCollision.GetPartner( ent, collision->c.material );\n")
+
 print("done")

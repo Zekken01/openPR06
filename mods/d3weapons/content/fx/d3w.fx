@@ -156,3 +156,38 @@ fx fx/d3w_soulcube_hit
 		trackOrigin	0
 	}
 }
+
+// bullet impacts: Doom 3 shows model_smokespark for 1.5 s (remove_time 1500)
+fx fx/d3w_bullet_impact
+{
+	{
+		name		"impact"
+		model		"@prt:bulletsmokeandspark@.prt"
+		duration	1.5
+		restart		0
+		trackOrigin	0
+	}
+}
+
+fx fx/d3w_shotgun_impact
+{
+	{
+		name		"impact"
+		model		"@prt:sgsmokeandspark@.prt"
+		duration	1.5
+		restart		0
+		trackOrigin	0
+	}
+}
+
+// smoke_wound_flesh: the blood squirt where a bullet enters a character
+fx fx/d3w_bullet_wound_flesh
+{
+	{
+		name		"wound"
+		model		"@prt:burstysquirt@.prt"
+		duration	1
+		restart		0
+		trackOrigin	1
+	}
+}
