@@ -29,7 +29,10 @@ Adds all twelve Doom 3 weapons to Prey (openPR06), alongside Prey's own. Assets 
 - Bullets leave Doom 3's impacts: bullet holes, smoke and sparks, wounds, blood splats and impact sounds.
 - Hand grenades: tap fire for a quick throw, or hold it to wind up and release to throw. They bounce, then explode after 3 seconds, or at once on hitting a player. The blast leaves a scorch mark and throws shrapnel.
 - The machine gun, chaingun, plasma gun and BFG show their ammo on the screen built into the weapon, as in Doom 3. The BFG glows as it charges, and its screen shows the charge.
+- BFG: hold fire to charge, release to fire. A full charge takes 2 seconds. Hold it half a second longer and it overcharges: the cells blow up in your hands.
+- The BFG ball draws a beam to every player and monster it can see within range, hurting each one three times a second while it flies. When it explodes, the beams flare and hit monsters once more.
 - The soul cube charges from kills, five to a charge.
+- Other players hold the Doom 3 weapons in their hands, with matching third-person poses. The poses come from Prey's weapon sets, because the player model has only those.
 - Hosting multiplayer: the mod ships its own game DLL, so the server needs `net_serverAllowServerMod 1`. Every client needs the same mod.
 
 ## Building
@@ -37,7 +40,8 @@ Adds all twelve Doom 3 weapons to Prey (openPR06), alongside Prey's own. Assets 
 1. Run `python -I build_mod.py`. It reads Doom 3 from `--doom3` (default: the Steam install) and openPR06 from `--openpr06`. It writes `build/d3weapons/` and installs to `<openPR06>/d3weapons`. Pass `--no-install` to only build.
 2. The game DLL (`game/game_x64.dll`) is prebuilt. It is not in the git branch. To rebuild it:
    1. Clone openPR06 at commit `74f2c270` and run `python -I game/patch_game.py <checkout>/src`.
-      - The script is idempotent, and it copies in `game/src/game_weaponwheel.cpp`.
+      - The script is idempotent, and it copies in `game/src/game_weaponwheel.cpp` and `game/src/d3w_projectilebfg.cpp`.
+      - Meson lists source files when it configures. After the patch adds a file, run `meson_setup.ps1 setup --reconfigure builddir-game` on an existing build folder.
       - The `d3weapons` branch of [Zekken01/openPR06](https://github.com/Zekken01/openPR06/tree/d3weapons) already has these changes in `src/`, with this folder under `mods/d3weapons/`. There, skip to the build.
    2. Build the game module only: `tools/build/meson_setup.ps1 setup builddir-game --buildtype=release --wrap-mode=forcefallback -Dbuild_engine=false -Dbuild_games=true`, then `meson_setup.ps1 compile -C builddir-game`.
    3. Copy `builddir-game/basepr/game_x64.dll` to `game/`.

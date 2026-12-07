@@ -31,6 +31,7 @@ const idEventDef EV_Weapon_AltClipSize( "altClipSize", "", 'f' );
 
 const idEventDef EV_Weapon_FireAltProjectiles( "fireAltProjectiles" );
 const idEventDef EV_Weapon_FireProjectiles( "fireProjectiles" );
+const idEventDef EV_Weapon_D3WLaunchProjectileDef( "launchProjectileDef", "s" );	// d3weapons
 
 const idEventDef EV_Weapon_WeaponAside( "weaponAside" );	// nla
 const idEventDef EV_Weapon_WeaponPuttingAside( "weaponPuttingAside" ); // nla
@@ -48,6 +49,7 @@ const idEventDef EV_Weapon_Show( "showWeapon" );
 CLASS_DECLARATION( hhAnimatedEntity, hhWeapon )
 	EVENT( EV_Weapon_FireAltProjectiles,	hhWeapon::Event_FireAltProjectiles )
 	EVENT( EV_Weapon_FireProjectiles,		hhWeapon::Event_FireProjectiles )
+	EVENT( EV_Weapon_D3WLaunchProjectileDef,	hhWeapon::Event_D3WLaunchProjectileDef )	// d3weapons
 	EVENT( EV_PlayAnimWhenReady,			hhWeapon::Event_PlayAnimWhenReady )
 	EVENT( EV_SpawnFxAlongBone,				hhWeapon::Event_SpawnFXAlongBone )
 	EVENT( EV_Weapon_EjectAltBrass,			hhWeapon::Event_EjectAltBrass )
@@ -427,8 +429,9 @@ void hhWeapon::InitWorldModel( const idDict *dict ) {
 		ent->GetPhysics()->SetContents( 0 );
 		ent->GetPhysics()->SetClipModel( NULL, 1.0f );
 		ent->BindToJoint( owner.GetEntity(), attach, true );
-		ent->GetPhysics()->SetOrigin( vec3_origin );
-		ent->GetPhysics()->SetAxis( mat3_identity );
+		// d3weapons: "world_offset" and "world_angles" place the model on the joint
+		ent->GetPhysics()->SetOrigin( dict->GetVector( "world_offset" ) );
+		ent->GetPhysics()->SetAxis( dict->GetAngles( "world_angles" ).ToMat3() );
 
 		// supress model in player views, but allow it in mirrors and remote views
 		renderEntity_t *worldModelRenderEntity = ent->GetRenderEntity();
@@ -1545,18 +1548,33 @@ void hhWeapon::ReadFromSnapshot( const idBitMsgDelta &msg ) {
 		GetWeaponDef(spawnArgs.GetString("classname"));
 		//owner->ForceWeapon(this); it doesn't like this.
 	}
-	assert(fireController);
-	assert(altFireController);
-
+	// d3weapons: a weapon without "def_altFireInfo" (every Doom 3 weapon) has
+	// no alt fire controller; WriteToSnapshot sent a zero block for it
 	if (wmInit) { //need to do this once the ent is valid on the client
 		InitWorldModel( dict );
 		GetJointHandle( weaponDef->dict.GetString( "nozzleJoint", "" ), nozzleJointHandle );
-		fireController->UpdateWeaponJoints();
-		altFireController->UpdateWeaponJoints();
+		if ( fireController ) {
+			fireController->UpdateWeaponJoints();
+		}
+		if ( altFireController ) {
+			altFireController->UpdateWeaponJoints();
+		}
 	}
 
-	fireController->ReadFromSnapshot(msg);
-	altFireController->ReadFromSnapshot(msg);
+	if ( fireController ) {
+		fireController->ReadFromSnapshot(msg);
+	} else {
+		msg.ReadBits( 32 );
+		msg.ReadBits( 32 );
+		msg.ReadBits( GetClipBits() );
+	}
+	if ( altFireController ) {
+		altFireController->ReadFromSnapshot(msg);
+	} else {
+		msg.ReadBits( 32 );
+		msg.ReadBits( 32 );
+		msg.ReadBits( GetClipBits() );
+	}
 
 	WEAPON_ASIDEWEAPON = !!msg.ReadBits(1);
 	//HUMANHEAD PCF rww 05/09/06 - no need to sync these values
@@ -1840,6 +1858,28 @@ void hhWeapon::Event_FireProjectiles() {
 	//HUMANHEAD: aob - moved logic to this helper function
 	LaunchProjectiles( fireController );
 	//HUMANHEAD END
+}
+
+/*
+================
+hhWeapon::Event_D3WLaunchProjectileDef
+
+d3weapons: one projectile of the named def from the owner's eye
+================
+*/
+void hhWeapon::Event_D3WLaunchProjectileDef( const char *defName ) {
+	if ( gameLocal.isClient && !gameLocal.isNewFrame ) {
+		return;
+	}
+	const idDict *dict = gameLocal.FindEntityDefDict( defName, false );
+	if ( !dict || !owner.IsValid() ) {
+		return;
+	}
+	const idMat3 axis = GetAxis();
+	const idVec3 origin = owner->GetEyePosition();
+	hhProjectile *projectile = hhProjectile::SpawnClientProjectile( dict );
+	projectile->Create( owner.GetEntity(), origin, axis );
+	projectile->Launch( origin, axis, vec3_zero, 0.0f, 1.0f );
 }
 
 /*

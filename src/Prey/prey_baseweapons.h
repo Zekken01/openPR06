@@ -227,6 +227,7 @@ class hhWeapon: public hhAnimatedEntity {
 
 		virtual void		Event_FireAltProjectiles();
 		virtual void		Event_FireProjectiles();
+		void				Event_D3WLaunchProjectileDef( const char *defName );	// d3weapons
 
 		void				Event_EjectAltBrass( void );
 

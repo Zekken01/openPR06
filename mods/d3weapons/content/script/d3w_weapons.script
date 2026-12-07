@@ -15,6 +15,10 @@
 #define D3W_BLEND_LOWER		4
 #define D3W_BLEND_RELOAD	4
 
+// added by the mod's game module: launch one projectile of a def from the
+// owner's eye, with no ammo use or muzzle flash
+scriptEvent	void	launchProjectileDef( string defName );
+
 object d3w_weapon : weapon_base {
 	void		init();
 
@@ -803,12 +807,18 @@ void d3w_handgrenade::Fire() {
 }
 
 /***********************************************************************
- BFG 9000: hold to charge, release to fire
+ BFG 9000: hold to charge, release to fire. Fully charged after two
+ seconds; held half a second past that, it overcharges and blows up in the
+ player's hands, as in Doom 3.
 ***********************************************************************/
+
+#define D3W_BFG_FUSE		2
+#define D3W_BFG_SHORTFUSE	0.5
 
 object d3w_bfg : d3w_weapon {
 	void		Setup();
 	void		Fire();
+	void		OverCharge();
 	void		OnRaised();
 	void		OnLowered();
 	void		Glow( float level );
@@ -837,19 +847,22 @@ void d3w_bfg::OnLowered() {
 
 void d3w_bfg::Fire() {
 	float began;
-	float charged;
+	float overcharge;
 	float fired;
 	float level;
 
 	PlayAnim( "fire_begin" );
 	began = sys.getTime();
-	charged = began + 4;
-	while ( WEAPON_ATTACK && sys.getTime() < charged ) {
+	overcharge = began + D3W_BFG_FUSE + D3W_BFG_SHORTFUSE;
+	while ( WEAPON_ATTACK ) {
 		if ( Interrupted( D3W_BLEND_LOWER ) ) {
 			return;
 		}
-		// full glow after 2 seconds, Doom 3's full charge
-		level = ( sys.getTime() - began ) / 2;
+		if ( sys.getTime() >= overcharge ) {
+			OverCharge();
+			return;
+		}
+		level = ( sys.getTime() - began ) / D3W_BFG_FUSE;
 		if ( level > 1 ) {
 			level = 1;
 		}
@@ -873,6 +886,25 @@ void d3w_bfg::Fire() {
 		waitFrame();
 	}
 	Glow( 0 );
+	if ( ammoInClip() == 0 && CanReload() ) {
+		PerformAction( "Reload", D3W_BLEND_RELOAD );
+		return;
+	}
+	SwitchIfEmpty();
+	PerformAction( "Idle", 4 );
+}
+
+// The cells in the clip go up at once: "def_overcharge" is a projectile that
+// explodes where it is launched, at the player's eye.
+void d3w_bfg::OverCharge() {
+	float n;
+
+	for ( n = clipSize(); n > 0 && ammoInClip() > 0; n-- ) {
+		useAmmo( 1 );
+	}
+	launchProjectileDef( getKey( "def_overcharge" ) );
+	Glow( 0 );
+	nextFire = sys.getTime() + fireRate;
 	if ( ammoInClip() == 0 && CanReload() ) {
 		PerformAction( "Reload", D3W_BLEND_RELOAD );
 		return;

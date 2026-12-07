@@ -346,4 +346,152 @@ edit("Prey/prey_baseweapons.cpp",
      "\trenderEntity.gui[ 0 ]->SetStateBool( \"player_clip_empty\", ( inclip == 0 ) );\n"
      "\trenderEntity.gui[ 0 ]->SetStateBool( \"player_clip_low\", ( inclip <= LowAmmo() ) );\n")
 
+# 13. Doom 3's BFG ball and its beams (game/src/d3w_projectilebfg.cpp, the
+#     spawnclass d3wProjectileBFG). A new source file: configure the build
+#     after patching so meson finds it.
+bfg_src = pathlib.Path(__file__).resolve().parent / "src" / "d3w_projectilebfg.cpp"
+bfg_dst = root / "Prey" / "d3w_projectilebfg.cpp"
+if not bfg_dst.exists() or bfg_dst.read_bytes() != bfg_src.read_bytes():
+    bfg_dst.write_bytes(bfg_src.read_bytes())
+    print("copied: Prey/d3w_projectilebfg.cpp")
+else:
+    print("skip (already applied): Prey/d3w_projectilebfg.cpp")
+
+# 14. Weapon script event launchProjectileDef( def ): launches one projectile
+#     of that def from the owner's eye, with no fire controller (no ammo, no
+#     muzzle flash). Like Prey's client projectiles, every machine launches its
+#     own copy and the server's deals the damage. The BFG's overcharge uses it.
+edit("Prey/prey_baseweapons.cpp",
+     "const idEventDef EV_Weapon_FireProjectiles( \"fireProjectiles\" );\n",
+     "const idEventDef EV_Weapon_FireProjectiles( \"fireProjectiles\" );\n"
+     "const idEventDef EV_Weapon_D3WLaunchProjectileDef( \"launchProjectileDef\", \"s\" );\t// d3weapons\n")
+edit("Prey/prey_baseweapons.cpp",
+     "\tEVENT( EV_Weapon_FireProjectiles,\t\thhWeapon::Event_FireProjectiles )\n",
+     "\tEVENT( EV_Weapon_FireProjectiles,\t\thhWeapon::Event_FireProjectiles )\n"
+     "\tEVENT( EV_Weapon_D3WLaunchProjectileDef,\thhWeapon::Event_D3WLaunchProjectileDef )\t// d3weapons\n")
+edit("Prey/prey_baseweapons.cpp",
+     "void hhWeapon::Event_FireProjectiles() {\n"
+     "\t//HUMANHEAD: aob - moved logic to this helper function\n"
+     "\tLaunchProjectiles( fireController );\n"
+     "\t//HUMANHEAD END\n"
+     "}\n",
+     "void hhWeapon::Event_FireProjectiles() {\n"
+     "\t//HUMANHEAD: aob - moved logic to this helper function\n"
+     "\tLaunchProjectiles( fireController );\n"
+     "\t//HUMANHEAD END\n"
+     "}\n"
+     "\n"
+     "/*\n"
+     "================\n"
+     "hhWeapon::Event_D3WLaunchProjectileDef\n"
+     "\n"
+     "d3weapons: one projectile of the named def from the owner's eye\n"
+     "================\n"
+     "*/\n"
+     "void hhWeapon::Event_D3WLaunchProjectileDef( const char *defName ) {\n"
+     "\tif ( gameLocal.isClient && !gameLocal.isNewFrame ) {\n"
+     "\t\treturn;\n"
+     "\t}\n"
+     "\tconst idDict *dict = gameLocal.FindEntityDefDict( defName, false );\n"
+     "\tif ( !dict || !owner.IsValid() ) {\n"
+     "\t\treturn;\n"
+     "\t}\n"
+     "\tconst idMat3 axis = GetAxis();\n"
+     "\tconst idVec3 origin = owner->GetEyePosition();\n"
+     "\thhProjectile *projectile = hhProjectile::SpawnClientProjectile( dict );\n"
+     "\tprojectile->Create( owner.GetEntity(), origin, axis );\n"
+     "\tprojectile->Launch( origin, axis, vec3_zero, 0.0f, 1.0f );\n"
+     "}\n")
+edit("Prey/prey_baseweapons.h",
+     "\t\tvirtual void\t\tEvent_FireProjectiles();\n",
+     "\t\tvirtual void\t\tEvent_FireProjectiles();\n"
+     "\t\tvoid\t\t\t\tEvent_D3WLaunchProjectileDef( const char *defName );\t// d3weapons\n")
+
+# 15. Multiplayer clients crashed while anyone held a Doom 3 weapon: those have
+#     no alt fire controller, and hhWeapon::ReadFromSnapshot called it anyway.
+#     WriteToSnapshot sends a zero block for a missing controller; read past it.
+edit("Prey/prey_baseweapons.cpp",
+     "\tassert(fireController);\n"
+     "\tassert(altFireController);\n"
+     "\n"
+     "\tif (wmInit) { //need to do this once the ent is valid on the client\n"
+     "\t\tInitWorldModel( dict );\n"
+     "\t\tGetJointHandle( weaponDef->dict.GetString( \"nozzleJoint\", \"\" ), nozzleJointHandle );\n"
+     "\t\tfireController->UpdateWeaponJoints();\n"
+     "\t\taltFireController->UpdateWeaponJoints();\n"
+     "\t}\n"
+     "\n"
+     "\tfireController->ReadFromSnapshot(msg);\n"
+     "\taltFireController->ReadFromSnapshot(msg);\n",
+     "\t// d3weapons: a weapon without \"def_altFireInfo\" (every Doom 3 weapon) has\n"
+     "\t// no alt fire controller; WriteToSnapshot sent a zero block for it\n"
+     "\tif (wmInit) { //need to do this once the ent is valid on the client\n"
+     "\t\tInitWorldModel( dict );\n"
+     "\t\tGetJointHandle( weaponDef->dict.GetString( \"nozzleJoint\", \"\" ), nozzleJointHandle );\n"
+     "\t\tif ( fireController ) {\n"
+     "\t\t\tfireController->UpdateWeaponJoints();\n"
+     "\t\t}\n"
+     "\t\tif ( altFireController ) {\n"
+     "\t\t\taltFireController->UpdateWeaponJoints();\n"
+     "\t\t}\n"
+     "\t}\n"
+     "\n"
+     "\tif ( fireController ) {\n"
+     "\t\tfireController->ReadFromSnapshot(msg);\n"
+     "\t} else {\n"
+     "\t\tmsg.ReadBits( 32 );\n"
+     "\t\tmsg.ReadBits( 32 );\n"
+     "\t\tmsg.ReadBits( GetClipBits() );\n"
+     "\t}\n"
+     "\tif ( altFireController ) {\n"
+     "\t\taltFireController->ReadFromSnapshot(msg);\n"
+     "\t} else {\n"
+     "\t\tmsg.ReadBits( 32 );\n"
+     "\t\tmsg.ReadBits( 32 );\n"
+     "\t\tmsg.ReadBits( GetClipBits() );\n"
+     "\t}\n")
+
+# 16. Third-person body anims. The player model has torso anims only for
+#     Prey's weapons ("rifle_fire", "autocannon_aim", ...), picked by a prefix
+#     made from the weapon def's name, so a Doom 3 weapon got none. A weapon
+#     def's "playerAnimPrefix" now names the set its wielder uses.
+edit("Prey/game_player.cpp",
+     '#include "prey_local.h"\n'
+     "\n"
+     "#define DAMAGE_INDICATOR_TIME",
+     '#include "prey_local.h"\n'
+     "\n"
+     "// d3weapons: the player anim prefix for a weapon def: its \"playerAnimPrefix\",\n"
+     "// or else the def name less \"weaponobj_\"\n"
+     "static void D3W_WeaponAnimPrefix( idStr &prefix ) {\n"
+     "\tif ( prefix.Length() ) {\n"
+     "\t\tconst idDict *dict = gameLocal.FindEntityDefDict( prefix.c_str(), false );\n"
+     "\t\tconst char *animPrefix = dict ? dict->GetString( \"playerAnimPrefix\" ) : \"\";\n"
+     "\t\tif ( animPrefix[0] ) {\n"
+     "\t\t\tprefix = animPrefix;\n"
+     "\t\t\treturn;\n"
+     "\t\t}\n"
+     "\t}\n"
+     "\tprefix.Strip( \"weaponobj_\" );\n"
+     "}\n"
+     "\n"
+     "#define DAMAGE_INDICATOR_TIME")
+edit("Prey/game_player.cpp",
+     'animPrefix.Strip( "weaponobj_" );',
+     "D3W_WeaponAnimPrefix( animPrefix );",
+     count=7)
+
+# 17. Third-person weapon placement. Prey's world models are built to sit on
+#     the hand joint as is; Doom 3's each fit their own attach joint on the
+#     marine. A weapon def's "world_offset" (x y z) and "world_angles"
+#     (pitch yaw roll) now place its world model relative to "joint_attach".
+edit("Prey/prey_baseweapons.cpp",
+     "\t\tent->BindToJoint( owner.GetEntity(), attach, true );\n"
+     "\t\tent->GetPhysics()->SetOrigin( vec3_origin );\n"
+     "\t\tent->GetPhysics()->SetAxis( mat3_identity );\n",
+     "\t\tent->BindToJoint( owner.GetEntity(), attach, true );\n"
+     "\t\t// d3weapons: \"world_offset\" and \"world_angles\" place the model on the joint\n"
+     "\t\tent->GetPhysics()->SetOrigin( dict->GetVector( \"world_offset\" ) );\n"
+     "\t\tent->GetPhysics()->SetAxis( dict->GetAngles( \"world_angles\" ).ToMat3() );\n")
+
 print("done")

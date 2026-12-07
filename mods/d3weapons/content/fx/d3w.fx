@@ -141,6 +141,17 @@ fx fx/d3w_bfg_explosion
 	}
 }
 
+fx fx/d3w_bfg_overcharge
+{
+	{
+		name		"explosion"
+		model		"@prt:bigexplosion@.prt"
+		duration	3
+		restart		0
+		trackOrigin	0
+	}
+}
+
 fx fx/d3w_soulcube_trail
 {
 	{

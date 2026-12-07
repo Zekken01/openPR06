@@ -1,0 +1,27 @@
+// d3weapons materials
+
+// The BFG ball's beams. Doom 3's textures/particles/duffybolt masks the arc
+// through destination alpha, which openPR06's renderer doesn't keep, so the
+// beams drew nothing. This draws the same scrolling arcs additively; the
+// entity color (black for a target out of view) scales them.
+textures/particles/d3w_bfgbolt
+{
+	noselfShadow
+	noshadows
+	nonsolid
+	noimpact
+	translucent
+	twosided
+	qer_editorimage	@file:textures/particles/bfgboltarc2.tga@
+	{
+		blend		add
+		map			@file:textures/particles/bfgboltarc2.tga@
+		translate	time * -0.8 + parm5, 0
+		scale		1.3, 1
+	}
+	{
+		blend		add
+		map			@file:textures/particles/bfgboltarc2.tga@
+		translate	time * -1.4 + parm5, 0
+	}
+}

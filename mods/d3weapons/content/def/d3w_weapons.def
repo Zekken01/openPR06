@@ -257,6 +257,10 @@ entityDef weaponobj_d3_fists {
 	"scriptobject"			"d3w_fists"
 	"model"					"@model:viewmodel_fists@"
 	"model_world"			""
+	// third-person body anims: the player model only has Prey's weapon sets
+	"playerAnimPrefix"		"wrench"
+	// The weapons below turn their world model with "world_angles" (and can
+	// move it with "world_offset") to sit in the hand joint of that anim set.
 	"def_fireInfo"			"d3w_fireinfo_fists"
 	"snd_hit"				"@snd:fist_impact@"
 	"snd_miss"				"@snd:fist_whoosh@"
@@ -303,6 +307,8 @@ entityDef weaponobj_d3_chainsaw {
 	"scriptobject"			"d3w_chainsaw"
 	"model"					"@model:viewmodel_chainsaw@"
 	"model_world"			"@model:worldmodel_chainsaw@"
+	"playerAnimPrefix"		"autocannon"
+	"world_angles"			"0 90 90"
 	"def_fireInfo"			"d3w_fireinfo_chainsaw"
 	"snd_hum"				"@snd:player_chainsaw_idle@"
 	"snd_startattack"		"@snd:player_chainsaw_startAttack@"
@@ -354,6 +360,8 @@ entityDef weaponobj_d3_flashlight {
 	"scriptobject"			"d3w_flashlight"
 	"model"					"@model:viewmodel_flashlight@"
 	"model_world"			"@model:worldmodel_flashlight@"
+	"playerAnimPrefix"		"wrench"
+	"world_angles"			"0 180 180"
 	"def_fireInfo"			"d3w_fireinfo_flashlight"
 	"mtr_flashlight"		"@mtr:lights/flashlight5@"
 	"snd_hit"				"@snd:flashlight_impact@"
@@ -397,6 +405,8 @@ entityDef weaponobj_d3_pistol {
 	"scriptobject"			"d3w_pistol"
 	"model"					"@model:viewmodel_pistol@"
 	"model_world"			"@model:worldmodel_pistol@"
+	"playerAnimPrefix"		"rifle"
+	"world_angles"			"0 0 90"
 	"def_fireInfo"			"d3w_fireinfo_pistol"
 }
 
@@ -445,6 +455,8 @@ entityDef weaponobj_d3_shotgun {
 	"scriptobject"			"d3w_shotgun"
 	"model"					"@model:viewmodel_shotgun@"
 	"model_world"			"@model:worldmodel_shotgun@"
+	"playerAnimPrefix"		"rifle"
+	"world_angles"			"0 -90 90"
 	"def_fireInfo"			"d3w_fireinfo_shotgun"
 }
 
@@ -498,6 +510,8 @@ entityDef weaponobj_d3_machinegun {
 	"scriptobject"			"d3w_machinegun"
 	"model"					"@model:viewmodel_machinegun@"
 	"model_world"			"@model:worldmodel_machinegun@"
+	"playerAnimPrefix"		"rifle"
+	"world_angles"			"0 0 90"
 	"gui"					"@gui:guis/weapons/machinegun.gui@"	// the ammo screen on the view model
 	"def_fireInfo"			"d3w_fireinfo_machinegun"
 	"snd_lowammo"			"@snd:player_machinegun_lowammo@"
@@ -548,6 +562,8 @@ entityDef weaponobj_d3_chaingun {
 	"scriptobject"			"d3w_chaingun"
 	"model"					"@model:viewmodel_chaingun@"
 	"model_world"			"@model:worldmodel_chaingun@"
+	"playerAnimPrefix"		"autocannon"
+	"world_angles"			"-90 90 90"
 	"gui"					"@gui:guis/weapons/chaingun.gui@"	// the ammo screen on the view model
 	"def_fireInfo"			"d3w_fireinfo_chaingun"
 	"snd_fire"				"@snd:player_chaingun_fire@"
@@ -606,6 +622,7 @@ entityDef weaponobj_d3_handgrenade {
 	"scriptobject"			"d3w_handgrenade"
 	"model"					"@model:viewmodel_grenade@"
 	"model_world"			"@model:worldmodel_handgrenade@"
+	"playerAnimPrefix"		"crawlergrenade"
 	"def_fireInfo"			"d3w_fireinfo_handgrenade"
 	"def_explodeInHand"		"d3w_projectile_grenade_inhand"
 }
@@ -692,6 +709,9 @@ entityDef d3w_debris_largeshrapnel {
 entityDef d3w_debris_shrapnel {
 	"inherit"				"d3w_debris_largeshrapnel"
 	"model"					"@file:models/particles/shrapnel/small.lwo@"
+	// small.lwo is flat: as a clip model it gave the piece no valid inertia
+	// and it flew off the map. The large piece clips as a box.
+	"clipmodel"				"@file:models/particles/shrapnel/large.lwo@"
 	"velocity"				"600 0 40"
 	"bounce"				"0.5"
 	"mass"					"3"
@@ -738,6 +758,8 @@ entityDef weaponobj_d3_plasmagun {
 	"scriptobject"			"d3w_plasmagun"
 	"model"					"@model:viewmodel_plasmagun@"
 	"model_world"			"@model:worldmodel_plasmagun@"
+	"playerAnimPrefix"		"hiderweapon"
+	"world_angles"			"0 90 90"
 	"gui"					"@gui:guis/weapons/plasmagun.gui@"	// the ammo screen on the view model
 	"def_fireInfo"			"d3w_fireinfo_plasmagun"
 	"snd_hum"				"@snd:player_plasma_idle@"
@@ -826,6 +848,8 @@ entityDef weaponobj_d3_rocketlauncher {
 	"scriptobject"			"d3w_rocketlauncher"
 	"model"					"@model:viewmodel_rocketlauncher@"
 	"model_world"			"@model:worldmodel_rocketlauncher@"
+	"playerAnimPrefix"		"rocketlauncher"
+	"world_angles"			"-90 90 90"
 	"def_fireInfo"			"d3w_fireinfo_rocketlauncher"
 }
 
@@ -916,8 +940,11 @@ entityDef weaponobj_d3_bfg {
 	"scriptobject"			"d3w_bfg"
 	"model"					"@model:viewmodel_bfg@"
 	"model_world"			"@model:worldmodel_bfg@"
+	"playerAnimPrefix"		"autocannon"
+	"world_angles"			"41 -23 0"
 	"gui"					"@gui:guis/weapons/bfg.gui@"	// the ammo screen on the view model
 	"def_fireInfo"			"d3w_fireinfo_bfg"
+	"def_overcharge"		"d3w_projectile_bfg_overcharge"	// launched by the script when held too long
 }
 
 entityDef d3w_fireinfo_bfg {
@@ -937,8 +964,14 @@ entityDef d3w_fireinfo_bfg {
 entityDef d3w_projectile_bfg {
 	"inherit"					"projectile_default"
 	"mass"						"50"				// hhProjectile needs one; Doom 3's value
-	"spawnclass"				"hhProjectileAutoCannonGrenade"	// explodes on contact
+	"spawnclass"				"d3wProjectileBFG"	// the mod's game module: explodes on contact, beams to targets
 	"model"						"@file:models/particles/bfg_bolt/bfg_bolt.lwo@"
+	"damageRadius"				"2048"				// beams reach actors this close at launch
+	"beam_widthFly"				"24"
+	"beam_widthExplode"			"128"
+	"mtr_beam"					"textures/particles/d3w_bfgbolt"	// content/materials/d3w.mtr
+	"def_damageFreq"			"d3w_damage_bfgFreq"	// each beam, three times a second
+	"snd_beam"					"@snd:player_bfg_arc@"
 	"mins"						"-10 -10 -10"
 	"maxs"						"10 10 10"
 	"def_damage"				"d3w_damage_bfg"
@@ -979,6 +1012,65 @@ entityDef d3w_damage_bfg {
 	"def_entranceWound"		""		// the explosion fx replaces Prey's
 }
 
+entityDef d3w_damage_bfgFreq {
+	"inherit"				"d3w_damage_bfg"
+	"damage"				"5"
+	"push"					"0"
+	"knockback"				"0"
+	"def_entranceMark_decal"	""
+	"snd_flesh"				"@snd:bullet_impact_flesh@"
+}
+
+// the overcharge: an invisible projectile that explodes where it is launched
+entityDef d3w_projectile_bfg_overcharge {
+	"inherit"					"projectile_default"
+	"mass"						"50"
+	"model"						""
+	"mins"						"-1 -1 -1"
+	"maxs"						"1 1 1"
+	"def_damage"				""
+	"def_splash_damage"			"d3w_splash_bfg_overcharge"
+	"velocity"					"0 0 0"
+	"gravity"					"0"
+	"fuse"						"0.01"
+	"detonate_on_fuse"			"1"
+	"def_detonateFx"			"d3w_detonateFx_bfg_overcharge"
+	"mtr_explode_light_shader"	"lights/circlelight1"
+	"explode_light_color"		"1 0.7 0.3"
+	"explode_light_intensity"	"4"
+	"explode_light_size"		"400 400 400"
+	"explode_light_fadetime"	"0.8"
+	"snd_explode"				"@snd:rocket_impact@"
+}
+
+entityDef d3w_splash_bfg_overcharge {
+	"inherit"				"splash_autocannon_grenade"
+	"damage"				"500"
+	"radius"				"256"
+	"push"					"10000"
+	"knockback"				"200"
+	"attackerDamageScale"	"0.5"	// Doom 3's defaults: the player takes half,
+	"attackerPushScale"		"0"		// and isn't pushed
+}
+
+entityDef d3w_detonateFx_bfg_overcharge {
+	"fx_none"			"fx/d3w_bfg_overcharge"
+	"fx_metal"			"fx/d3w_bfg_overcharge"
+	"fx_stone"			"fx/d3w_bfg_overcharge"
+	"fx_flesh"			"fx/d3w_bfg_overcharge"
+	"fx_wood"			"fx/d3w_bfg_overcharge"
+	"fx_cardboard"		"fx/d3w_bfg_overcharge"
+	"fx_liquid"			"fx/d3w_bfg_overcharge"
+	"fx_glass"			"fx/d3w_bfg_overcharge"
+	"fx_tile"			"fx/d3w_bfg_overcharge"
+	"fx_wallwalk"		"fx/d3w_bfg_overcharge"
+	"fx_altmetal"		"fx/d3w_bfg_overcharge"
+	"fx_forcefield"		"fx/d3w_bfg_overcharge"
+	"fx_pipe"			"fx/d3w_bfg_overcharge"
+	"fx_spirit"			"fx/d3w_bfg_overcharge"
+	"fx_chaff"			"fx/d3w_bfg_overcharge"
+}
+
 entityDef d3w_splash_bfg {
 	"inherit"				"splash_autocannon_grenade"
 	"damage"				"300"
@@ -1006,6 +1098,7 @@ entityDef weaponobj_d3_soulcube {
 	"scriptobject"			"d3w_soulcube"
 	"model"					"@model:viewmodel_soulcube@"
 	"model_world"			"@model:worldmodel_soulcube@"
+	"playerAnimPrefix"		"soulstripper"
 	"def_fireInfo"			"d3w_fireinfo_soulcube"
 	"heal"					"100"
 }

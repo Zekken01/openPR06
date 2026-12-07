@@ -4,6 +4,20 @@
 
 #include "prey_local.h"
 
+// d3weapons: the player anim prefix for a weapon def: its "playerAnimPrefix",
+// or else the def name less "weaponobj_"
+static void D3W_WeaponAnimPrefix( idStr &prefix ) {
+	if ( prefix.Length() ) {
+		const idDict *dict = gameLocal.FindEntityDefDict( prefix.c_str(), false );
+		const char *animPrefix = dict ? dict->GetString( "playerAnimPrefix" ) : "";
+		if ( animPrefix[0] ) {
+			prefix = animPrefix;
+			return;
+		}
+	}
+	prefix.Strip( "weaponobj_" );
+}
+
 #define DAMAGE_INDICATOR_TIME		1100		// Update this in hud_damageindicator.guifragment too
 
 const idEventDef EV_PlayWeaponAnim( "playWeaponAnim", "sd" );
@@ -1613,7 +1627,7 @@ void hhPlayer::UpdateWeapon( void ) {
 		if ( idealWeapon != -1 ) {
 			animPrefix = spawnArgs.GetString( va( "def_weapon%d", idealWeapon ) );
 			weapon.GetEntity()->GetWeaponDef( animPrefix, inventory.clip[ idealWeapon ] );
-			animPrefix.Strip( "weaponobj_" ); //HUMANHEAD rww
+			D3W_WeaponAnimPrefix( animPrefix ); //HUMANHEAD rww
 			assert( weapon.GetEntity()->IsLinked() );
 		} else {
 			return;
@@ -1900,7 +1914,7 @@ void hhPlayer::Weapon_Combat( void ) {
 			weaponGone = false;
 			animPrefix = spawnArgs.GetString( va( "def_weapon%d", currentWeapon ) );
 			weapon.GetEntity()->GetWeaponDef( animPrefix, inventory.clip[ currentWeapon ] );
-			animPrefix.Strip( "weaponobj_" );	//HUMANHEAD pdm: changed from weapon_ to weaponobj_ per our naming convention
+			D3W_WeaponAnimPrefix( animPrefix );	//HUMANHEAD pdm: changed from weapon_ to weaponobj_ per our naming convention
 
 			weapon.GetEntity()->NetCatchup();
 			const function_t *newstate = GetScriptFunction( "NetCatchup" );
@@ -1920,7 +1934,7 @@ void hhPlayer::Weapon_Combat( void ) {
 				currentWeapon = idealWeapon;
 
 				weapon->GetWeaponDef( animPrefix, inventory.clip[ currentWeapon ] );
-				animPrefix.Strip( "weaponobj_" );
+				D3W_WeaponAnimPrefix( animPrefix );
 				weapon->Raise();
 #endif //HUMANHEAD END
 				weaponCatchup = false;			
@@ -1947,7 +1961,7 @@ void hhPlayer::Weapon_Combat( void ) {
 						currentWeapon = idealWeapon;
 						weaponGone = false;
 						animPrefix = GetWeaponName( currentWeapon );
-						animPrefix.Strip( "weaponobj_" );	//HUMANHEAD pdm: changed from weapon_ to weaponobj_ per our naming convention
+						D3W_WeaponAnimPrefix( animPrefix );	//HUMANHEAD pdm: changed from weapon_ to weaponobj_ per our naming convention
 						weapon.GetEntity()->Raise();
 					}
 				}
@@ -1964,7 +1978,7 @@ void hhPlayer::Weapon_Combat( void ) {
 					}
 					//HUMANHEAD END
 						
-					animPrefix.Strip( "weaponobj_" );	//HUMANHEAD pdm: changed from weapon_ to weaponobj_ per our naming convention
+					D3W_WeaponAnimPrefix( animPrefix );	//HUMANHEAD pdm: changed from weapon_ to weaponobj_ per our naming convention
 
 					//HUMANHEAD PCF rww 05/03/06 - safety check, make sure weapon is valid particularly for the client
 					if (weapon.IsValid()) {
@@ -5869,7 +5883,7 @@ void hhPlayer::ForceWeapon( int weaponNum ) {
 	idealWeapon = currentWeapon = weaponNum;
 
 	animPrefix = weaponDef;
-	animPrefix.Strip( "weaponobj_" );
+	D3W_WeaponAnimPrefix( animPrefix );
 }
 
 
@@ -6259,7 +6273,7 @@ void hhPlayer::ExitVehicle( hhVehicle* vehicle ) {
 
 	// Reset the animPrefix
 	animPrefix = spawnArgs.GetString( va( "def_weapon%d", currentWeapon ) );
-	animPrefix.Strip( "weaponobj_" );
+	D3W_WeaponAnimPrefix( animPrefix );
 
 	if (vehicle) {
 		SetOrientation( GetOrigin(), mat3_identity, vehicle->GetAxis()[0], vehicle->GetAxis()[0].ToAngles().Normalize180() );
