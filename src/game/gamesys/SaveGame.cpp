@@ -1993,13 +1993,24 @@ void idRestoreGame::ReadBuildNumber( void ) {
 			"payload build %d does not match current build %d", buildNumber, BUILD_NUMBER );
 		return;
 	}
-	if ( openQ4SaveGameCompatibilityStamp.Icmp( OPENQ4_SAVEGAME_COMPAT_SOURCE_HASH ) != 0 ) {
+	// d3weapons: earlier builds of the mod's game module with the same saved data
+	static const char *d3wCompatibleStamps[] = {
+		"77f65ece01dd4f7ef1bc7021c39b4ec4634720a14d14c7eb6cf08b6e10546fce",
+		"6accdcc9bbf5e6fb020d742c7c424e6da8922e13e8df940da8ff29bee949e92e",
+	};
+	bool d3wEarlierBuild = false;
+	for ( int i = 0; i < static_cast<int>( sizeof( d3wCompatibleStamps ) / sizeof( d3wCompatibleStamps[0] ) ); i++ ) {
+		if ( openQ4SaveGameCompatibilityStamp.Icmp( d3wCompatibleStamps[i] ) == 0 && openQ4SaveGameCompatibilitySourceFileCount == 396 ) {
+			d3wEarlierBuild = true;
+		}
+	}
+	if ( !d3wEarlierBuild && openQ4SaveGameCompatibilityStamp.Icmp( OPENQ4_SAVEGAME_COMPAT_SOURCE_HASH ) != 0 ) {
 		openQ4SaveGameCompatibilityError = va(
 			"source snapshot %s does not match current snapshot %s",
 			openQ4SaveGameCompatibilityStamp.c_str(), OPENQ4_SAVEGAME_COMPAT_SOURCE_HASH );
 		return;
 	}
-	if ( openQ4SaveGameCompatibilitySourceFileCount != OPENQ4_SAVEGAME_COMPAT_SOURCE_FILE_COUNT ) {
+	if ( !d3wEarlierBuild && openQ4SaveGameCompatibilitySourceFileCount != OPENQ4_SAVEGAME_COMPAT_SOURCE_FILE_COUNT ) {
 		openQ4SaveGameCompatibilityError = va(
 			"source snapshot file count %d does not match current count %d",
 			openQ4SaveGameCompatibilitySourceFileCount, OPENQ4_SAVEGAME_COMPAT_SOURCE_FILE_COUNT );

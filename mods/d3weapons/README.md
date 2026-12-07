@@ -31,7 +31,7 @@ Adds all twelve Doom 3 weapons to Prey (openPR06), alongside Prey's own. Assets 
 - The machine gun, chaingun, plasma gun and BFG show their ammo on the screen built into the weapon, as in Doom 3. The BFG glows as it charges, and its screen shows the charge.
 - BFG: hold fire to charge, release to fire. A full charge takes 2 seconds. Hold it half a second longer and it overcharges: the cells blow up in your hands.
 - The BFG ball draws a beam to every player and monster it can see within range, hurting each one three times a second while it flies. When it explodes, the beams flare and hit monsters once more.
-- The soul cube charges from kills, five to a charge.
+- The soul cube charges from kills, five to a charge. It hunts the nearest monster in view, and firing it heals you up to 100 health.
 - Other players hold the Doom 3 weapons in their hands and use Doom 3's own third-person animations: idle, aim, raise, lower, fire and reload for each weapon.
   - Prey's player skeleton differs from Doom 3's, so the build retargets Doom 3's player animations onto it (`retarget.py`).
   - Only the upper body is retargeted. The legs keep Prey's own animations: its idle stance when standing, and its walk and run when moving.
@@ -51,3 +51,5 @@ Adds all twelve Doom 3 weapons to Prey (openPR06), alongside Prey's own. Assets 
 3. The wheel document (`content/guis/hud/weapon_wheel.rui`) and the weapon-name string tables are generated. Run `python -I game/build_weapon_wheel.py <openPR06 checkout>` after changing `wheel_outer`, icons or titles in `content/weapons.json`. The outer ring holds at most 12 weapons.
 
 Saves made with the mod are not compatible with unmodded openPR06, because the weapon and ammo arrays are larger. The mod keeps its saves in its own folder.
+
+openPR06 loads a save only into a game module built from the same save-related source, and otherwise starts the map over. The mod's game module also reads the saves of its earlier builds whose saved data is the same: `D3W_COMPATIBLE_SAVE_STAMPS` in `game/patch_game.py` lists them. After a change that leaves the saved data alone, add the stamp of the previous build to that list.

@@ -1113,6 +1113,7 @@ entityDef d3w_projectile_soulcube {
 	"inherit"					"projectile_default"
 	"mass"						"5"				// hhProjectile needs one; Doom 3's value
 	"spawnclass"				"hhProjectileTracking"
+	"trackingUpdateRate"		"30"			// ms between course corrections; 0 floods the event queue
 	"model"						"@file:models/weapons/soulcube/w_soulcube3.lwo@"
 	"mins"						"-4 -4 -4"
 	"maxs"						"4 4 4"

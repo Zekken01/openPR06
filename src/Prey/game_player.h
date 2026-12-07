@@ -546,6 +546,8 @@ protected:
 	void				Event_DrainSpiritPower();	// HUMANHEAD pdm
 
 	void				Event_RechargeHealth( void ); // cjr
+	void				Event_D3WGetHealth( void );	// d3weapons
+	void				Event_D3WSetHealth( float newHealth );	// d3weapons
 	void				Event_RechargeRifleAmmo( void ); // cjr
 
 	void				Event_SpawnDeathWraith(); // cjr

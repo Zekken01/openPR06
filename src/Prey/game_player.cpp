@@ -89,6 +89,8 @@ static idAI *hhResolveTalkTarget( idEntity *ent ) {
 CLASS_DECLARATION( idPlayer, hhPlayer )
 	EVENT( EV_PlayWeaponAnim,				hhPlayer::Event_PlayWeaponAnim )
 	EVENT( EV_RechargeHealth,				hhPlayer::Event_RechargeHealth )
+	EVENT( AI_GetHealth,					hhPlayer::Event_D3WGetHealth )	// d3weapons
+	EVENT( AI_SetHealth,					hhPlayer::Event_D3WSetHealth )	// d3weapons
 	EVENT( EV_RechargeRifleAmmo,			hhPlayer::Event_RechargeRifleAmmo )
 	EVENT( EV_Cinematic,					hhPlayer::Event_Cinematic )
 	EVENT( EV_DialogStart,					hhPlayer::Event_DialogStart )
@@ -4709,6 +4711,18 @@ void hhPlayer::UpdatePossession( void ) {
 //
 // HUMANHEAD cjr
 //=============================================================================
+
+// d3weapons: the soul cube's script heals its owner through these
+void hhPlayer::Event_D3WGetHealth( void ) {
+	idThread::ReturnFloat( health );
+}
+
+void hhPlayer::Event_D3WSetHealth( float newHealth ) {
+	if ( health <= 0 ) {
+		return;	// never revives
+	}
+	health = idMath::ClampInt( 1, Max( health, GetMaxHealth() ), static_cast<int>( newHealth ) );
+}
 
 void hhPlayer::Event_RechargeHealth( void ) {
 

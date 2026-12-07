@@ -535,4 +535,68 @@ edit("Prey/game_player.cpp",
      "\t\t\tammoPct = weaponInfo[currentWeapon].ammoMax > 0 ? idMath::ClampFloat( 0.0f, 1.0f, ammo / weaponInfo[currentWeapon].ammoMax ) : 0.0f;\n"
      "\t\t\taltPct = altWeaponInfo[currentWeapon].ammoMax > 0 ? idMath::ClampFloat( 0.0f, 1.0f, altAmmo / altWeaponInfo[currentWeapon].ammoMax ) : 0.0f;\n")
 
+# 20. The soul cube's script heals its owner with getHealth/setHealth. Prey
+#     only gives those events to monsters, so the player answers them too.
+#     It reuses idAI's event objects: a second definition here would register
+#     the names in another order, and saves store event numbers.
+edit("game/ai/AI.h",
+     "extern const idEventDef AI_BeginAttack;\n",
+     "extern const idEventDef AI_BeginAttack;\n"
+     "extern const idEventDef AI_GetHealth;\t// d3weapons: the player answers these too\n"
+     "extern const idEventDef AI_SetHealth;\n")
+edit("Prey/game_player.cpp",
+     "\tEVENT( EV_RechargeHealth,\t\t\t\thhPlayer::Event_RechargeHealth )\n",
+     "\tEVENT( EV_RechargeHealth,\t\t\t\thhPlayer::Event_RechargeHealth )\n"
+     "\tEVENT( AI_GetHealth,\t\t\t\t\thhPlayer::Event_D3WGetHealth )\t// d3weapons\n"
+     "\tEVENT( AI_SetHealth,\t\t\t\t\thhPlayer::Event_D3WSetHealth )\t// d3weapons\n")
+edit("Prey/game_player.h",
+     "\tvoid\t\t\t\tEvent_RechargeHealth( void ); // cjr\n",
+     "\tvoid\t\t\t\tEvent_RechargeHealth( void ); // cjr\n"
+     "\tvoid\t\t\t\tEvent_D3WGetHealth( void );\t// d3weapons\n"
+     "\tvoid\t\t\t\tEvent_D3WSetHealth( float newHealth );\t// d3weapons\n")
+edit("Prey/game_player.cpp",
+     "void hhPlayer::Event_RechargeHealth( void ) {\n",
+     "// d3weapons: the soul cube's script heals its owner through these\n"
+     "void hhPlayer::Event_D3WGetHealth( void ) {\n"
+     "\tidThread::ReturnFloat( health );\n"
+     "}\n"
+     "\n"
+     "void hhPlayer::Event_D3WSetHealth( float newHealth ) {\n"
+     "\tif ( health <= 0 ) {\n"
+     "\t\treturn;\t// never revives\n"
+     "\t}\n"
+     "\thealth = idMath::ClampInt( 1, Max( health, GetMaxHealth() ), static_cast<int>( newHealth ) );\n"
+     "}\n"
+     "\n"
+     "void hhPlayer::Event_RechargeHealth( void ) {\n")
+
+# 21. A save records a hash of the game source that has save code in it, and
+#     loads only into a game module with the same hash. Any change to those
+#     files, even one that leaves the saved data alone, would make every
+#     earlier save start its map over. The mod also reads the saves of its
+#     earlier game modules listed here, all build 3430 with 396 files.
+#     When a change leaves the saved data alone, add the stamp of the build
+#     before it (from a save it wrote); when a change alters saved data, empty
+#     the list.
+D3W_COMPATIBLE_SAVE_STAMPS = (
+    "77f65ece01dd4f7ef1bc7021c39b4ec4634720a14d14c7eb6cf08b6e10546fce",  # cebc63f42 and before
+    "6accdcc9bbf5e6fb020d742c7c424e6da8922e13e8df940da8ff29bee949e92e",  # d1378195c
+)
+edit("game/gamesys/SaveGame.cpp",
+     "\tif ( openQ4SaveGameCompatibilityStamp.Icmp( OPENQ4_SAVEGAME_COMPAT_SOURCE_HASH ) != 0 ) {\n",
+     "\t// d3weapons: earlier builds of the mod's game module with the same saved data\n"
+     "\tstatic const char *d3wCompatibleStamps[] = {\n"
+     + "".join(f"\t\t\"{s}\",\n" for s in D3W_COMPATIBLE_SAVE_STAMPS) +
+     "\t};\n"
+     "\tbool d3wEarlierBuild = false;\n"
+     "\tfor ( int i = 0; i < static_cast<int>( sizeof( d3wCompatibleStamps ) / sizeof( d3wCompatibleStamps[0] ) ); i++ ) {\n"
+     "\t\tif ( openQ4SaveGameCompatibilityStamp.Icmp( d3wCompatibleStamps[i] ) == 0 && openQ4SaveGameCompatibilitySourceFileCount == 396 ) {\n"
+     "\t\t\td3wEarlierBuild = true;\n"
+     "\t\t}\n"
+     "\t}\n"
+     "\tif ( !d3wEarlierBuild && openQ4SaveGameCompatibilityStamp.Icmp( OPENQ4_SAVEGAME_COMPAT_SOURCE_HASH ) != 0 ) {\n")
+edit("game/gamesys/SaveGame.cpp",
+     "\tif ( openQ4SaveGameCompatibilitySourceFileCount != OPENQ4_SAVEGAME_COMPAT_SOURCE_FILE_COUNT ) {\n",
+     "\tif ( !d3wEarlierBuild && openQ4SaveGameCompatibilitySourceFileCount != OPENQ4_SAVEGAME_COMPAT_SOURCE_FILE_COUNT ) {\n")
+
 print("done")

@@ -115,6 +115,8 @@ typedef struct predictedPath_s {
 // events
 //
 extern const idEventDef AI_BeginAttack;
+extern const idEventDef AI_GetHealth;	// d3weapons: the player answers these too
+extern const idEventDef AI_SetHealth;
 extern const idEventDef AI_EndAttack;
 extern const idEventDef AI_MuzzleFlash;
 extern const idEventDef AI_CreateMissile;
