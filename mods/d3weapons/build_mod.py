@@ -1130,7 +1130,7 @@ def main():
         kv("snd_berserk_third", r.sound("player_sounds_berserk")),
         kv("snd_invisibility", r.sound("invisibility_pickup")),
         kv("snd_megahealth", r.sound("megasphere_pickup")),
-        kv("mtr_d3w_invisibility", r.material("models/characters/male_npc/marine/mp1_invis")),
+        kv("mtr_d3w_invisibility", "models/d3w/invisibility"),	# content/materials/d3w.mtr
         kv("mtr_d3w_berserk", "textures/decals/d3w_berserkview"),	# content/materials/d3w.mtr
     ])
     player = inject_into_decl(player, "entitydef", "player_tommy_mp", [kv("maxarmor", 200)])
