@@ -445,6 +445,15 @@ void Cmd_Give_f( const idCmdArgs &args ) {
 		}
 	}
 
+	// d3weapons: Doom 3's armor
+	if ( give_all || idStr::Icmp( name, "armor" ) == 0 ) {
+		player->inventory.armor = player->inventory.maxarmor;
+		if ( !give_all ) {
+			declManager->SetInsideLevelLoad( wasInside );
+			return;
+		}
+	}
+
 #ifndef HUMANHEAD	// HUMANHEAD pdm: not used
 /*
 	if ( give_all || idStr::Icmp( name, "armor" ) == 0 ) {

@@ -583,6 +583,7 @@ D3W_COMPATIBLE_SAVE_STAMPS = (
     "6accdcc9bbf5e6fb020d742c7c424e6da8922e13e8df940da8ff29bee949e92e",  # d1378195c
     "6a9a4a19882091078e034004779154f2473ddf065e56ce363026e3214f7e9583",  # dd147b2ea
     "2ccdbba1c61ad12e4cbf998c9d248fb090e430dc3c43c9d24117a726a1f024ea",  # 40b9d53ef
+    "f08c92eba41b0e598b3861ce41d4636922574dce9596f8126d788260cb18a230",  # 6dae56570
 )
 edit("game/gamesys/SaveGame.cpp",
      "\tif ( openQ4SaveGameCompatibilityStamp.Icmp( OPENQ4_SAVEGAME_COMPAT_SOURCE_HASH ) != 0 ) {\n",
@@ -708,5 +709,24 @@ edit("Prey/game_player.cpp",
      "\t// d3weapons: Doom 3's armor\n"
      "\t_hud->SetStateInt( \"player_armor\", inventory.armor );\n"
      "\t_hud->SetStateFloat( \"player_armorpercent\", inventory.maxarmor > 0 ? idMath::ClampFloat( 0.0f, 1.0f, static_cast<float>( inventory.armor ) / inventory.maxarmor ) : 0.0f );\n")
+
+# 24. "give armor" and "give all" fill the armor, as in Doom 3. Prey had
+#     compiled that part of the give command out along with armor itself.
+edit("game/gamesys/SysCmds.cpp",
+     "#ifndef HUMANHEAD\t// HUMANHEAD pdm: not used\n"
+     "/*\n"
+     "\tif ( give_all || idStr::Icmp( name, \"armor\" ) == 0 ) {\n",
+     "\t// d3weapons: Doom 3's armor\n"
+     "\tif ( give_all || idStr::Icmp( name, \"armor\" ) == 0 ) {\n"
+     "\t\tplayer->inventory.armor = player->inventory.maxarmor;\n"
+     "\t\tif ( !give_all ) {\n"
+     "\t\t\tdeclManager->SetInsideLevelLoad( wasInside );\n"
+     "\t\t\treturn;\n"
+     "\t\t}\n"
+     "\t}\n"
+     "\n"
+     "#ifndef HUMANHEAD\t// HUMANHEAD pdm: not used\n"
+     "/*\n"
+     "\tif ( give_all || idStr::Icmp( name, \"armor\" ) == 0 ) {\n")
 
 print("done")
