@@ -601,6 +601,12 @@ entityDef d3w_projectile_grenade {
 	"fx_fly"					"fx/d3w_grenade_trail"
 	"def_detonateFx"			"d3w_detonateFx_grenade"
 	"fx_fuse"					"fx/d3w_grenade_explosion"
+	"def_debris"				"d3w_debris_largeshrapnel"
+	"debris_count"				"1 5"
+	"debris_spread"				"70"
+	"def_debris2"				"d3w_debris_shrapnel"
+	"debris_count2"				"1 5"
+	"debris_spread2"			"70"
 	"mtr_explode_light_shader"	"lights/circlelight1"
 	"explode_light_color"		"1 0.8 0.4"
 	"explode_light_intensity"	"3"
@@ -610,6 +616,37 @@ entityDef d3w_projectile_grenade {
 	"snd_explode"				"@snd:rocket_impact@"
 	"crosshairsize"				"40"
 	"largeProjectile"			"1"
+}
+
+// Doom 3's explosion shrapnel
+entityDef d3w_debris_largeshrapnel {
+	"spawnclass"			"idDebris"
+	"mins"					"-3 -3 -3"
+	"maxs"					"3 3 3"
+	"model"					"@file:models/particles/shrapnel/large.lwo@"
+	"health"				"0"
+	"velocity"				"500 0 40"
+	"random_velocity"		"1"
+	"angular_velocity"		"10 -10 10"
+	"linear_friction"		"0.6"
+	"angular_friction"		"0.4"
+	"contact_friction"		"0.1"
+	"bounce"				"0.6"
+	"mass"					"4"
+	"gravity"				"1066"
+	"fuse"					"5"
+	"detonate_on_fuse"		"1"
+	"smoke_fly"				"@prt:debristrail@"
+}
+
+entityDef d3w_debris_shrapnel {
+	"inherit"				"d3w_debris_largeshrapnel"
+	"model"					"@file:models/particles/shrapnel/small.lwo@"
+	"velocity"				"600 0 40"
+	"bounce"				"0.5"
+	"mass"					"3"
+	"fuse"					"4"
+	"smoke_fly"				""
 }
 
 entityDef d3w_projectile_grenade_inhand {

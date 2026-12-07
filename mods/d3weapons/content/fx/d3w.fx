@@ -94,10 +94,16 @@ fx fx/d3w_grenade_explosion
 {
 	{
 		name		"explosion"
+		useAxis		normal		// Doom 3 aligns the blast to the surface ("detonation_axis")
 		model		"@prt:grenadeExplosion@.prt"
 		duration	2
 		restart		0
 		trackOrigin	0
+	}
+	{
+		name		"scorch"
+		decal		"@mtr:textures/decals/ballburn01@"
+		size		300
 	}
 }
 

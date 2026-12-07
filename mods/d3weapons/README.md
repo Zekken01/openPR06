@@ -26,7 +26,7 @@ Adds all twelve Doom 3 weapons to Prey (openPR06), alongside Prey's own. Assets 
 - The weapon bar at the top of the HUD, shown when you switch weapons, has a second row for the Doom 3 weapons you hold. The row is in the wheel's order, with each weapon's ammo underneath.
 - Reload is `_impulse13`.
 - Bullets leave Doom 3's impacts: bullet holes, smoke and sparks, wounds, blood splats and impact sounds.
-- Hand grenades: hold fire to wind up, release to throw. They bounce, then explode after 3 seconds, or at once on hitting a player.
+- Hand grenades: tap fire for a quick throw, or hold it to wind up and release to throw. They bounce, then explode after 3 seconds, or at once on hitting a player. The blast leaves a scorch mark and throws shrapnel.
 - The soul cube charges from kills, five to a charge.
 - Hosting multiplayer: the mod ships its own game DLL, so the server needs `net_serverAllowServerMod 1`. Every client needs the same mod.
 

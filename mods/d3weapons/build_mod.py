@@ -176,6 +176,11 @@ TYPE_ALIASES = {"entitydef": "entitydef", "material": "material", "table": "tabl
                 "model": "model", "fx": "fx"}
 
 
+def dkey(name):
+    """Decl lookup key: the engine ignores case and treats backslashes as slashes."""
+    return name.lower().replace("\\", "/")
+
+
 def load_decls(paks, first_wins=True):
     """type -> {lowername: Decl}. Files are read in path order."""
     reg = {}
@@ -193,7 +198,8 @@ def load_decls(paks, first_wins=True):
             if dtype is None:
                 continue
             bucket = reg.setdefault(dtype, {})
-            key = d.name.lower()
+            # the engine treats \ and / alike in decl names
+            key = dkey(d.name)
             if key in bucket and first_wins:
                 continue
             bucket[key] = d
@@ -283,7 +289,7 @@ class Resolver:
 
     # -- naming --------------------------------------------------------------
     def prey_has(self, dtype, name):
-        return name.lower() in self.preydecls.get(dtype, {})
+        return dkey(name) in self.preydecls.get(dtype, {})
 
     # -- files ----------------------------------------------------------------
     def file(self, path):
@@ -367,12 +373,15 @@ class Resolver:
 
     # -- decls ------------------------------------------------------------------
     def material(self, name):
+        # LightWave surface tags may use backslashes (the plasma bolt does);
+        # decl names use forward slashes
+        name = name.replace("\\", "/")
         if name.lower().endswith(IMAGE_EXTS):
             name = name.rsplit(".", 1)[0]
         key = ("material", name.lower())
         if key in self.done:
             return self.done[key]
-        decl = self.d3decls.get("material", {}).get(name.lower())
+        decl = self.d3decls.get("material", {}).get(dkey(name))
         if decl is None:
             # implicit material: the name is an image path
             low = name.lower().replace("\\", "/")
@@ -438,7 +447,7 @@ class Resolver:
         key = ("table", name.lower())
         if key in self.done:
             return self.done[key]
-        decl = self.d3decls["table"][name.lower()]
+        decl = self.d3decls["table"][dkey(name)]
         final = "d3w_" + name if (self.prey_has("table", name) or self.prey_has("material", name)) else name
         self.done[key] = final
         self.out_decls["table"][final] = decl.body
@@ -448,7 +457,7 @@ class Resolver:
         key = ("sound", name.lower())
         if key in self.done:
             return self.done[key]
-        decl = self.d3decls.get("sound", {}).get(name.lower())
+        decl = self.d3decls.get("sound", {}).get(dkey(name))
         if decl is None:
             # a bare sound file can be used as a sound shader name
             if name.lower().endswith(SOUND_EXTS):
@@ -475,7 +484,7 @@ class Resolver:
         key = ("particle", base.lower())
         if key in self.done:
             return self.done[key]
-        decl = self.d3decls.get("particle", {}).get(base.lower())
+        decl = self.d3decls.get("particle", {}).get(dkey(base))
         if decl is None:
             self.missing.append(f"particle {name}")
             self.done[key] = base
@@ -498,7 +507,7 @@ class Resolver:
         key = ("skin", name.lower())
         if key in self.done:
             return self.done[key]
-        decl = self.d3decls.get("skin", {}).get(name.lower())
+        decl = self.d3decls.get("skin", {}).get(dkey(name))
         if decl is None:
             self.missing.append(f"skin {name}")
             self.done[key] = name
@@ -532,7 +541,7 @@ class Resolver:
         key = ("model", name.lower())
         if key in self.done:
             return self.done[key]
-        decl = self.d3decls.get("model", {}).get(name.lower())
+        decl = self.d3decls.get("model", {}).get(dkey(name))
         if decl is None:
             self.missing.append(f"model decl {name}")
             self.done[key] = name
@@ -602,7 +611,7 @@ class Resolver:
             if kind == "d3":
                 # @d3:entityDef.key@ -> a value straight from a Doom 3 def
                 ent, k = arg.split(".", 1)
-                d = self.d3decls.get("entitydef", {}).get(ent.lower())
+                d = self.d3decls.get("entitydef", {}).get(dkey(ent))
                 if d is None:
                     raise SystemExit(f"Doom 3 entityDef not found: {ent}")
                 m2 = re.search(r'"' + re.escape(k) + r'"\s+"([^"]*)"', d.body, re.I)

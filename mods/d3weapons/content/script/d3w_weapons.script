@@ -759,24 +759,26 @@ void d3w_handgrenade::GrenadeNoNade() {
 }
 
 void d3w_handgrenade::Fire() {
+	float windup;
 	float launch;
 
 	nextFire = sys.getTime() + fireRate;
 	PlayAnim( "throw_start" );
-	while ( !animDone( ANIMCHANNEL_ALL, 0 ) ) {
+	windup = sys.getTime();
+	// wind up while fire is held; a tap (released within 0.2s) throws quickly
+	while ( sys.getTime() < windup + 0.05 || WEAPON_ATTACK ) {
 		if ( Interrupted( D3W_BLEND_LOWER ) ) {
 			return;
 		}
 		waitFrame();
 	}
-	while ( WEAPON_ATTACK ) {
-		if ( Interrupted( D3W_BLEND_LOWER ) ) {
-			return;
-		}
-		waitFrame();
+	if ( sys.getTime() - windup < 0.2 ) {
+		PlayAnim( "throw_quick" );
+		launch = sys.getTime() + 0.55;
+	} else {
+		PlayAnim( "throw" );
+		launch = sys.getTime() + 0.25;
 	}
-	PlayAnim( "throw" );
-	launch = sys.getTime() + 0.25;
 	while ( sys.getTime() < launch ) {
 		waitFrame();
 	}
