@@ -265,9 +265,8 @@ idMultiplayerGame::Reset
 ================
 */
 void idMultiplayerGame::Reset() {
-	if ( chatHistoryList ) {
-		chatHistoryList->Clear();
-	}
+	// Clear() frees chatHistoryList. Don't clear the list first: its GUI,
+	// guis/mpmain.gui, may already be freed with the level's GUIs.
 	Clear();
 	assert( !scoreBoard && !spectateGui && !guiChat && !mainGui && !mapList );
 	assert( !chatHistoryList );	// HUMANHEAD pdm
