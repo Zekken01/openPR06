@@ -65,6 +65,7 @@ void hhInventory::GetPersistantData( idDict &dict ) {
 
 	// maxhealth, maxspirit
 	dict.SetInt( "maxhealth", maxHealth);
+	dict.SetInt( "armor", armor );	// d3weapons: carried to the next level
 	dict.SetInt( "max_ammo_spiritpower", maxSpirit);
 	dict.SetBool( "bHasDeathwalked", bHasDeathwalked );
 	dict.SetInt( "storedHealth", storedHealth );

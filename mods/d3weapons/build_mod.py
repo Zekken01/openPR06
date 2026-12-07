@@ -868,12 +868,16 @@ WEAPON_BAR = {
 }
 BAR_OVERLAY_VISIBLE = 'visible\t\t("gui::idealweapon" >= 0)'
 
-# Doom 3's armor (the game module sets player_armor and player_armorpercent):
-# a green bar right of the health figure, with the count beside it
-ARMOR_HUD = """
-//---------------------------------------------
-// d3weapons: armor
-//---------------------------------------------
+# Doom 3's armor (the game module sets player_armor, player_armorpercent and
+# showhealth, and draws it after the HUD): a green bar right of the health
+# figure, with the count beside it
+ARMOR_HUD = """// d3weapons: Doom 3's armor, drawn over the HUD by the game module
+
+windowDef Desktop {
+	rect		0, 0, 640, 480
+	backcolor	0, 0, 0, 0
+	nocursor	1
+
 	windowDef d3wArmor {
 		rect		68, 373, 7, 90
 		screenalignx	left
@@ -901,6 +905,7 @@ ARMOR_HUD = """
 		text		"gui::player_armor"
 		visible		("gui::showhealth" != 0) && ("gui::player_armor" > 0)
 	}
+}
 """
 
 
@@ -1057,15 +1062,10 @@ def main():
         code_files[frag] = weapon_bar(text, ring, layout, r.files).encode("latin-1")
 
     # armor: a bar and a count beside the health figure, while there is armor.
-    # Only in the multiplayer HUD: a save holds the singleplayer HUD's windows,
-    # and one more window there would stop every earlier save from loading
-    code_files["guis/hud/d3w_armor.guifragment"] = ARMOR_HUD.encode("latin-1")
-    anchor = '\t#include "guis/hud/hud_healthbars.guifragment"\n'
-    mphud = prey.read("guis/mphud.gui").decode("latin-1")
-    if anchor not in mphud:
-        raise SystemExit("mphud.gui: health bar include not found")
-    mphud = mphud.replace(anchor, anchor + '\t#include "guis/hud/d3w_armor.guifragment"\t// d3weapons\n', 1)
-    code_files["guis/mphud.gui"] = mphud.encode("latin-1")
+    # A gui of its own, which the game module draws over the HUD: a save holds
+    # the HUD's windows, and one more window there would stop every earlier
+    # save from loading
+    code_files["guis/d3w_armor.gui"] = ARMOR_HUD.encode("latin-1")
 
     for a in weapons["ammo"]:
         ammo_lines.append(kv(f"max_{a['name']}", a["max"]))

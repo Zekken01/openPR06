@@ -2000,6 +2000,8 @@ void idRestoreGame::ReadBuildNumber( void ) {
 		"6a9a4a19882091078e034004779154f2473ddf065e56ce363026e3214f7e9583",
 		"2ccdbba1c61ad12e4cbf998c9d248fb090e430dc3c43c9d24117a726a1f024ea",
 		"f08c92eba41b0e598b3861ce41d4636922574dce9596f8126d788260cb18a230",
+		"73ad321a55dcf03eaab88c1acd723ecd0ebb0614f90b4f04c01b6264378226f9",
+		"4ff1a1a1c6677bc3d471c4dd621af6387634d8594c4a02813ef8bf2d05664c59",
 	};
 	bool d3wEarlierBuild = false;
 	for ( int i = 0; i < static_cast<int>( sizeof( d3wCompatibleStamps ) / sizeof( d3wCompatibleStamps[0] ) ); i++ ) {

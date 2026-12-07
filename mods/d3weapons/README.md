@@ -45,16 +45,16 @@ The mod brings Doom 3's five deathmatch maps into Prey multiplayer: Tomiko React
 - Weapon, ammo, medkit and armor pickups give the mod's Doom 3 weapons and ammo, health and armor.
 - Armor works as in Doom 3.
   - It takes 60% of the damage you take in multiplayer (`g_armorProtectionMP`), and 30% in singleplayer (`g_armorProtection`), until it runs out.
-  - It goes up to 200 in multiplayer and 125 in singleplayer, and starts at 0 on every spawn.
+  - It goes up to 200 in multiplayer and 125 in singleplayer.
+  - It starts at 0 on every multiplayer spawn. In singleplayer it carries through saves and level changes. Saves from before the mod had armor load with none.
   - `give armor` and `give all` fill it, in singleplayer too.
-  - The multiplayer HUD shows it as a green bar with a count, beside the health figure.
+  - The HUD shows it as a green bar with a count, beside the health figure, in singleplayer and multiplayer.
   - Prey had taken armor out. The mod's game module puts it back.
 - Until powerups are in:
   - The megasphere is Prey's Constitution Boost: health up to 200.
   - Berserk and invisibility are left out.
 - Fuel barrels and tanks don't explode: Prey has no exploding barrel.
 - The HUD shows Doom 3's location names.
-- Singleplayer saves don't keep armor, and the singleplayer HUD doesn't show it. Both would change what a save holds, so earlier saves would stop loading.
 
 ## Building
 

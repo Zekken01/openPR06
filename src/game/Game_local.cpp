@@ -535,6 +535,12 @@ void idGameLocal::SaveGame( idFile *f ) {
 	}
 #endif // HUMANHEAD END
 
+	// d3weapons: the saved inventory has no armor; the player's spawnArgs are saved
+	idPlayer *d3wPlayer = GetLocalPlayer();
+	if ( d3wPlayer ) {
+		d3wPlayer->spawnArgs.SetInt( "d3w_armor", d3wPlayer->inventory.armor );
+	}
+
 	// go through all entities and threads and add them to the object list
 	for( i = 0; i < MAX_GENTITIES; i++ ) {
 		ent = entities[i];

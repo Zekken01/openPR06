@@ -1134,6 +1134,16 @@ void hhPlayer::DrawHUD( idUserInterface *_hud ) {
 	}
 	else {
 		_hud->Redraw( gameLocal.realClientTime );
+
+		// d3weapons: Doom 3's armor, in a gui of its own so that saves don't hold it
+		idUserInterface *d3wArmorGui = uiManager->FindGui( "guis/d3w_armor.gui", true, false, true );
+		if ( d3wArmorGui ) {
+			d3wArmorGui->SetStateInt( "player_armor", inventory.armor );
+			d3wArmorGui->SetStateFloat( "player_armorpercent", inventory.maxarmor > 0 ? idMath::ClampFloat( 0.0f, 1.0f, static_cast<float>( inventory.armor ) / inventory.maxarmor ) : 0.0f );
+			d3wArmorGui->SetStateBool( "showhealth", _hud->GetStateBool( "showhealth" ) );
+			d3wArmorGui->StateChanged( gameLocal.realClientTime );
+			d3wArmorGui->Redraw( gameLocal.realClientTime );
+		}
 	}
 	//HUMANHEAD END
 
@@ -7696,6 +7706,12 @@ void hhPlayer::Restore( idRestoreGame *savefile ) {
 	if ( bLighter ) {
 		lighterHandle = gameRenderWorld->AddLightDef( &lighter );
 	}
+
+	// d3weapons: armor comes back from the spawnArgs (see idGameLocal::SaveGame),
+	// and its limit from the player's entityDef (an older save's spawnArgs predate it)
+	inventory.armor = spawnArgs.GetInt( "d3w_armor", "0" );
+	const idDict *d3wPlayerDef = gameLocal.FindEntityDefDict( spawnArgs.GetString( "classname" ), false );
+	inventory.maxarmor = d3wPlayerDef ? d3wPlayerDef->GetInt( "maxarmor", "100" ) : spawnArgs.GetInt( "maxarmor", "100" );
 
 	// openPR06: the weapon wheel is never saved; a restored game starts with it shut
 	ResetWeaponWheel( true );
