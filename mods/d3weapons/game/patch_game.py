@@ -581,6 +581,7 @@ edit("Prey/game_player.cpp",
 D3W_COMPATIBLE_SAVE_STAMPS = (
     "77f65ece01dd4f7ef1bc7021c39b4ec4634720a14d14c7eb6cf08b6e10546fce",  # cebc63f42 and before
     "6accdcc9bbf5e6fb020d742c7c424e6da8922e13e8df940da8ff29bee949e92e",  # d1378195c
+    "6a9a4a19882091078e034004779154f2473ddf065e56ce363026e3214f7e9583",  # dd147b2ea
 )
 edit("game/gamesys/SaveGame.cpp",
      "\tif ( openQ4SaveGameCompatibilityStamp.Icmp( OPENQ4_SAVEGAME_COMPAT_SOURCE_HASH ) != 0 ) {\n",
@@ -598,5 +599,23 @@ edit("game/gamesys/SaveGame.cpp",
 edit("game/gamesys/SaveGame.cpp",
      "\tif ( openQ4SaveGameCompatibilitySourceFileCount != OPENQ4_SAVEGAME_COMPAT_SOURCE_FILE_COUNT ) {\n",
      "\tif ( !d3wEarlierBuild && openQ4SaveGameCompatibilitySourceFileCount != OPENQ4_SAVEGAME_COMPAT_SOURCE_FILE_COUNT ) {\n")
+
+# 22. Saves written before section 19 can hold a NaN player_altammopercent in
+#     the HUD's state. While the ammo bars are hidden (a locked or lowered
+#     weapon), nothing set it again, so the HUD kept laying out AltAmmoCrop
+#     from NaN and the next save, or the session's snapshot before a load,
+#     failed. Hidden bars now get 0.
+edit("Prey/game_player.cpp",
+     "\tif ( bDisallowAmmoBars ) {\n"
+     "\t\t_hud->SetStateBool( \"player_ammobar\", false);\n"
+     "\t\t_hud->SetStateBool( \"player_altammobar\", false );\n"
+     "\t}\n",
+     "\tif ( bDisallowAmmoBars ) {\n"
+     "\t\t_hud->SetStateBool( \"player_ammobar\", false);\n"
+     "\t\t_hud->SetStateBool( \"player_altammobar\", false );\n"
+     "\t\t// d3weapons: an older save may have left NaN here\n"
+     "\t\t_hud->SetStateFloat( \"player_ammopercent\", 0.0f );\n"
+     "\t\t_hud->SetStateFloat( \"player_altammopercent\", 0.0f );\n"
+     "\t}\n")
 
 print("done")

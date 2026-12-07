@@ -971,6 +971,9 @@ void hhPlayer::UpdateHudAmmo(idUserInterface *_hud) {
 	if ( bDisallowAmmoBars ) {
 		_hud->SetStateBool( "player_ammobar", false);
 		_hud->SetStateBool( "player_altammobar", false );
+		// d3weapons: an older save may have left NaN here
+		_hud->SetStateFloat( "player_ammopercent", 0.0f );
+		_hud->SetStateFloat( "player_altammopercent", 0.0f );
 	}
 	else {
 		_hud->SetStateBool( "player_ammobar", ammoType != 0);

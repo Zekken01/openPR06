@@ -17,7 +17,12 @@ Prey's model as they are. This rebuilds them for Prey's skeleton:
 Only the torso channel (b1 and below) is rebuilt; the legs keep Prey's own
 walk and run anims. Prey also plays a weapon's idle on the legs while the
 player stands still, so the joints outside the torso hold the first frame of
-Prey's own idle (th_idle) rather than the bind pose. Matrices are idTech4's
+Prey's own idle (th_idle) rather than the bind pose.
+
+Singleplayer Tommy (model_tommy) has his own mesh, without the multiplayer
+skeleton's 12 cloth joints, and an anim must have its mesh's joints. So the
+anims are built twice: once for each mesh, each with that model's own idle.
+Matrices are idTech4's
 row-vector form:
 world_rot = local_rot * parent_rot, world_pos = parent_pos + local_pos * parent_rot.
 """
@@ -31,6 +36,11 @@ PREY_MESH = "models/player/multiplayer/tommy.md5mesh"
 PREY_MODEL = "model_multiplayer_base"
 PREY_IDLE = "models/player/multiplayer/anim/th_idle.md5anim"
 ANIM_DIR = "models/player/multiplayer/anim/d3w"
+# singleplayer Tommy (def/player.def)
+PREY_SP_MESH = "models/player/tommy.md5mesh"
+PREY_SP_MODEL = "model_tommy"
+PREY_SP_IDLE = "models/player/anim/th_idle.md5anim"
+SP_ANIM_DIR = "models/player/anim/d3w"
 
 # Prey joint <- Doom 3 joint, with the bone used to line the two up: from the
 # joint towards a point (a joint, or the middle of several), and optionally a
@@ -408,10 +418,10 @@ class Retargeter:
         return vadd(world[dhand][0], vmul(off, world[dhand][1])), ar
 
 
-def build(retargeter, read_d3, d3_model_body, attachers):
+def build(retargeter, read_d3, d3_model_body, attachers, anim_dir=ANIM_DIR):
     """attachers: {weapon: Doom 3 attach joint or None}. Returns the md5anims
-    ({path: bytes}) and the anim lines for Prey's player model, named
-    d3w_<weapon>_<anim> (a weapon def's "playerAnimPrefix" is d3w_<weapon>)."""
+    ({path: bytes}, under anim_dir) and the anim lines for Prey's player model,
+    named d3w_<weapon>_<anim> (a weapon def's "playerAnimPrefix" is d3w_<weapon>)."""
     files, lines = {}, []
     anims = player_anims(d3_model_body, list(attachers))
     for w, attacher in attachers.items():
@@ -420,7 +430,7 @@ def build(retargeter, read_d3, d3_model_body, attachers):
         for name, sources in anims[w]:
             paths = []
             for src in sources:
-                path = f"{ANIM_DIR}/{w}/{src.rsplit('/', 1)[-1]}"
+                path = f"{anim_dir}/{w}/{src.rsplit('/', 1)[-1]}"
                 if path not in files:
                     files[path] = retargeter.retarget(Anim(read_d3(src)), attacher).encode("latin-1")
                 paths.append(path)

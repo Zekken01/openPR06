@@ -1997,6 +1997,7 @@ void idRestoreGame::ReadBuildNumber( void ) {
 	static const char *d3wCompatibleStamps[] = {
 		"77f65ece01dd4f7ef1bc7021c39b4ec4634720a14d14c7eb6cf08b6e10546fce",
 		"6accdcc9bbf5e6fb020d742c7c424e6da8922e13e8df940da8ff29bee949e92e",
+		"6a9a4a19882091078e034004779154f2473ddf065e56ce363026e3214f7e9583",
 	};
 	bool d3wEarlierBuild = false;
 	for ( int i = 0; i < static_cast<int>( sizeof( d3wCompatibleStamps ) / sizeof( d3wCompatibleStamps[0] ) ); i++ ) {

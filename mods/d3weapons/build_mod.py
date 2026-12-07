@@ -957,10 +957,18 @@ def main():
     marine = r.d3decls.get("model", {}).get(dkey(retarget.D3_MODEL))
     if marine is None:
         raise SystemExit(f"Doom 3 model {retarget.D3_MODEL} not found")
-    anim_files, anim_lines = retarget.build(rtg, lambda path: d3.read(path).decode("latin-1"), marine.body, attachers)
+    read_d3 = lambda path: d3.read(path).decode("latin-1")
+    anim_files, anim_lines = retarget.build(rtg, read_d3, marine.body, attachers)
     r.files.update(anim_files)
     mpmodels = prey.read("def/mpmodels.def").decode("latin-1")
     code_files["def/mpmodels.def"] = inject_into_decl(mpmodels, "model", retarget.PREY_MODEL, anim_lines).encode("latin-1")
+    # singleplayer Tommy has his own mesh, so his copies are built for it
+    sp_rtg = retarget.Retargeter(read_d3(retarget.D3_MESH), prey.read(retarget.PREY_SP_MESH).decode("latin-1"),
+                                 prey.read(retarget.PREY_SP_IDLE).decode("latin-1"))
+    sp_files, sp_lines = retarget.build(sp_rtg, read_d3, marine.body, attachers, retarget.SP_ANIM_DIR)
+    r.files.update(sp_files)
+    player = code_files["def/player.def"].decode("latin-1")
+    code_files["def/player.def"] = inject_into_decl(player, "model", retarget.PREY_SP_MODEL, sp_lines).encode("latin-1")
 
     # 5. imported decls
     asset_files = dict(r.files)
