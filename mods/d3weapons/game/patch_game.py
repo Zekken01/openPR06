@@ -508,4 +508,19 @@ edit("Prey/prey_baseweapons.cpp",
      "\t\tent->GetPhysics()->SetOrigin( dict->GetVector( \"world_offset\" ) );\n"
      "\t\tent->GetPhysics()->SetAxis( dict->GetAngles( \"world_angles\" ).ToMat3() );\n")
 
+# 18. Loading a save from the main menu crashed. Going back to the menu frees
+#     the gameplay GUIs, guis/mpmain.gui among them, but the chat history list
+#     still points at it; InitFromSaveGame's mpGame.Reset() then cleared the
+#     list, which writes into that freed GUI. Clear() below frees the list
+#     anyway, so don't touch it first. (Base openPR06 has the same bug.)
+edit("game/MultiplayerGame.cpp",
+     "void idMultiplayerGame::Reset() {\n"
+     "\tif ( chatHistoryList ) {\n"
+     "\t\tchatHistoryList->Clear();\n"
+     "\t}\n"
+     "\tClear();\n",
+     "void idMultiplayerGame::Reset() {\n"
+     "\t// d3weapons: the list's GUI may already be freed; Clear() frees the list\n"
+     "\tClear();\n")
+
 print("done")

@@ -265,9 +265,7 @@ idMultiplayerGame::Reset
 ================
 */
 void idMultiplayerGame::Reset() {
-	if ( chatHistoryList ) {
-		chatHistoryList->Clear();
-	}
+	// d3weapons: the list's GUI may already be freed; Clear() frees the list
 	Clear();
 	assert( !scoreBoard && !spectateGui && !guiChat && !mainGui && !mapList );
 	assert( !chatHistoryList );	// HUMANHEAD pdm
