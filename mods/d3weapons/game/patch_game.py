@@ -523,4 +523,16 @@ edit("game/MultiplayerGame.cpp",
      "\t// d3weapons: the list's GUI may already be freed; Clear() frees the list\n"
      "\tClear();\n")
 
+# 19. Saving failed and dropped to the main menu while a Doom 3 weapon was out.
+#     The HUD's ammo bars divide the current weapon's ammo by its max, but the
+#     Doom 3 weapons have no alt fire, so the alt max is 0 and the alt-ammo
+#     percent is NaN. The bar's rect then holds NaN, and the save refuses the
+#     HUD's layout. Guard the division and clamp, as the weapon bar does.
+edit("Prey/game_player.cpp",
+     "\t\t\tammoPct = ammo / weaponInfo[currentWeapon].ammoMax;\n"
+     "\t\t\taltPct = altAmmo / altWeaponInfo[currentWeapon].ammoMax;\n",
+     "\t\t\t// d3weapons: a weapon without alt fire has an alt max of 0\n"
+     "\t\t\tammoPct = weaponInfo[currentWeapon].ammoMax > 0 ? idMath::ClampFloat( 0.0f, 1.0f, ammo / weaponInfo[currentWeapon].ammoMax ) : 0.0f;\n"
+     "\t\t\taltPct = altWeaponInfo[currentWeapon].ammoMax > 0 ? idMath::ClampFloat( 0.0f, 1.0f, altAmmo / altWeaponInfo[currentWeapon].ammoMax ) : 0.0f;\n")
+
 print("done")

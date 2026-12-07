@@ -954,8 +954,9 @@ void hhPlayer::UpdateHudAmmo(idUserInterface *_hud) {
 			altAmmoType = altWeaponInfo[currentWeapon].ammoType;
 			ammo = inventory.ammo[ammoType];
 			altAmmo = inventory.ammo[altAmmoType];
-			ammoPct = ammo / weaponInfo[currentWeapon].ammoMax;
-			altPct = altAmmo / altWeaponInfo[currentWeapon].ammoMax;
+			// d3weapons: a weapon without alt fire has an alt max of 0
+			ammoPct = weaponInfo[currentWeapon].ammoMax > 0 ? idMath::ClampFloat( 0.0f, 1.0f, ammo / weaponInfo[currentWeapon].ammoMax ) : 0.0f;
+			altPct = altWeaponInfo[currentWeapon].ammoMax > 0 ? idMath::ClampFloat( 0.0f, 1.0f, altAmmo / altWeaponInfo[currentWeapon].ammoMax ) : 0.0f;
 			ammoLow = ammo > 0 && ammo <= weaponInfo[currentWeapon].ammoLow;
 			altAmmoLow = altAmmo > 0 && altAmmo <= altWeaponInfo[currentWeapon].ammoLow;
 		}
