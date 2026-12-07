@@ -257,10 +257,9 @@ entityDef weaponobj_d3_fists {
 	"scriptobject"			"d3w_fists"
 	"model"					"@model:viewmodel_fists@"
 	"model_world"			""
-	// third-person body anims: the player model only has Prey's weapon sets
-	"playerAnimPrefix"		"wrench"
-	// The weapons below turn their world model with "world_angles" (and can
-	// move it with "world_offset") to sit in the hand joint of that anim set.
+	// third-person body anims: Doom 3's, retargeted onto Prey's player by
+	// build_mod.py (retarget.py) as d3w_<weapon>_<anim>
+	"playerAnimPrefix"		"d3w_fists"
 	"def_fireInfo"			"d3w_fireinfo_fists"
 	"snd_hit"				"@snd:fist_impact@"
 	"snd_miss"				"@snd:fist_whoosh@"
@@ -307,8 +306,7 @@ entityDef weaponobj_d3_chainsaw {
 	"scriptobject"			"d3w_chainsaw"
 	"model"					"@model:viewmodel_chainsaw@"
 	"model_world"			"@model:worldmodel_chainsaw@"
-	"playerAnimPrefix"		"autocannon"
-	"world_angles"			"0 90 90"
+	"playerAnimPrefix"		"d3w_chainsaw"
 	"def_fireInfo"			"d3w_fireinfo_chainsaw"
 	"snd_hum"				"@snd:player_chainsaw_idle@"
 	"snd_startattack"		"@snd:player_chainsaw_startAttack@"
@@ -360,8 +358,7 @@ entityDef weaponobj_d3_flashlight {
 	"scriptobject"			"d3w_flashlight"
 	"model"					"@model:viewmodel_flashlight@"
 	"model_world"			"@model:worldmodel_flashlight@"
-	"playerAnimPrefix"		"wrench"
-	"world_angles"			"0 180 180"
+	"playerAnimPrefix"		"d3w_flashlight"
 	"def_fireInfo"			"d3w_fireinfo_flashlight"
 	"mtr_flashlight"		"@mtr:lights/flashlight5@"
 	"snd_hit"				"@snd:flashlight_impact@"
@@ -405,8 +402,7 @@ entityDef weaponobj_d3_pistol {
 	"scriptobject"			"d3w_pistol"
 	"model"					"@model:viewmodel_pistol@"
 	"model_world"			"@model:worldmodel_pistol@"
-	"playerAnimPrefix"		"rifle"
-	"world_angles"			"0 0 90"
+	"playerAnimPrefix"		"d3w_pistol"
 	"def_fireInfo"			"d3w_fireinfo_pistol"
 }
 
@@ -455,8 +451,7 @@ entityDef weaponobj_d3_shotgun {
 	"scriptobject"			"d3w_shotgun"
 	"model"					"@model:viewmodel_shotgun@"
 	"model_world"			"@model:worldmodel_shotgun@"
-	"playerAnimPrefix"		"rifle"
-	"world_angles"			"0 -90 90"
+	"playerAnimPrefix"		"d3w_shotgun"
 	"def_fireInfo"			"d3w_fireinfo_shotgun"
 }
 
@@ -510,8 +505,7 @@ entityDef weaponobj_d3_machinegun {
 	"scriptobject"			"d3w_machinegun"
 	"model"					"@model:viewmodel_machinegun@"
 	"model_world"			"@model:worldmodel_machinegun@"
-	"playerAnimPrefix"		"rifle"
-	"world_angles"			"0 0 90"
+	"playerAnimPrefix"		"d3w_machinegun"
 	"gui"					"@gui:guis/weapons/machinegun.gui@"	// the ammo screen on the view model
 	"def_fireInfo"			"d3w_fireinfo_machinegun"
 	"snd_lowammo"			"@snd:player_machinegun_lowammo@"
@@ -562,8 +556,7 @@ entityDef weaponobj_d3_chaingun {
 	"scriptobject"			"d3w_chaingun"
 	"model"					"@model:viewmodel_chaingun@"
 	"model_world"			"@model:worldmodel_chaingun@"
-	"playerAnimPrefix"		"autocannon"
-	"world_angles"			"-90 90 90"
+	"playerAnimPrefix"		"d3w_chaingun"
 	"gui"					"@gui:guis/weapons/chaingun.gui@"	// the ammo screen on the view model
 	"def_fireInfo"			"d3w_fireinfo_chaingun"
 	"snd_fire"				"@snd:player_chaingun_fire@"
@@ -622,7 +615,7 @@ entityDef weaponobj_d3_handgrenade {
 	"scriptobject"			"d3w_handgrenade"
 	"model"					"@model:viewmodel_grenade@"
 	"model_world"			"@model:worldmodel_handgrenade@"
-	"playerAnimPrefix"		"crawlergrenade"
+	"playerAnimPrefix"		"d3w_handgrenade"
 	"def_fireInfo"			"d3w_fireinfo_handgrenade"
 	"def_explodeInHand"		"d3w_projectile_grenade_inhand"
 }
@@ -758,8 +751,7 @@ entityDef weaponobj_d3_plasmagun {
 	"scriptobject"			"d3w_plasmagun"
 	"model"					"@model:viewmodel_plasmagun@"
 	"model_world"			"@model:worldmodel_plasmagun@"
-	"playerAnimPrefix"		"hiderweapon"
-	"world_angles"			"0 90 90"
+	"playerAnimPrefix"		"d3w_plasmagun"
 	"gui"					"@gui:guis/weapons/plasmagun.gui@"	// the ammo screen on the view model
 	"def_fireInfo"			"d3w_fireinfo_plasmagun"
 	"snd_hum"				"@snd:player_plasma_idle@"
@@ -848,8 +840,7 @@ entityDef weaponobj_d3_rocketlauncher {
 	"scriptobject"			"d3w_rocketlauncher"
 	"model"					"@model:viewmodel_rocketlauncher@"
 	"model_world"			"@model:worldmodel_rocketlauncher@"
-	"playerAnimPrefix"		"rocketlauncher"
-	"world_angles"			"-90 90 90"
+	"playerAnimPrefix"		"d3w_rocketlauncher"
 	"def_fireInfo"			"d3w_fireinfo_rocketlauncher"
 }
 
@@ -940,8 +931,7 @@ entityDef weaponobj_d3_bfg {
 	"scriptobject"			"d3w_bfg"
 	"model"					"@model:viewmodel_bfg@"
 	"model_world"			"@model:worldmodel_bfg@"
-	"playerAnimPrefix"		"autocannon"
-	"world_angles"			"41 -23 0"
+	"playerAnimPrefix"		"d3w_bfg"
 	"gui"					"@gui:guis/weapons/bfg.gui@"	// the ammo screen on the view model
 	"def_fireInfo"			"d3w_fireinfo_bfg"
 	"def_overcharge"		"d3w_projectile_bfg_overcharge"	// launched by the script when held too long
@@ -1098,7 +1088,7 @@ entityDef weaponobj_d3_soulcube {
 	"scriptobject"			"d3w_soulcube"
 	"model"					"@model:viewmodel_soulcube@"
 	"model_world"			"@model:worldmodel_soulcube@"
-	"playerAnimPrefix"		"soulstripper"
+	"playerAnimPrefix"		"d3w_soulcube"
 	"def_fireInfo"			"d3w_fireinfo_soulcube"
 	"heal"					"100"
 }

@@ -32,7 +32,9 @@ Adds all twelve Doom 3 weapons to Prey (openPR06), alongside Prey's own. Assets 
 - BFG: hold fire to charge, release to fire. A full charge takes 2 seconds. Hold it half a second longer and it overcharges: the cells blow up in your hands.
 - The BFG ball draws a beam to every player and monster it can see within range, hurting each one three times a second while it flies. When it explodes, the beams flare and hit monsters once more.
 - The soul cube charges from kills, five to a charge.
-- Other players hold the Doom 3 weapons in their hands, with matching third-person poses. The poses come from Prey's weapon sets, because the player model has only those.
+- Other players hold the Doom 3 weapons in their hands and use Doom 3's own third-person animations: idle, aim, raise, lower, fire and reload for each weapon.
+  - Prey's player skeleton differs from Doom 3's, so the build retargets Doom 3's player animations onto it (`retarget.py`).
+  - Only the upper body is retargeted. The legs keep Prey's walk and run animations.
 - Hosting multiplayer: the mod ships its own game DLL, so the server needs `net_serverAllowServerMod 1`. Every client needs the same mod.
 
 ## Building

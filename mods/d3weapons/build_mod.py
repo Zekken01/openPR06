@@ -25,6 +25,8 @@ import sys
 import zipfile
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))  # python -I leaves the script's folder off the path
+import retarget  # noqa: E402
 CONTENT = HERE / "content"
 OUT = HERE / "build"
 
@@ -744,6 +746,19 @@ def inject_into_entitydefs(text, match, lines):
     return apply_edits(text, edits)
 
 
+def inject_into_decl(text, dtype, name, lines):
+    """Insert lines at the end of the decl dtype name (for files that hold
+    several decl types, such as model decls in a .def)."""
+    pos = 0
+    for d in parse_decls(text, "entitydef", ""):
+        start = text.find(d.body, pos)
+        pos = start + len(d.body)
+        if d.type == dtype and d.name.lower() == name.lower():
+            close = start + len(d.body) - 1
+            return apply_edits(text, [(close, close, "\n\t// d3weapons\n" + "".join(f"\t{l}\n" for l in lines))])
+    raise SystemExit(f"no {dtype} {name}")
+
+
 def kv(k, v):
     return f'"{k}"\t\t"{v}"'
 
@@ -931,7 +946,22 @@ def main():
     main_script = main_script.replace(anchor, anchor + '\n#include "script/d3w_weapons.script"\t// d3weapons', 1)
     code_files["script/prey_main.script"] = main_script.encode("latin-1")
 
-    # 4. imported decls
+    # 4. third-person anims: the marine's, retargeted onto Prey's player skeleton
+    rtg = retarget.Retargeter(d3.read(retarget.D3_MESH).decode("latin-1"), prey.read(retarget.PREY_MESH).decode("latin-1"))
+    attachers = {}
+    for w in weapons["weapons"]:
+        d = r.d3decls.get("entitydef", {}).get(dkey("weapon_" + w["name"]))
+        m = re.search(r'"joint_attach"\s+"([^"]+)"', d.body) if d else None
+        attachers[w["name"]] = m.group(1) if m else None
+    marine = r.d3decls.get("model", {}).get(dkey(retarget.D3_MODEL))
+    if marine is None:
+        raise SystemExit(f"Doom 3 model {retarget.D3_MODEL} not found")
+    anim_files, anim_lines = retarget.build(rtg, lambda path: d3.read(path).decode("latin-1"), marine.body, attachers)
+    r.files.update(anim_files)
+    mpmodels = prey.read("def/mpmodels.def").decode("latin-1")
+    code_files["def/mpmodels.def"] = inject_into_decl(mpmodels, "model", retarget.PREY_MODEL, anim_lines).encode("latin-1")
+
+    # 5. imported decls
     asset_files = dict(r.files)
     asset_files.update(r.emit_decl_files())
 
@@ -940,7 +970,7 @@ def main():
         for m in sorted(set(r.missing)):
             print("  ", m)
 
-    # 5. write
+    # 6. write
     if OUT.exists():
         shutil.rmtree(OUT)
     mod = OUT / MOD_DIR_NAME
