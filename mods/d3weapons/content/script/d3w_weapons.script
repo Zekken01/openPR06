@@ -1,0 +1,900 @@
+/***********************************************************************
+
+ d3w_weapons.script
+
+ Doom 3 weapons for Prey (openPR06), written against Prey's weapon
+ framework (weapon_base, fire controllers). Each weapon sets its tuning in
+ Setup(); d3w_weapon runs the shared raise / lower / idle / fire / reload
+ states. Animation names are the ones in the Doom 3 view models.
+
+ Skin names in placeholders are filled in by build_mod.py.
+
+***********************************************************************/
+
+#define D3W_BLEND_RAISE		4
+#define D3W_BLEND_LOWER		4
+#define D3W_BLEND_RELOAD	4
+
+object d3w_weapon : weapon_base {
+	void		init();
+
+	// states (called through weaponState)
+	void		Raise();
+	void		NewRaise();
+	void		Lower();
+	void		Down();
+	void		PutAside();
+	void		Aside();
+	void		PutUpright();
+	void		Idle();
+	void		Fire();
+	void		Reload();
+	void		EnterCinematic();
+	void		ExitCinematic();
+	void		NetCatchup();
+
+	// per-weapon hooks
+	void		Setup();
+	void		OnRaised();
+	void		OnLowered();
+	void		FireShot();
+	void		Think();
+
+	// helpers
+	void		Defaults();
+	boolean		Interrupted( float blend );
+	boolean		CanFire();
+	boolean		CanReload();
+	boolean		HandleInput( float blend );
+	void		IdleAnim();
+	void		DryFire();
+	void		SwitchIfEmpty();
+
+	// tuning
+	float		fireRate;
+	float		fireBlend;
+	float		fireToIdleBlend;
+	boolean		usesClip;
+	boolean		needsAmmo;
+	boolean		autoFire;
+	boolean		reloadWhenEmpty;
+	string		animRaise;
+	string		animFire;
+	string		animFire2;
+	string		animIdle;
+	string		animIdleEmpty;
+	string		animReload;
+	string		animNoAmmo;
+
+	// state
+	float		nextFire;
+	float		fireCount;
+};
+
+void d3w_weapon::init() {
+	Defaults();
+	Setup();
+}
+
+void d3w_weapon::Defaults() {
+	fireRate		= getFireDelay();
+	fireBlend		= 0;
+	fireToIdleBlend	= 4;
+	usesClip		= clipSize() > 0;
+	needsAmmo		= true;
+	autoFire		= true;
+	reloadWhenEmpty		= true;
+	animRaise		= "raise";
+	animFire		= "fire1";
+	animFire2		= "";
+	animIdle		= "idle";
+	animIdleEmpty	= "";
+	animReload		= "reload";
+	animNoAmmo		= "noammo";
+	nextFire		= 0;
+	fireCount		= 0;
+}
+
+void d3w_weapon::Setup() {}
+void d3w_weapon::OnRaised() {}
+void d3w_weapon::OnLowered() {}
+void d3w_weapon::Think() {}
+
+// Out of ammo: on to the next best weapon. Not weapon_base::CheckSwitch,
+// which also asks for alternate ammo; these weapons have no alternate
+// fire, and asking crashes the game.
+void d3w_weapon::SwitchIfEmpty() {
+	if ( needsAmmo && ammoAvailable() <= 0 ) {
+		nextWeapon();
+	}
+}
+
+void d3w_weapon::FireShot() {
+	fireProjectiles();
+}
+
+boolean d3w_weapon::Interrupted( float blend ) {
+	if ( WEAPON_LOWERWEAPON ) {
+		PerformAction( "Lower", blend );
+		return true;
+	}
+	if ( WEAPON_ASIDEWEAPON ) {
+		PerformAction( "PutAside", blend );
+		return true;
+	}
+	return false;
+}
+
+boolean d3w_weapon::CanFire() {
+	if ( !needsAmmo ) {
+		return true;
+	}
+	if ( usesClip ) {
+		return ammoInClip() > 0;
+	}
+	return ammoAvailable() > 0;
+}
+
+boolean d3w_weapon::CanReload() {
+	if ( !usesClip ) {
+		return false;
+	}
+	return ammoInClip() < clipSize() && ammoAvailable() > ammoInClip();
+}
+
+void d3w_weapon::IdleAnim() {
+	if ( animIdleEmpty != "" && usesClip && ammoInClip() == 0 ) {
+		PlayCycle( animIdleEmpty );
+	} else {
+		PlayCycle( animIdle );
+	}
+}
+
+// returns true when it changed state
+boolean d3w_weapon::HandleInput( float blend ) {
+	if ( WEAPON_ATTACK && sys.getTime() >= nextFire ) {
+		if ( CanFire() ) {
+			PerformAction( "Fire", blend );
+			return true;
+		}
+		if ( CanReload() ) {
+			PerformAction( "Reload", D3W_BLEND_RELOAD );
+			return true;
+		}
+		DryFire();
+		return false;
+	}
+	if ( WEAPON_RELOAD && CanReload() ) {
+		PerformAction( "Reload", D3W_BLEND_RELOAD );
+		return true;
+	}
+	return false;
+}
+
+void d3w_weapon::DryFire() {
+	nextFire = sys.getTime() + 0.5;
+	if ( animNoAmmo != "" ) {
+		PlayAnim( animNoAmmo );
+	}
+	if ( ammoAvailable() <= 0 ) {
+		nextWeapon();
+	}
+}
+
+void d3w_weapon::Raise() {
+	weaponRising();
+	PlayAnim( animRaise );
+	while ( !animDone( ANIMCHANNEL_ALL, D3W_BLEND_RAISE ) ) {
+		if ( WEAPON_LOWERWEAPON ) {
+			PerformAction( "Lower", D3W_BLEND_LOWER );
+			return;
+		}
+		Think();
+		waitFrame();
+	}
+	PerformAction( "Idle", D3W_BLEND_RAISE );
+}
+
+void d3w_weapon::NewRaise() {
+	Raise();
+}
+
+void d3w_weapon::Lower() {
+	weaponLowering();
+	OnLowered();
+	PlayAnim( "putaway" );
+	while ( !animDone( ANIMCHANNEL_ALL, 0 ) ) {
+		if ( WEAPON_RAISEWEAPON ) {
+			PerformAction( "Raise", D3W_BLEND_RAISE );
+			return;
+		}
+		waitFrame();
+	}
+	PerformAction( "Down", 0 );
+}
+
+void d3w_weapon::Down() {
+	OnLowered();
+	hideWeapon();
+	weaponHolstered();
+	waitUntil( WEAPON_RAISEWEAPON || WEAPON_ASIDEWEAPON );
+	showWeapon();
+	PerformAction( "Raise", 0 );
+}
+
+// Prey puts the weapon aside while the hand works a console
+void d3w_weapon::PutAside() {
+	weaponPuttingAside();
+	OnLowered();
+	PlayAnim( "putaway" );
+	while ( !animDone( ANIMCHANNEL_ALL, 0 ) ) {
+		if ( WEAPON_LOWERWEAPON ) {
+			PerformAction( "Lower", D3W_BLEND_LOWER );
+			return;
+		}
+		waitFrame();
+	}
+	PerformAction( "Aside", 0 );
+}
+
+void d3w_weapon::Aside() {
+	weaponAside();
+	hideWeapon();
+	while ( WEAPON_ASIDEWEAPON ) {
+		if ( WEAPON_LOWERWEAPON ) {
+			showWeapon();
+			PerformAction( "Lower", 0 );
+			return;
+		}
+		waitFrame();
+	}
+	showWeapon();
+	PerformAction( "PutUpright", 0 );
+}
+
+void d3w_weapon::PutUpright() {
+	weaponUprighting();
+	PlayAnim( animRaise );
+	while ( !animDone( ANIMCHANNEL_ALL, D3W_BLEND_RAISE ) ) {
+		if ( Interrupted( D3W_BLEND_LOWER ) ) {
+			return;
+		}
+		waitFrame();
+	}
+	PerformAction( "Idle", D3W_BLEND_RAISE );
+}
+
+void d3w_weapon::Idle() {
+	if ( needsAmmo && ammoAvailable() <= 0 ) {
+		weaponOutOfAmmo();
+	} else {
+		weaponReady();
+	}
+	OnRaised();
+	IdleAnim();
+	while ( 1 ) {
+		if ( Interrupted( D3W_BLEND_LOWER ) ) {
+			return;
+		}
+		if ( HandleInput( fireBlend ) ) {
+			return;
+		}
+		if ( animNoAmmo != "" && isAnimPlaying( animNoAmmo ) && animDone( ANIMCHANNEL_ALL, 4 ) ) {
+			IdleAnim();
+		}
+		Think();
+		waitFrame();
+	}
+}
+
+void d3w_weapon::Fire() {
+	string anim;
+
+	nextFire = sys.getTime() + fireRate;
+	fireCount = 1 - fireCount;
+	anim = animFire;
+	if ( animFire2 != "" && fireCount == 1 ) {
+		anim = animFire2;
+	}
+	FireShot();
+	PlayAnim( anim );
+	while ( !animDone( ANIMCHANNEL_ALL, fireToIdleBlend ) ) {
+		if ( Interrupted( D3W_BLEND_LOWER ) ) {
+			return;
+		}
+		if ( autoFire && WEAPON_ATTACK && sys.getTime() >= nextFire && CanFire() ) {
+			PerformAction( "Fire", fireBlend );
+			return;
+		}
+		if ( WEAPON_RELOAD && CanReload() ) {
+			PerformAction( "Reload", D3W_BLEND_RELOAD );
+			return;
+		}
+		Think();
+		waitFrame();
+	}
+	if ( reloadWhenEmpty && usesClip && ammoInClip() == 0 && CanReload() ) {
+		PerformAction( "Reload", D3W_BLEND_RELOAD );
+		return;
+	}
+	SwitchIfEmpty();
+	PerformAction( "Idle", fireToIdleBlend );
+}
+
+void d3w_weapon::Reload() {
+	weaponReloading();
+	PlayAnim( animReload );
+	while ( !animDone( ANIMCHANNEL_ALL, D3W_BLEND_RELOAD ) ) {
+		if ( Interrupted( D3W_BLEND_LOWER ) ) {
+			return;
+		}
+		Think();
+		waitFrame();
+	}
+	addToClip( clipSize() );
+	PerformAction( "Idle", D3W_BLEND_RELOAD );
+}
+
+void d3w_weapon::EnterCinematic() {
+	OnLowered();
+	PlayCycle( animIdle );
+}
+
+void d3w_weapon::ExitCinematic() {
+	PerformAction( "Idle", 0 );
+}
+
+void d3w_weapon::NetCatchup() {
+	PerformAction( "Idle", 0 );
+}
+
+/***********************************************************************
+ fists
+***********************************************************************/
+
+object d3w_fists : d3w_weapon {
+	void		Setup();
+	void		Fire();
+	void		DryFire();
+};
+
+void d3w_fists::Setup() {
+	needsAmmo = false;
+	usesClip = false;
+	animNoAmmo = "";
+}
+
+void d3w_fists::DryFire() {}
+
+void d3w_fists::Fire() {
+	float hitTime;
+
+	nextFire = sys.getTime() + fireRate;
+	fireCount = 1 - fireCount;
+	if ( fireCount == 1 ) {
+		PlayAnim( "punch_left1" );
+	} else {
+		PlayAnim( "punch_right1" );
+	}
+	StartSound( "snd_miss", SND_CHANNEL_ITEM, false );
+	hitTime = sys.getTime() + 0.12;
+	while ( sys.getTime() < hitTime ) {
+		waitFrame();
+	}
+	fireProjectiles();
+	while ( !animDone( ANIMCHANNEL_ALL, 1 ) ) {
+		if ( Interrupted( D3W_BLEND_LOWER ) ) {
+			return;
+		}
+		waitFrame();
+	}
+	PerformAction( "Idle", 1 );
+}
+
+/***********************************************************************
+ chainsaw
+***********************************************************************/
+
+object d3w_chainsaw : d3w_weapon {
+	void		Setup();
+	void		Fire();
+	void		OnRaised();
+	void		OnLowered();
+	void		DryFire();
+};
+
+void d3w_chainsaw::Setup() {
+	needsAmmo = false;
+	usesClip = false;
+	animRaise = "raise1";
+	animNoAmmo = "";
+}
+
+void d3w_chainsaw::DryFire() {}
+
+void d3w_chainsaw::OnRaised() {
+	StartSound( "snd_hum", SND_CHANNEL_BODY, false );
+}
+
+void d3w_chainsaw::OnLowered() {
+	StopSound( SND_CHANNEL_BODY, false );
+	StopSound( SND_CHANNEL_WEAPON, false );
+}
+
+void d3w_chainsaw::Fire() {
+	StopSound( SND_CHANNEL_BODY, false );
+	StartSound( "snd_startattack", SND_CHANNEL_WEAPON, false );
+	PlayAnim( "melee_start" );
+	while ( !animDone( ANIMCHANNEL_ALL, 2 ) ) {
+		if ( Interrupted( D3W_BLEND_LOWER ) ) {
+			return;
+		}
+		waitFrame();
+	}
+	StartSound( "snd_attack", SND_CHANNEL_BODY, false );
+	PlayCycle( "melee_loop" );
+	while ( WEAPON_ATTACK ) {
+		if ( Interrupted( D3W_BLEND_LOWER ) ) {
+			return;
+		}
+		if ( sys.getTime() >= nextFire ) {
+			nextFire = sys.getTime() + fireRate;
+			fireProjectiles();
+		}
+		waitFrame();
+	}
+	StopSound( SND_CHANNEL_BODY, false );
+	StartSound( "snd_stopattack", SND_CHANNEL_WEAPON, false );
+	PlayAnim( "melee_end" );
+	while ( !animDone( ANIMCHANNEL_ALL, 4 ) ) {
+		if ( Interrupted( D3W_BLEND_LOWER ) ) {
+			return;
+		}
+		waitFrame();
+	}
+	PerformAction( "Idle", 4 );
+}
+
+/***********************************************************************
+ flashlight
+***********************************************************************/
+
+object d3w_flashlight : d3w_weapon {
+	void		Setup();
+	void		Fire();
+	void		OnRaised();
+	void		OnLowered();
+	void		DryFire();
+	void		destroy();
+	void		LightOn();
+
+	entity		beam;
+	boolean		lit;
+};
+
+void d3w_flashlight::Setup() {
+	needsAmmo = false;
+	usesClip = false;
+	animNoAmmo = "";
+	lit = false;
+}
+
+void d3w_flashlight::DryFire() {}
+
+void d3w_flashlight::LightOn() {
+	if ( !beam ) {
+		sys.setSpawnArg( "texture", "@mtr:lights/flashlight5@" );
+		sys.setSpawnArg( "light_target", "1024 0 0" );
+		sys.setSpawnArg( "light_up", "0 0 340" );
+		sys.setSpawnArg( "light_right", "0 -340 0" );
+		sys.setSpawnArg( "light_start", "8 0 0" );
+		sys.setSpawnArg( "light_end", "1024 0 0" );
+		sys.setSpawnArg( "_color", "1 1 1" );
+		sys.setSpawnArg( "nodynamicshadows", "0" );
+		beam = sys.spawn( "light" );
+		beam.setOrigin( getWorldOrigin() );
+		beam.setAngles( getAngles() );
+		beam.bind( self );
+	}
+	beam.On();
+	lit = true;
+}
+
+void d3w_flashlight::OnRaised() {
+	if ( !lit ) {
+		LightOn();
+	}
+}
+
+void d3w_flashlight::OnLowered() {
+	if ( beam ) {
+		beam.Off();
+	}
+	lit = false;
+}
+
+void d3w_flashlight::destroy() {
+	if ( beam ) {
+		beam.remove();
+	}
+}
+
+void d3w_flashlight::Fire() {
+	float hitTime;
+
+	nextFire = sys.getTime() + fireRate;
+	fireCount = 1 - fireCount;
+	if ( fireCount == 1 ) {
+		PlayAnim( "fire1" );
+	} else {
+		PlayAnim( "fire2" );
+	}
+	StartSound( "snd_miss", SND_CHANNEL_ITEM, false );
+	hitTime = sys.getTime() + 0.15;
+	while ( sys.getTime() < hitTime ) {
+		waitFrame();
+	}
+	fireProjectiles();
+	while ( !animDone( ANIMCHANNEL_ALL, 2 ) ) {
+		if ( Interrupted( D3W_BLEND_LOWER ) ) {
+			return;
+		}
+		waitFrame();
+	}
+	PerformAction( "Idle", 4 );
+}
+
+/***********************************************************************
+ pistol, machinegun, plasma gun, rocket launcher
+***********************************************************************/
+
+object d3w_pistol : d3w_weapon {
+	void		Setup();
+};
+
+void d3w_pistol::Setup() {
+	animIdleEmpty = "idle_empty";
+	fireToIdleBlend = 1;
+}
+
+object d3w_machinegun : d3w_weapon {
+	void		Setup();
+};
+
+void d3w_machinegun::Setup() {
+	fireToIdleBlend = 2;
+}
+
+object d3w_plasmagun : d3w_weapon {
+	void		Setup();
+	void		OnRaised();
+	void		OnLowered();
+};
+
+void d3w_plasmagun::Setup() {
+	animFire2 = "fire2";
+	fireToIdleBlend = 2;
+}
+
+void d3w_plasmagun::OnRaised() {
+	StartSound( "snd_hum", SND_CHANNEL_BODY, false );
+}
+
+void d3w_plasmagun::OnLowered() {
+	StopSound( SND_CHANNEL_BODY, false );
+}
+
+object d3w_rocketlauncher : d3w_weapon {
+	void		Setup();
+};
+
+void d3w_rocketlauncher::Setup() {
+	animFire = "fire";
+}
+
+/***********************************************************************
+ shotgun: shells go in one at a time; fire cancels the reload
+***********************************************************************/
+
+object d3w_shotgun : d3w_weapon {
+	void		Setup();
+	void		Reload();
+};
+
+void d3w_shotgun::Setup() {
+	animFire = "fire1";
+	autoFire = true;
+}
+
+void d3w_shotgun::Reload() {
+	weaponReloading();
+	PlayAnim( "reload_start" );
+	while ( !animDone( ANIMCHANNEL_ALL, 2 ) ) {
+		if ( Interrupted( D3W_BLEND_LOWER ) ) {
+			return;
+		}
+		waitFrame();
+	}
+	while ( CanReload() ) {
+		PlayAnim( "reload_loop1" );
+		while ( !animDone( ANIMCHANNEL_ALL, 0 ) ) {
+			if ( Interrupted( D3W_BLEND_LOWER ) ) {
+				return;
+			}
+			waitFrame();
+		}
+		addToClip( 1 );
+		if ( WEAPON_ATTACK && ammoInClip() > 0 ) {
+			break;
+		}
+	}
+	PlayAnim( "reload_end" );
+	while ( !animDone( ANIMCHANNEL_ALL, 2 ) ) {
+		if ( Interrupted( D3W_BLEND_LOWER ) ) {
+			return;
+		}
+		waitFrame();
+	}
+	PerformAction( "Idle", 2 );
+}
+
+/***********************************************************************
+ chaingun: spins up, fires while held, spins down
+***********************************************************************/
+
+object d3w_chaingun : d3w_weapon {
+	void		Setup();
+	void		Fire();
+	void		Think();
+	void		OnLowered();
+
+	float		spinner;
+	float		barrelAngle;
+	float		barrelSpeed;
+	float		lastThink;
+};
+
+void d3w_chaingun::Setup() {
+	animIdle = "idle1";
+	spinner = getJointHandle( "spinner" );
+	barrelAngle = 0;
+	barrelSpeed = 0;
+	lastThink = sys.getTime();
+}
+
+// slows the barrel down when not firing
+void d3w_chaingun::Think() {
+	vector ang;
+	float now = sys.getTime();
+	float dt = now - lastThink;
+	lastThink = now;
+	if ( barrelSpeed > 0 && !WEAPON_ATTACK ) {
+		barrelSpeed = barrelSpeed - dt * 1440;
+		if ( barrelSpeed < 0 ) {
+			barrelSpeed = 0;
+		}
+	}
+	barrelAngle = barrelAngle + barrelSpeed * dt;
+	ang_x = 0;
+	ang_y = 0;
+	ang_z = barrelAngle;
+	setJointAngle( spinner, JOINTMOD_LOCAL, ang );
+}
+
+void d3w_chaingun::OnLowered() {
+	StopSound( SND_CHANNEL_BODY3, false );
+	barrelSpeed = 0;
+}
+
+void d3w_chaingun::Fire() {
+	float spinUpEnd;
+
+	StartSound( "snd_windup", SND_CHANNEL_BODY3, false );
+	PlayAnim( "windup" );
+	spinUpEnd = sys.getTime() + 0.4;
+	while ( sys.getTime() < spinUpEnd ) {
+		if ( Interrupted( D3W_BLEND_LOWER ) ) {
+			return;
+		}
+		barrelSpeed = barrelSpeed + 120;
+		if ( barrelSpeed > 1440 ) {
+			barrelSpeed = 1440;
+		}
+		Think();
+		waitFrame();
+	}
+	barrelSpeed = 1440;
+	StartSound( "snd_spin", SND_CHANNEL_BODY3, false );
+	PlayCycle( "fire" );
+	while ( WEAPON_ATTACK && CanFire() ) {
+		if ( Interrupted( D3W_BLEND_LOWER ) ) {
+			return;
+		}
+		if ( sys.getTime() >= nextFire ) {
+			nextFire = sys.getTime() + fireRate;
+			FireShot();
+		}
+		Think();
+		waitFrame();
+	}
+	StartSound( "snd_winddown", SND_CHANNEL_BODY3, false );
+	PlayAnim( "winddown" );
+	while ( !animDone( ANIMCHANNEL_ALL, 4 ) ) {
+		if ( Interrupted( D3W_BLEND_LOWER ) ) {
+			return;
+		}
+		Think();
+		waitFrame();
+	}
+	if ( ammoInClip() == 0 && CanReload() ) {
+		PerformAction( "Reload", D3W_BLEND_RELOAD );
+		return;
+	}
+	SwitchIfEmpty();
+	PerformAction( "Idle", 4 );
+}
+
+/***********************************************************************
+ hand grenades: hold to wind up, release to throw
+***********************************************************************/
+
+object d3w_handgrenade : d3w_weapon {
+	void		Setup();
+	void		Fire();
+	void		GrenadeNade();
+	void		GrenadeNoNade();
+};
+
+void d3w_handgrenade::Setup() {
+	usesClip = false;
+	animNoAmmo = "";
+}
+
+void d3w_handgrenade::GrenadeNade() {
+	setSkin( "@skin:skins/models/weapons/nade@" );
+}
+
+void d3w_handgrenade::GrenadeNoNade() {
+	setSkin( "@skin:skins/models/weapons/nonade@" );
+}
+
+void d3w_handgrenade::Fire() {
+	float launch;
+
+	nextFire = sys.getTime() + fireRate;
+	PlayAnim( "throw_start" );
+	while ( !animDone( ANIMCHANNEL_ALL, 0 ) ) {
+		if ( Interrupted( D3W_BLEND_LOWER ) ) {
+			return;
+		}
+		waitFrame();
+	}
+	while ( WEAPON_ATTACK ) {
+		if ( Interrupted( D3W_BLEND_LOWER ) ) {
+			return;
+		}
+		waitFrame();
+	}
+	PlayAnim( "throw" );
+	launch = sys.getTime() + 0.25;
+	while ( sys.getTime() < launch ) {
+		waitFrame();
+	}
+	fireProjectiles();
+	GrenadeNoNade();
+	while ( !animDone( ANIMCHANNEL_ALL, 4 ) ) {
+		waitFrame();
+	}
+	if ( ammoAvailable() <= 0 ) {
+		nextWeapon();
+		PerformAction( "Down", 0 );
+		return;
+	}
+	GrenadeNade();
+	PerformAction( "Raise", 0 );
+}
+
+/***********************************************************************
+ BFG 9000: hold to charge, release to fire
+***********************************************************************/
+
+object d3w_bfg : d3w_weapon {
+	void		Setup();
+	void		Fire();
+};
+
+void d3w_bfg::Setup() {
+	animFire = "fire";
+	animIdleEmpty = "idle_empty";
+}
+
+void d3w_bfg::Fire() {
+	float charged;
+
+	PlayAnim( "fire_begin" );
+	charged = sys.getTime() + 4;
+	while ( WEAPON_ATTACK && sys.getTime() < charged ) {
+		if ( Interrupted( D3W_BLEND_LOWER ) ) {
+			return;
+		}
+		waitFrame();
+	}
+	nextFire = sys.getTime() + fireRate;
+	FireShot();
+	PlayAnim( "fire" );
+	while ( !animDone( ANIMCHANNEL_ALL, 4 ) ) {
+		if ( Interrupted( D3W_BLEND_LOWER ) ) {
+			return;
+		}
+		waitFrame();
+	}
+	if ( ammoInClip() == 0 && CanReload() ) {
+		PerformAction( "Reload", D3W_BLEND_RELOAD );
+		return;
+	}
+	SwitchIfEmpty();
+	PerformAction( "Idle", 4 );
+}
+
+/***********************************************************************
+ soul cube: five kills charge it; it hunts the nearest enemy and
+ gives its owner health
+***********************************************************************/
+
+object d3w_soulcube : d3w_weapon {
+	void		Setup();
+	void		Fire();
+	void		Launch();
+	void		DryFire();
+
+	boolean		launched;
+};
+
+void d3w_soulcube::Setup() {
+	usesClip = false;
+	animFire = "fire";
+	animNoAmmo = "";
+	launched = false;
+}
+
+void d3w_soulcube::DryFire() {
+	nextFire = sys.getTime() + 0.5;
+}
+
+// called from the fire animation (object_call Launch)
+void d3w_soulcube::Launch() {
+	entity owner;
+	float health;
+
+	if ( launched ) {
+		return;
+	}
+	launched = true;
+	fireProjectiles();
+	owner = getOwner();
+	if ( owner ) {
+		health = owner.getHealth() + 100;
+		if ( health > 100 ) {
+			health = 100;
+		}
+		if ( health > owner.getHealth() ) {
+			owner.setHealth( health );
+		}
+	}
+}
+
+void d3w_soulcube::Fire() {
+	nextFire = sys.getTime() + fireRate;
+	launched = false;
+	PlayAnim( "fire" );
+	while ( !animDone( ANIMCHANNEL_ALL, 4 ) ) {
+		waitFrame();
+	}
+	Launch();
+	if ( ammoAvailable() <= 0 ) {
+		nextWeapon();
+		PerformAction( "Down", 0 );
+		return;
+	}
+	PerformAction( "Idle", 4 );
+}

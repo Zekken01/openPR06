@@ -1,0 +1,42 @@
+# Doom 3 Weapons for openPR06
+
+Adds all twelve Doom 3 weapons to Prey (openPR06), alongside Prey's own. Assets are copied from your own Doom 3 install when the mod is built; nothing from Doom 3 is stored in this folder.
+
+## Playing
+
+- Launch openPR06 and pick **Doom 3 Weapons** in the Mods menu. Alternatively, start it with `+set fs_game d3weapons`.
+  - openPR06 builds up to commit `74f2c270` crash when the Mods menu's LOAD MOD reloads into this mod. This is an engine bug, fixed by [themuffinator/openPR06#82](https://github.com/themuffinator/openPR06/pull/82).
+  - Until your build has that fix, start the mod with `+set fs_game d3weapons` instead.
+- Get the weapons with `give all`, or one at a time with `give weapon_d3_pistol` (and the other `weapon_d3_*` names).
+- Number keys cycle through every weapon on that key:
+
+  | Key | Weapons |
+  |---|---|
+  | 1 | Prey wrench, then fists, chainsaw, flashlight |
+  | 2 | Prey rifle, then pistol |
+  | 3 | Prey crawler grenades, then hand grenades |
+  | 4 | Prey leech gun, then plasma gun, BFG |
+  | 5 | Prey auto cannon, then machine gun, chaingun |
+  | 6 | Prey acid sprayer, then shotgun |
+  | 7 | Prey launcher, then rocket launcher |
+  | 8 | Soul cube |
+
+  `_impulse<64+N>` selects weapon slot N directly; the Doom 3 slots are 16-27.
+- The weapon wheel (hold Q) shows Prey's weapons on the inner ring and the Doom 3 weapons on an outer ring. Push the selector further out to reach the outer ring. A number key pressed while the wheel is open steps through that key's weapons.
+- The weapon bar at the top of the HUD, shown when you switch weapons, has a second row for the Doom 3 weapons you hold. The row is in the wheel's order, with each weapon's ammo underneath.
+- Reload is `_impulse13`.
+- The soul cube charges from kills, five to a charge.
+- Hosting multiplayer: the mod ships its own game DLL, so the server needs `net_serverAllowServerMod 1`. Every client needs the same mod.
+
+## Building
+
+1. Run `python -I build_mod.py`. It reads Doom 3 from `--doom3` (default: the Steam install) and openPR06 from `--openpr06`. It writes `build/d3weapons/` and installs to `<openPR06>/d3weapons`. Pass `--no-install` to only build.
+2. The game DLL (`game/game_x64.dll`) is prebuilt. It is not in the git branch. To rebuild it:
+   1. Clone openPR06 at commit `74f2c270` and run `python -I game/patch_game.py <checkout>/src`.
+      - The script is idempotent, and it copies in `game/src/game_weaponwheel.cpp`.
+      - The `d3weapons` branch of [Zekken01/openPR06](https://github.com/Zekken01/openPR06/tree/d3weapons) already has these changes in `src/`, with this folder under `mods/d3weapons/`. There, skip to the build.
+   2. Build the game module only: `tools/build/meson_setup.ps1 setup builddir-game --buildtype=release --wrap-mode=forcefallback -Dbuild_engine=false -Dbuild_games=true`, then `meson_setup.ps1 compile -C builddir-game`.
+   3. Copy `builddir-game/basepr/game_x64.dll` to `game/`.
+3. The wheel document (`content/guis/hud/weapon_wheel.rui`) and the weapon-name string tables are generated. Run `python -I game/build_weapon_wheel.py <openPR06 checkout>` after changing `wheel_outer`, icons or titles in `content/weapons.json`. The outer ring holds at most 12 weapons.
+
+Saves made with the mod are not compatible with unmodded openPR06, because the weapon and ammo arrays are larger. The mod keeps its saves in its own folder.

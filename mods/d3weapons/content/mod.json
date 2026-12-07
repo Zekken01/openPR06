@@ -1,0 +1,8 @@
+{
+  "name": "Doom 3 Weapons",
+  "version": "0.1.0",
+  "releaseDate": "2026-12-06",
+  "website": "https://github.com/themuffinator/openPR06",
+  "author": "local build",
+  "requiredopenPR06Version": "0.15.0"
+}

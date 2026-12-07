@@ -1,0 +1,182 @@
+{
+  "_comment": "Weapon slots 16-27 hold the Doom 3 weapons; 'key' is the number key that selects them (shared with the Prey weapon on that key). Ammo indexes 10-18 follow Prey's 0-9.",
+  "weapons": [
+    {
+      "slot": 16,
+      "key": 1,
+      "name": "fists",
+      "weaponobj": "weaponobj_d3_fists",
+      "allowempty": 1,
+      "best": 0,
+      "title": "Fists",
+      "icon": "fistw"
+    },
+    {
+      "slot": 17,
+      "key": 1,
+      "name": "chainsaw",
+      "weaponobj": "weaponobj_d3_chainsaw",
+      "allowempty": 1,
+      "best": 0,
+      "title": "Chainsaw",
+      "icon": "chainsaww"
+    },
+    {
+      "slot": 18,
+      "key": 1,
+      "name": "flashlight",
+      "weaponobj": "weaponobj_d3_flashlight",
+      "allowempty": 1,
+      "best": 0,
+      "title": "Flashlight",
+      "icon": "flashlightw"
+    },
+    {
+      "slot": 19,
+      "key": 2,
+      "name": "pistol",
+      "weaponobj": "weaponobj_d3_pistol",
+      "title": "Pistol",
+      "icon": "pistolw"
+    },
+    {
+      "slot": 20,
+      "key": 6,
+      "name": "shotgun",
+      "weaponobj": "weaponobj_d3_shotgun",
+      "title": "Shotgun",
+      "icon": "shotgunw"
+    },
+    {
+      "slot": 21,
+      "key": 5,
+      "name": "machinegun",
+      "weaponobj": "weaponobj_d3_machinegun",
+      "title": "Machine Gun",
+      "icon": "machinegunw"
+    },
+    {
+      "slot": 22,
+      "key": 5,
+      "name": "chaingun",
+      "weaponobj": "weaponobj_d3_chaingun",
+      "title": "Chaingun",
+      "icon": "chaingunw"
+    },
+    {
+      "slot": 23,
+      "key": 3,
+      "name": "handgrenade",
+      "weaponobj": "weaponobj_d3_handgrenade",
+      "best": 0,
+      "title": "Grenades",
+      "icon": "grenadew"
+    },
+    {
+      "slot": 24,
+      "key": 4,
+      "name": "plasmagun",
+      "weaponobj": "weaponobj_d3_plasmagun",
+      "title": "Plasma Gun",
+      "icon": "plasmagunw"
+    },
+    {
+      "slot": 25,
+      "key": 7,
+      "name": "rocketlauncher",
+      "weaponobj": "weaponobj_d3_rocketlauncher",
+      "best": 0,
+      "title": "Rocket Launcher",
+      "icon": "rocketlauncherw"
+    },
+    {
+      "slot": 26,
+      "key": 4,
+      "name": "bfg",
+      "weaponobj": "weaponobj_d3_bfg",
+      "best": 0,
+      "title": "BFG 9000",
+      "icon": "bfgw"
+    },
+    {
+      "slot": 27,
+      "key": 8,
+      "name": "soulcube",
+      "weaponobj": "weaponobj_d3_soulcube",
+      "best": 0,
+      "title": "Soul Cube",
+      "icon": "scubew"
+    }
+  ],
+  "ammo": [
+    {
+      "name": "ammo_bullets",
+      "index": 10,
+      "max": 360,
+      "label": "Bullets"
+    },
+    {
+      "name": "ammo_shells",
+      "index": 11,
+      "max": 320,
+      "label": "Shells"
+    },
+    {
+      "name": "ammo_clip",
+      "index": 12,
+      "max": 600,
+      "label": "Machinegun Clips"
+    },
+    {
+      "name": "ammo_belt",
+      "index": 13,
+      "max": 600,
+      "label": "Chaingun Belts"
+    },
+    {
+      "name": "ammo_grenades",
+      "index": 14,
+      "max": 50,
+      "label": "Grenades"
+    },
+    {
+      "name": "ammo_cells",
+      "index": 15,
+      "max": 500,
+      "label": "Plasma Cells"
+    },
+    {
+      "name": "ammo_rockets",
+      "index": 16,
+      "max": 96,
+      "label": "Rockets"
+    },
+    {
+      "name": "ammo_bfg",
+      "index": 17,
+      "max": 32,
+      "label": "BFG Cells"
+    },
+    {
+      "name": "ammo_souls",
+      "index": 18,
+      "max": 5,
+      "label": "Souls"
+    }
+  ],
+  "wheel_outer": [
+    "fists",
+    "chainsaw",
+    "flashlight",
+    "pistol",
+    "handgrenade",
+    "plasmagun",
+    "bfg",
+    "machinegun",
+    "chaingun",
+    "shotgun",
+    "rocketlauncher",
+    "soulcube"
+  ],
+  "_comment_wheel": "wheel_outer: the weapon wheel's outer ring, clockwise from the top. icon: Doom 3 HUD icon (guis/assets/hud/icons/<icon>.tga), copied to textures/interface/icons/d3w_<icon>.tga."
+}

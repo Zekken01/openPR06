@@ -1,0 +1,1025 @@
+/***********************************************************************
+
+ d3w_weapons.def - Doom 3 weapons for Prey (openPR06)
+
+ Placeholders like @model:viewmodel_pistol@ are filled in by build_mod.py
+ with the names the imported Doom 3 assets get in this mod.
+
+ Slots 16-27 (see weapons.json). Number keys:
+   1 fists, chainsaw, flashlight   2 pistol        3 hand grenades
+   4 plasma gun, BFG 9000          5 machinegun, chaingun
+   6 shotgun                       7 rocket launcher   8 soul cube
+
+***********************************************************************/
+
+//======================================================================
+// shared bases
+//======================================================================
+
+entityDef d3w_weaponobj_base {
+	"inherit"				"weaponobj_default"
+	"spawnclass"			"hhWeapon"
+	"handedness"			"1"
+	"joint_attach"			"Rattach_gun"
+	"ddaname"				"rifle"
+	"weaponAngleOffsetAverages"	"10"
+	"weaponAngleOffsetScale"	"0.25"
+	"weaponAngleOffsetMax"		"10"
+	"weaponOffsetTime"			"400"
+	"weaponOffsetScale"			"0.005"
+}
+
+entityDef d3w_fireinfo_base {
+	"numProjectiles"		"1"
+	"spread"				"0"
+	"ammoType"				"ammo_none"
+	"ammoRequired"			"0"
+	"clipSize"				"0"
+	"lowAmmo"				"0"
+	"fireRate"				"0.1"
+	"joint_barrel"			"barrel"
+	"mtr_flashShader"		"muzzleflash"
+	"flashColor"			"1 0.8 0.4"
+	"flashSize"				"120 120 120"
+	"flashTime"				"0.08"
+	"recoiltime"			"100"
+	"recoilangles"			"-1 0 0"
+	"recoilpitch"			"-8 -12"
+	"recoilyaw"				"-8 8"
+	"muzzle_kick_time"		"0.1"
+	"muzzle_kick_maxtime"	"0.2"
+	"muzzle_kick_angles"	"0 0 0"
+	"muzzle_kick_offset"	"0.5 0 0"
+	"crosshair"				"1"
+	"net_clientProjectiles"	"0"
+}
+
+entityDef d3w_weapon_item_base {
+	"inherit"				"weapon_default"
+	"snd_acquire"			"@snd:sound_weapon_acquire@"
+}
+
+entityDef d3w_ammo_item_base {
+	"inherit"				"ammo_default"
+	"snd_acquire"			"@snd:guisounds_ammo@"
+}
+
+// bullets: Prey's rifle impacts (decals, sparks, impact sounds), Doom 3 damage
+entityDef d3w_projectile_bullet {
+	"inherit"				"projectile_rifle"
+	"scale"					"0.25"
+	"fx_fly"				""
+	"snd_fly"				""
+	"snd_fizzle"			""
+	"velocity"				"7200 0 0"
+	"fuse"					"4"
+}
+
+entityDef d3w_damage_bullet {
+	"inherit"				"missile_rifle"
+	"push"					"15000"
+	"push_ragdoll"			"8000"
+}
+
+// melee: a very short-lived projectile, as Prey's wrench does it
+entityDef d3w_projectile_melee {
+	"inherit"				"projectile_wrench"
+	"velocity"				"1600 0 0"
+	"fuse"					"0.03"
+}
+
+entityDef d3w_damage_melee {
+	"inherit"				"missile_wrench"
+}
+
+entityDef d3w_brass {
+	"inherit"				"brass_default"
+	"model"					"@file:models/weapons/shell1/mshell_lo.lwo@"
+	"velocity"				"0 -120 90"
+	"angular_velocity"		"300 600 0"
+	"mass"					"0.2"
+	"snd_bounce"			"@snd:casings_small_mix@"
+}
+
+entityDef d3w_brass_shotgun {
+	"inherit"				"d3w_brass"
+	"model"					"@file:models/weapons/shell1/sshell_bigger.lwo@"
+	"snd_bounce"			"@snd:casings_shotgun@"
+}
+
+//======================================================================
+// fists
+//======================================================================
+
+entityDef weaponobj_d3_fists {
+	"inherit"				"d3w_weaponobj_base"
+	"weaponname"			"Fists"
+	"ddaname"				"wrench"
+	"scriptobject"			"d3w_fists"
+	"model"					"@model:viewmodel_fists@"
+	"model_world"			""
+	"def_fireInfo"			"d3w_fireinfo_fists"
+	"snd_hit"				"@snd:fist_impact@"
+	"snd_miss"				"@snd:fist_whoosh@"
+}
+
+entityDef d3w_fireinfo_fists {
+	"inherit"				"d3w_fireinfo_base"
+	"def_projectile"		"d3w_projectile_fists"
+	"fireRate"				"0.4"
+	"flashSize"				"0 0 0"
+	"crosshair"				"0"
+	"joint_barrel"			""
+	"muzzlelocation"		"20 0 -4"
+}
+
+entityDef d3w_projectile_fists {
+	"inherit"				"d3w_projectile_melee"
+	"def_damage"			"d3w_damage_fists"
+	"velocity"				"1600 0 0"
+}
+
+entityDef d3w_damage_fists {
+	"inherit"				"d3w_damage_melee"
+	"damage"				"20"
+	"push"					"20000"
+}
+
+entityDef weapon_d3_fists {
+	"inherit"				"d3w_weapon_item_base"
+	"model"					""
+	"inv_name"				"Fists"
+	"inv_weapon"			"weaponobj_d3_fists"
+	"def_precache1"			"weaponobj_d3_fists"
+}
+
+//======================================================================
+// chainsaw
+//======================================================================
+
+entityDef weaponobj_d3_chainsaw {
+	"inherit"				"d3w_weaponobj_base"
+	"weaponname"			"Chainsaw"
+	"ddaname"				"wrench"
+	"scriptobject"			"d3w_chainsaw"
+	"model"					"@model:viewmodel_chainsaw@"
+	"model_world"			"@model:worldmodel_chainsaw@"
+	"def_fireInfo"			"d3w_fireinfo_chainsaw"
+	"snd_hum"				"@snd:player_chainsaw_idle@"
+	"snd_startattack"		"@snd:player_chainsaw_startAttack@"
+	"snd_attack"			"@snd:player_chainsaw_attack@"
+	"snd_stopattack"		"@snd:player_chainsaw_stopAttack@"
+	"snd_hit"				"@snd:player_chainsaw_hit_flesh@"
+}
+
+entityDef d3w_fireinfo_chainsaw {
+	"inherit"				"d3w_fireinfo_base"
+	"def_projectile"		"d3w_projectile_chainsaw"
+	"fireRate"				"0.1"
+	"flashColor"			"1 0.8 0.4"
+	"flashSize"				"0 0 0"
+	"recoilpitch"			"-2 2"
+	"recoilyaw"				"-2 2"
+	"crosshair"				"0"
+}
+
+entityDef d3w_projectile_chainsaw {
+	"inherit"				"d3w_projectile_melee"
+	"def_damage"			"d3w_damage_chainsaw"
+	"velocity"				"2133 0 0"
+}
+
+entityDef d3w_damage_chainsaw {
+	"inherit"				"d3w_damage_melee"
+	"damage"				"50"
+	"push"					"2000"
+	"gib"					"1"
+}
+
+entityDef weapon_d3_chainsaw {
+	"inherit"				"d3w_weapon_item_base"
+	"model"					"@file:models/weapons/chainsaw/w_chainsaw.lwo@"
+	"inv_name"				"Chainsaw"
+	"inv_weapon"			"weaponobj_d3_chainsaw"
+	"def_precache1"			"weaponobj_d3_chainsaw"
+}
+
+//======================================================================
+// flashlight
+//======================================================================
+
+entityDef weaponobj_d3_flashlight {
+	"inherit"				"d3w_weaponobj_base"
+	"weaponname"			"Flashlight"
+	"ddaname"				"wrench"
+	"scriptobject"			"d3w_flashlight"
+	"model"					"@model:viewmodel_flashlight@"
+	"model_world"			"@model:worldmodel_flashlight@"
+	"def_fireInfo"			"d3w_fireinfo_flashlight"
+	"mtr_flashlight"		"@mtr:lights/flashlight5@"
+	"snd_hit"				"@snd:flashlight_impact@"
+	"snd_miss"				"@snd:fist_whoosh@"
+	"snd_toggle"			"@snd:flashlight_raise@"
+}
+
+entityDef d3w_fireinfo_flashlight {
+	"inherit"				"d3w_fireinfo_fists"
+	"def_projectile"		"d3w_projectile_flashlight"
+	"fireRate"				"0.5"
+}
+
+entityDef d3w_projectile_flashlight {
+	"inherit"				"d3w_projectile_melee"
+	"def_damage"			"d3w_damage_flashlight"
+	"velocity"				"1600 0 0"
+}
+
+entityDef d3w_damage_flashlight {
+	"inherit"				"d3w_damage_melee"
+	"damage"				"40"
+	"push"					"15000"
+}
+
+entityDef weapon_d3_flashlight {
+	"inherit"				"d3w_weapon_item_base"
+	"model"					"@file:models/items/flashlight/flashlight2_world.lwo@"
+	"inv_name"				"Flashlight"
+	"inv_weapon"			"weaponobj_d3_flashlight"
+	"def_precache1"			"weaponobj_d3_flashlight"
+}
+
+//======================================================================
+// pistol
+//======================================================================
+
+entityDef weaponobj_d3_pistol {
+	"inherit"				"d3w_weaponobj_base"
+	"weaponname"			"Pistol"
+	"scriptobject"			"d3w_pistol"
+	"model"					"@model:viewmodel_pistol@"
+	"model_world"			"@model:worldmodel_pistol@"
+	"def_fireInfo"			"d3w_fireinfo_pistol"
+}
+
+entityDef d3w_fireinfo_pistol {
+	"inherit"				"d3w_fireinfo_base"
+	"def_projectile"		"d3w_projectile_pistol"
+	"ammoType"				"ammo_bullets"
+	"ammoRequired"			"1"
+	"clipSize"				"12"
+	"lowAmmo"				"4"
+	"fireRate"				"0.4"
+	"spread"				"0"
+	"joint_eject"			"eject"
+	"def_ejectBrass"		"d3w_brass"
+	"fx_muzzleFlash"		"fx/d3w_muzzlesmoke_pistol"
+	"recoilpitch"			"-15 -20"
+}
+
+entityDef d3w_projectile_pistol {
+	"inherit"				"d3w_projectile_bullet"
+	"def_damage"			"d3w_damage_pistol"
+}
+
+entityDef d3w_damage_pistol {
+	"inherit"				"d3w_damage_bullet"
+	"damage"				"14"
+}
+
+entityDef weapon_d3_pistol {
+	"inherit"				"d3w_weapon_item_base"
+	"model"					"@file:models/weapons/pistol/w_pistol.lwo@"
+	"inv_name"				"Pistol"
+	"inv_weapon"			"weaponobj_d3_pistol"
+	"inv_ammo_bullets"		"24"
+	"def_precache1"			"weaponobj_d3_pistol"
+}
+
+//======================================================================
+// shotgun
+//======================================================================
+
+entityDef weaponobj_d3_shotgun {
+	"inherit"				"d3w_weaponobj_base"
+	"weaponname"			"Shotgun"
+	"ddaname"				"autocannon"
+	"scriptobject"			"d3w_shotgun"
+	"model"					"@model:viewmodel_shotgun@"
+	"model_world"			"@model:worldmodel_shotgun@"
+	"def_fireInfo"			"d3w_fireinfo_shotgun"
+}
+
+entityDef d3w_fireinfo_shotgun {
+	"inherit"				"d3w_fireinfo_base"
+	"def_projectile"		"d3w_projectile_shotgun"
+	"numProjectiles"		"13"
+	"spread"				"11"
+	"ammoType"				"ammo_shells"
+	"ammoRequired"			"1"
+	"clipSize"				"8"
+	"lowAmmo"				"2"
+	"fireRate"				"1.33"
+	"flashSize"				"160 160 160"
+	"fx_muzzleFlash"		"fx/d3w_muzzlesmoke_shotgun"
+	"recoilpitch"			"-45 -55"
+	"recoilyaw"				"-20 20"
+	"muzzle_kick_offset"	"2 0 0"
+}
+
+entityDef d3w_projectile_shotgun {
+	"inherit"				"d3w_projectile_bullet"
+	"def_damage"			"d3w_damage_shotgun"
+}
+
+entityDef d3w_damage_shotgun {
+	"inherit"				"d3w_damage_bullet"
+	"damage"				"14"
+	"push"					"5000"
+}
+
+entityDef weapon_d3_shotgun {
+	"inherit"				"d3w_weapon_item_base"
+	"model"					"@file:models/weapons/shotgun/w_shotgun2.lwo@"
+	"inv_name"				"Shotgun"
+	"inv_weapon"			"weaponobj_d3_shotgun"
+	"inv_ammo_shells"		"8"
+	"def_precache1"			"weaponobj_d3_shotgun"
+}
+
+//======================================================================
+// machinegun
+//======================================================================
+
+entityDef weaponobj_d3_machinegun {
+	"inherit"				"d3w_weaponobj_base"
+	"weaponname"			"Machinegun"
+	"ddaname"				"autocannon"
+	"scriptobject"			"d3w_machinegun"
+	"model"					"@model:viewmodel_machinegun@"
+	"model_world"			"@model:worldmodel_machinegun@"
+	"def_fireInfo"			"d3w_fireinfo_machinegun"
+	"snd_lowammo"			"@snd:player_machinegun_lowammo@"
+}
+
+entityDef d3w_fireinfo_machinegun {
+	"inherit"				"d3w_fireinfo_base"
+	"def_projectile"		"d3w_projectile_machinegun"
+	"ammoType"				"ammo_clip"
+	"ammoRequired"			"1"
+	"clipSize"				"60"
+	"lowAmmo"				"10"
+	"fireRate"				"0.1"
+	"spread"				"1"
+	"joint_eject"			"eject"
+	"def_ejectBrass"		"d3w_brass"
+	"fx_muzzleFlash"		"fx/d3w_muzzlesmoke_machinegun"
+	"recoilpitch"			"-6 -10"
+}
+
+entityDef d3w_projectile_machinegun {
+	"inherit"				"d3w_projectile_bullet"
+	"def_damage"			"d3w_damage_machinegun"
+}
+
+entityDef d3w_damage_machinegun {
+	"inherit"				"d3w_damage_bullet"
+	"damage"				"9"
+}
+
+entityDef weapon_d3_machinegun {
+	"inherit"				"d3w_weapon_item_base"
+	"model"					"@file:models/weapons/machinegun/w_machinegun.lwo@"
+	"inv_name"				"Machinegun"
+	"inv_weapon"			"weaponobj_d3_machinegun"
+	"inv_ammo_clip"			"60"
+	"def_precache1"			"weaponobj_d3_machinegun"
+}
+
+//======================================================================
+// chaingun
+//======================================================================
+
+entityDef weaponobj_d3_chaingun {
+	"inherit"				"d3w_weaponobj_base"
+	"weaponname"			"Chaingun"
+	"ddaname"				"autocannon"
+	"scriptobject"			"d3w_chaingun"
+	"model"					"@model:viewmodel_chaingun@"
+	"model_world"			"@model:worldmodel_chaingun@"
+	"def_fireInfo"			"d3w_fireinfo_chaingun"
+	"snd_fire"				"@snd:player_chaingun_fire@"
+	"snd_spin"				"@snd:player_chaingun_motorloop@"
+	"snd_windup"			"@snd:player_chaingun_windup@"
+	"snd_winddown"			"@snd:player_chaingun_winddown@"
+	"snd_lowammo"			"@snd:player_machinegun_lowammo@"
+}
+
+entityDef d3w_fireinfo_chaingun {
+	"inherit"				"d3w_fireinfo_base"
+	"def_projectile"		"d3w_projectile_chaingun"
+	"ammoType"				"ammo_belt"
+	"ammoRequired"			"1"
+	"clipSize"				"60"
+	"lowAmmo"				"10"
+	"fireRate"				"0.116"
+	"spread"				"5"
+	"flashSize"				"220 220 220"
+	"joint_eject"			"eject"
+	"def_ejectBrass"		"d3w_brass"
+	"fx_muzzleFlash"		"fx/d3w_muzzlesmoke_chaingun"
+	"recoilpitch"			"-6 -10"
+	"recoilyaw"				"-6 6"
+}
+
+entityDef d3w_projectile_chaingun {
+	"inherit"				"d3w_projectile_bullet"
+	"def_damage"			"d3w_damage_chaingun"
+	"velocity"				"5000 0 0"
+}
+
+entityDef d3w_damage_chaingun {
+	"inherit"				"d3w_damage_bullet"
+	"damage"				"20"
+	"push"					"20000"
+}
+
+entityDef weapon_d3_chaingun {
+	"inherit"				"d3w_weapon_item_base"
+	"model"					"@file:models/weapons/chaingun/w_chaingun.lwo@"
+	"inv_name"				"Chaingun"
+	"inv_weapon"			"weaponobj_d3_chaingun"
+	"inv_ammo_belt"			"60"
+	"def_precache1"			"weaponobj_d3_chaingun"
+}
+
+//======================================================================
+// hand grenades
+//======================================================================
+
+entityDef weaponobj_d3_handgrenade {
+	"inherit"				"d3w_weaponobj_base"
+	"weaponname"			"Hand Grenades"
+	"ddaname"				"launcher"
+	"scriptobject"			"d3w_handgrenade"
+	"model"					"@model:viewmodel_grenade@"
+	"model_world"			"@model:worldmodel_handgrenade@"
+	"def_fireInfo"			"d3w_fireinfo_handgrenade"
+	"def_explodeInHand"		"d3w_projectile_grenade_inhand"
+}
+
+entityDef d3w_fireinfo_handgrenade {
+	"inherit"				"d3w_fireinfo_base"
+	"def_projectile"		"d3w_projectile_grenade"
+	"ammoType"				"ammo_grenades"
+	"ammoRequired"			"1"
+	"clipSize"				"0"
+	"lowAmmo"				"1"
+	"fireRate"				"0.5"
+	"joint_barrel"			"barrel"
+	"flashSize"				"0 0 0"
+	"recoilpitch"			"0 0"
+	"recoilyaw"				"0 0"
+	"crosshair"				"1"
+}
+
+entityDef d3w_projectile_grenade {
+	"inherit"					"projectile_default"
+	"spawnclass"				"hhProjectile"
+	"model"						"@file:models/weapons/grenades/grenades_world.lwo@"
+	"mins"						"-3 -3 -3"
+	"maxs"						"3 3 3"
+	"def_damage"				"d3w_damage_grenade"
+	"def_splash_damage"			"d3w_splash_grenade"
+	"velocity"					"700 0 120"
+	"angular_velocity"			"0 360 0"
+	"mass"						"10"
+	"bounce"					"0.6"
+	"gravity"					"1066"
+	"fuse"						"3"
+	"detonate_on_fuse"			"1"
+	"detonate_on_world"			"0"
+	"detonate_on_actor"			"0"
+	"health"					"0"
+	"fx_fly"					"fx/d3w_grenade_trail"
+	"def_detonateFx"			"d3w_detonateFx_grenade"
+	"fx_fuse"					"fx/d3w_grenade_explosion"
+	"mtr_explode_light_shader"	"lights/circlelight1"
+	"explode_light_color"		"1 0.8 0.4"
+	"explode_light_intensity"	"3"
+	"explode_light_size"		"220 220 220"
+	"explode_light_fadetime"	"0.25"
+	"snd_bounce"				"@snd:player_handgrenade_bounce@"
+	"snd_explode"				"@snd:rocket_impact@"
+	"crosshairsize"				"40"
+	"largeProjectile"			"1"
+}
+
+entityDef d3w_projectile_grenade_inhand {
+	"inherit"				"d3w_projectile_grenade"
+	"velocity"				"0 0 0"
+	"fuse"					"0.05"
+	"def_damage"			""
+}
+
+entityDef d3w_damage_grenade {
+	"inherit"				"missile_autocannon_grenade"
+	"damage"				"20"
+}
+
+entityDef d3w_splash_grenade {
+	"inherit"				"splash_autocannon_grenade"
+	"damage"				"150"
+	"radius"				"175"
+	"push"					"10000"
+}
+
+entityDef weapon_d3_handgrenade {
+	"inherit"				"d3w_weapon_item_base"
+	"model"					"@file:models/items/grenade_ammo/grenade.lwo@"
+	"inv_name"				"Hand Grenades"
+	"inv_weapon"			"weaponobj_d3_handgrenade"
+	"inv_ammo_grenades"		"2"
+	"def_precache1"			"weaponobj_d3_handgrenade"
+}
+
+//======================================================================
+// plasma gun
+//======================================================================
+
+entityDef weaponobj_d3_plasmagun {
+	"inherit"				"d3w_weaponobj_base"
+	"weaponname"			"Plasma Gun"
+	"ddaname"				"soulstripper"
+	"scriptobject"			"d3w_plasmagun"
+	"model"					"@model:viewmodel_plasmagun@"
+	"model_world"			"@model:worldmodel_plasmagun@"
+	"def_fireInfo"			"d3w_fireinfo_plasmagun"
+	"snd_hum"				"@snd:player_plasma_idle@"
+}
+
+entityDef d3w_fireinfo_plasmagun {
+	"inherit"				"d3w_fireinfo_base"
+	"def_projectile"		"d3w_projectile_plasma"
+	"ammoType"				"ammo_cells"
+	"ammoRequired"			"1"
+	"clipSize"				"50"
+	"lowAmmo"				"10"
+	"fireRate"				"0.125"
+	"flashColor"			"0.18 0.70 0.82"
+	"fx_muzzleFlash"		"fx/d3w_muzzlesmoke_plasma"
+	"recoilpitch"			"-4 -6"
+}
+
+entityDef d3w_projectile_plasma {
+	"inherit"					"projectile_default"
+	"mass"						"50"				// hhProjectile needs one; Doom 3's value
+	"spawnclass"				"hhProjectile"
+	"model"						"@file:models/particles/plasma_bolt/plasma_bolt.lwo@"
+	"mins"						"-4 -4 -4"
+	"maxs"						"4 4 4"
+	"def_damage"				"d3w_damage_plasma"
+	"velocity"					"1400 0 0"
+	"gravity"					"0"
+	"fuse"						"10"
+	"detonate_on_fuse"			"0"
+	"fx_fly"					"fx/d3w_plasma_trail"
+	"def_detonateFx"			"d3w_detonateFx_plasma"
+	"mtr_light_shader"			"lights/circlelight10"
+	"light_color"				"0.2 0.6 1"
+	"light_intensity"			"0.4"
+	"light_size"				"160 160 160"
+	"mtr_explode_light_shader"	"lights/circlelight1"
+	"explode_light_color"		"0.2 0.6 1"
+	"explode_light_intensity"	"2"
+	"explode_light_size"		"160 160 160"
+	"explode_light_fadetime"	"0.25"
+	"snd_fly"					"@snd:plasma_flight@"
+	"snd_explode"				"@snd:plasma_impact@"
+	"crosshairsize"				"24"
+}
+
+entityDef d3w_damage_plasma {
+	"inherit"				"missile_rifle"
+	"damage"				"20"
+	"push"					"4000"
+}
+
+entityDef weapon_d3_plasmagun {
+	"inherit"				"d3w_weapon_item_base"
+	"model"					"@file:models/weapons/plasmagun/plasmagun_world.lwo@"
+	"inv_name"				"Plasma Gun"
+	"inv_weapon"			"weaponobj_d3_plasmagun"
+	"inv_ammo_cells"		"50"
+	"def_precache1"			"weaponobj_d3_plasmagun"
+}
+
+//======================================================================
+// rocket launcher
+//======================================================================
+
+entityDef weaponobj_d3_rocketlauncher {
+	"inherit"				"d3w_weaponobj_base"
+	"weaponname"			"Rocket Launcher"
+	"ddaname"				"launcher"
+	"scriptobject"			"d3w_rocketlauncher"
+	"model"					"@model:viewmodel_rocketlauncher@"
+	"model_world"			"@model:worldmodel_rocketlauncher@"
+	"def_fireInfo"			"d3w_fireinfo_rocketlauncher"
+}
+
+entityDef d3w_fireinfo_rocketlauncher {
+	"inherit"				"d3w_fireinfo_base"
+	"def_projectile"		"d3w_projectile_rocket"
+	"ammoType"				"ammo_rockets"
+	"ammoRequired"			"1"
+	"clipSize"				"5"
+	"lowAmmo"				"1"
+	"fireRate"				"0.8"
+	"flashSize"				"200 200 200"
+	"recoilpitch"			"-25 -35"
+	"muzzle_kick_offset"	"2 0 0"
+}
+
+entityDef d3w_projectile_rocket {
+	"inherit"					"projectile_default"
+	"mass"						"300"				// hhProjectile needs one; Doom 3's value
+	"spawnclass"				"hhProjectile"
+	"model"						"@file:models/weapons/rocketlauncher/rocket.lwo@"
+	"mins"						"-3 -3 -3"
+	"maxs"						"3 3 3"
+	"def_damage"				"d3w_damage_rocket"
+	"def_splash_damage"			"d3w_splash_rocket"
+	"velocity"					"900 0 0"
+	"gravity"					"0"
+	"fuse"						"10"
+	"detonate_on_fuse"			"1"
+	"health"					"1"
+	"detonate_on_death"			"1"
+	"fx_fly"					"fx/d3w_rocket_trail"
+	"def_detonateFx"			"d3w_detonateFx_rocket"
+	"mtr_light_shader"			"lights/circlelight10"
+	"light_color"				"1 0.8 0.4"
+	"light_intensity"			"0.4"
+	"light_size"				"160 160 160"
+	"mtr_explode_light_shader"	"lights/circlelight1"
+	"explode_light_color"		"2 1.6 0.8"
+	"explode_light_intensity"	"3.5"
+	"explode_light_size"		"320 320 320"
+	"explode_light_fadetime"	"0.5"
+	"snd_fly"					"@snd:rocket_flight@"
+	"snd_explode"				"@snd:rocket_impact@"
+	"ai_notify_launch"			"1024"
+	"crosshairsize"				"64"
+	"largeProjectile"			"1"
+}
+
+entityDef d3w_damage_rocket {
+	"inherit"				"missile_autocannon_grenade"
+	"damage"				"170"
+	"push"					"1000"
+}
+
+entityDef d3w_splash_rocket {
+	"inherit"				"splash_autocannon_grenade"
+	"damage"				"150"
+	"radius"				"175"
+	"push"					"10000"
+}
+
+entityDef weapon_d3_rocketlauncher {
+	"inherit"				"d3w_weapon_item_base"
+	"model"					"@file:models/weapons/rocketlauncher/w_rocketlauncher.lwo@"
+	"inv_name"				"Rocket Launcher"
+	"inv_weapon"			"weaponobj_d3_rocketlauncher"
+	"inv_ammo_rockets"		"5"
+	"def_precache1"			"weaponobj_d3_rocketlauncher"
+}
+
+//======================================================================
+// BFG 9000
+//======================================================================
+
+entityDef weaponobj_d3_bfg {
+	"inherit"				"d3w_weaponobj_base"
+	"weaponname"			"BFG 9000"
+	"ddaname"				"launcher"
+	"scriptobject"			"d3w_bfg"
+	"model"					"@model:viewmodel_bfg@"
+	"model_world"			"@model:worldmodel_bfg@"
+	"def_fireInfo"			"d3w_fireinfo_bfg"
+}
+
+entityDef d3w_fireinfo_bfg {
+	"inherit"				"d3w_fireinfo_base"
+	"def_projectile"		"d3w_projectile_bfg"
+	"ammoType"				"ammo_bfg"
+	"ammoRequired"			"1"
+	"clipSize"				"4"
+	"lowAmmo"				"1"
+	"fireRate"				"1"
+	"flashColor"			"0.3 1 0.3"
+	"flashSize"				"300 300 300"
+	"recoilpitch"			"-40 -50"
+	"muzzle_kick_offset"	"3 0 0"
+}
+
+entityDef d3w_projectile_bfg {
+	"inherit"					"projectile_default"
+	"mass"						"50"				// hhProjectile needs one; Doom 3's value
+	"spawnclass"				"hhProjectile"
+	"model"						"@file:models/particles/bfg_bolt/bfg_bolt.lwo@"
+	"mins"						"-10 -10 -10"
+	"maxs"						"10 10 10"
+	"def_damage"				"d3w_damage_bfg"
+	"def_splash_damage"			"d3w_splash_bfg"
+	"velocity"					"700 0 0"
+	"gravity"					"0"
+	"fuse"						"4.5"
+	"detonate_on_fuse"			"1"
+	"def_detonateFx"			"d3w_detonateFx_bfg"
+	"fx_fuse"					"fx/d3w_bfg_explosion"
+	"mtr_light_shader"			"lights/circlelight10"
+	"light_color"				"0.3 1 0.3"
+	"light_intensity"			"1"
+	"light_size"				"240 240 240"
+	"mtr_explode_light_shader"	"lights/circlelight1"
+	"explode_light_color"		"0 1 0"
+	"explode_light_intensity"	"4"
+	"explode_light_size"		"400 400 400"
+	"explode_light_fadetime"	"0.5"
+	"snd_fly"					"@snd:player_bfg_fly@"
+	"snd_explode"				"@snd:player_bfg_explode@"
+	"ai_notify_launch"			"1024"
+	"crosshairsize"				"64"
+	"largeProjectile"			"1"
+}
+
+entityDef d3w_damage_bfg {
+	"inherit"				"missile_autocannon_grenade"
+	"damage"				"200"
+	"push"					"1000"
+}
+
+entityDef d3w_splash_bfg {
+	"inherit"				"splash_autocannon_grenade"
+	"damage"				"300"
+	"radius"				"300"
+	"push"					"7000"
+}
+
+entityDef weapon_d3_bfg {
+	"inherit"				"d3w_weapon_item_base"
+	"model"					"@file:models/weapons/bfg/bfg_world.lwo@"
+	"inv_name"				"BFG 9000"
+	"inv_weapon"			"weaponobj_d3_bfg"
+	"inv_ammo_bfg"			"4"
+	"def_precache1"			"weaponobj_d3_bfg"
+}
+
+//======================================================================
+// soul cube
+//======================================================================
+
+entityDef weaponobj_d3_soulcube {
+	"inherit"				"d3w_weaponobj_base"
+	"weaponname"			"Soul Cube"
+	"ddaname"				"soulstripper"
+	"scriptobject"			"d3w_soulcube"
+	"model"					"@model:viewmodel_soulcube@"
+	"model_world"			"@model:worldmodel_soulcube@"
+	"def_fireInfo"			"d3w_fireinfo_soulcube"
+	"heal"					"100"
+}
+
+entityDef d3w_fireinfo_soulcube {
+	"inherit"				"d3w_fireinfo_base"
+	"def_projectile"		"d3w_projectile_soulcube"
+	"ammoType"				"ammo_souls"
+	"ammoRequired"			"5"
+	"clipSize"				"0"
+	"lowAmmo"				"0"
+	"fireRate"				"2"
+	"joint_barrel"			""
+	"muzzlelocation"		"30 0 0"
+	"flashColor"			"0.3 0.4 1"
+	"flashSize"				"0 0 0"
+	"recoilpitch"			"0 0"
+	"recoilyaw"				"0 0"
+}
+
+entityDef d3w_projectile_soulcube {
+	"inherit"					"projectile_default"
+	"mass"						"5"				// hhProjectile needs one; Doom 3's value
+	"spawnclass"				"hhProjectileTracking"
+	"model"						"@file:models/weapons/soulcube/w_soulcube3.lwo@"
+	"mins"						"-4 -4 -4"
+	"maxs"						"4 4 4"
+	"def_damage"				"d3w_damage_soulcube"
+	"velocity"					"500 0 0"
+	"gravity"					"0"
+	"fuse"						"10"
+	"detonate_on_fuse"			"1"
+	"fov"						"180"
+	"turnfactor"				"0.35"
+	"fx_fly"					"fx/d3w_soulcube_trail"
+	"def_detonateFx"			"d3w_detonateFx_soulcube"
+	"mtr_light_shader"			"lights/circlelight10"
+	"light_color"				"0.2 0.3 1"
+	"light_intensity"			"0.6"
+	"light_size"				"160 160 160"
+	"snd_fly"					"@snd:soulcube_fire_loop@"
+	"snd_explode"				"@snd:soulcube_shred@"
+}
+
+entityDef d3w_damage_soulcube {
+	"inherit"				"missile_rifle"
+	"damage"				"1000"
+	"push"					"20000"
+	"gib"					"1"
+}
+
+entityDef weapon_d3_soulcube {
+	"inherit"				"d3w_weapon_item_base"
+	"model"					"@file:models/weapons/soulcube/w_soulcube.lwo@"
+	"inv_name"				"Soul Cube"
+	"inv_weapon"			"weaponobj_d3_soulcube"
+	"def_precache1"			"weaponobj_d3_soulcube"
+}
+
+//======================================================================
+// explosions: Doom 3 particles on every surface type
+//======================================================================
+
+entityDef d3w_detonateFx_rocket {
+	"fx_none"			"fx/d3w_rocket_explosion"
+	"fx_metal"			"fx/d3w_rocket_explosion"
+	"fx_stone"			"fx/d3w_rocket_explosion"
+	"fx_flesh"			"fx/d3w_rocket_explosion"
+	"fx_wood"			"fx/d3w_rocket_explosion"
+	"fx_cardboard"		"fx/d3w_rocket_explosion"
+	"fx_liquid"			"fx/d3w_rocket_explosion"
+	"fx_glass"			"fx/d3w_rocket_explosion"
+	"fx_tile"			"fx/d3w_rocket_explosion"
+	"fx_wallwalk"		"fx/d3w_rocket_explosion"
+	"fx_altmetal"		"fx/d3w_rocket_explosion"
+	"fx_forcefield"		"fx/d3w_rocket_explosion"
+	"fx_pipe"			"fx/d3w_rocket_explosion"
+	"fx_spirit"			"fx/d3w_rocket_explosion"
+	"fx_chaff"			"fx/d3w_rocket_explosion"
+}
+
+entityDef d3w_detonateFx_grenade {
+	"fx_none"			"fx/d3w_grenade_explosion"
+	"fx_metal"			"fx/d3w_grenade_explosion"
+	"fx_stone"			"fx/d3w_grenade_explosion"
+	"fx_flesh"			"fx/d3w_grenade_explosion"
+	"fx_wood"			"fx/d3w_grenade_explosion"
+	"fx_cardboard"		"fx/d3w_grenade_explosion"
+	"fx_liquid"			"fx/d3w_grenade_explosion"
+	"fx_glass"			"fx/d3w_grenade_explosion"
+	"fx_tile"			"fx/d3w_grenade_explosion"
+	"fx_wallwalk"		"fx/d3w_grenade_explosion"
+	"fx_altmetal"		"fx/d3w_grenade_explosion"
+	"fx_forcefield"		"fx/d3w_grenade_explosion"
+	"fx_pipe"			"fx/d3w_grenade_explosion"
+	"fx_spirit"			"fx/d3w_grenade_explosion"
+	"fx_chaff"			"fx/d3w_grenade_explosion"
+}
+
+entityDef d3w_detonateFx_plasma {
+	"fx_none"			"fx/d3w_plasma_impact"
+	"fx_metal"			"fx/d3w_plasma_impact"
+	"fx_stone"			"fx/d3w_plasma_impact"
+	"fx_flesh"			"fx/d3w_plasma_impact"
+	"fx_wood"			"fx/d3w_plasma_impact"
+	"fx_cardboard"		"fx/d3w_plasma_impact"
+	"fx_liquid"			"fx/d3w_plasma_impact"
+	"fx_glass"			"fx/d3w_plasma_impact"
+	"fx_tile"			"fx/d3w_plasma_impact"
+	"fx_wallwalk"		"fx/d3w_plasma_impact"
+	"fx_altmetal"		"fx/d3w_plasma_impact"
+	"fx_forcefield"		"fx/d3w_plasma_impact"
+	"fx_pipe"			"fx/d3w_plasma_impact"
+	"fx_spirit"			"fx/d3w_plasma_impact"
+	"fx_chaff"			"fx/d3w_plasma_impact"
+}
+
+entityDef d3w_detonateFx_bfg {
+	"fx_none"			"fx/d3w_bfg_explosion"
+	"fx_metal"			"fx/d3w_bfg_explosion"
+	"fx_stone"			"fx/d3w_bfg_explosion"
+	"fx_flesh"			"fx/d3w_bfg_explosion"
+	"fx_wood"			"fx/d3w_bfg_explosion"
+	"fx_cardboard"		"fx/d3w_bfg_explosion"
+	"fx_liquid"			"fx/d3w_bfg_explosion"
+	"fx_glass"			"fx/d3w_bfg_explosion"
+	"fx_tile"			"fx/d3w_bfg_explosion"
+	"fx_wallwalk"		"fx/d3w_bfg_explosion"
+	"fx_altmetal"		"fx/d3w_bfg_explosion"
+	"fx_forcefield"		"fx/d3w_bfg_explosion"
+	"fx_pipe"			"fx/d3w_bfg_explosion"
+	"fx_spirit"			"fx/d3w_bfg_explosion"
+	"fx_chaff"			"fx/d3w_bfg_explosion"
+}
+
+entityDef d3w_detonateFx_soulcube {
+	"fx_none"			"fx/d3w_soulcube_hit"
+	"fx_metal"			"fx/d3w_soulcube_hit"
+	"fx_stone"			"fx/d3w_soulcube_hit"
+	"fx_flesh"			"fx/d3w_soulcube_hit"
+	"fx_wood"			"fx/d3w_soulcube_hit"
+	"fx_cardboard"		"fx/d3w_soulcube_hit"
+	"fx_liquid"			"fx/d3w_soulcube_hit"
+	"fx_glass"			"fx/d3w_soulcube_hit"
+	"fx_tile"			"fx/d3w_soulcube_hit"
+	"fx_wallwalk"		"fx/d3w_soulcube_hit"
+	"fx_altmetal"		"fx/d3w_soulcube_hit"
+	"fx_forcefield"		"fx/d3w_soulcube_hit"
+	"fx_pipe"			"fx/d3w_soulcube_hit"
+	"fx_spirit"			"fx/d3w_soulcube_hit"
+	"fx_chaff"			"fx/d3w_soulcube_hit"
+}
+
+//======================================================================
+// ammo pickups ("give ammo_shells" etc.)
+//======================================================================
+
+entityDef ammo_bullets {
+	"inherit"				"d3w_ammo_item_base"
+	"model"					"@file:models/items/bullet_ammo/bullet_small.lwo@"
+	"inv_name"				"Bullets"
+	"inv_ammo_bullets"		"24"
+}
+
+entityDef ammo_shells {
+	"inherit"				"d3w_ammo_item_base"
+	"model"					"@file:models/items/shells_ammo/shells_small.lwo@"
+	"inv_name"				"Shells"
+	"inv_ammo_shells"		"12"
+}
+
+entityDef ammo_clip {
+	"inherit"				"d3w_ammo_item_base"
+	"model"					"@file:models/items/clip_ammo/clip_small.lwo@"
+	"inv_name"				"Machinegun Clip"
+	"inv_ammo_clip"			"60"
+}
+
+entityDef ammo_belt {
+	"inherit"				"d3w_ammo_item_base"
+	"model"					"@file:models/items/belt_ammo/belt.lwo@"
+	"inv_name"				"Chaingun Belt"
+	"inv_ammo_belt"			"60"
+}
+
+entityDef ammo_grenades {
+	"inherit"				"d3w_ammo_item_base"
+	"model"					"@file:models/items/grenade_ammo/grenade.lwo@"
+	"inv_name"				"Grenades"
+	"inv_ammo_grenades"		"2"
+}
+
+entityDef ammo_cells {
+	"inherit"				"d3w_ammo_item_base"
+	"model"					"@file:models/items/cell_ammo/cells_small.lwo@"
+	"inv_name"				"Plasma Cells"
+	"inv_ammo_cells"		"50"
+}
+
+entityDef ammo_rockets {
+	"inherit"				"d3w_ammo_item_base"
+	"model"					"@file:models/items/rocket_ammo/rocket_small.lwo@"
+	"inv_name"				"Rockets"
+	"inv_ammo_rockets"		"2"
+}
+
+entityDef ammo_bfg {
+	"inherit"				"d3w_ammo_item_base"
+	"model"					"@file:models/items/bfg_ammo/bfg_ammo.lwo@"
+	"inv_name"				"BFG Cells"
+	"inv_ammo_bfg"			"2"
+}
+
+entityDef ammo_souls {
+	"inherit"				"d3w_ammo_item_base"
+	"model"					""
+	"inv_name"				"Souls"
+	"inv_ammo_souls"		"5"
+}
+
+// "give item_d3weapons": every Doom 3 weapon at once, with ammo
+entityDef item_d3weapons {
+	"inherit"				"d3w_weapon_item_base"
+	"model"					""
+	"inv_name"				"Doom 3 arsenal"
+	"inv_weapon"			"weaponobj_d3_fists,weaponobj_d3_chainsaw,weaponobj_d3_flashlight,weaponobj_d3_pistol,weaponobj_d3_shotgun,weaponobj_d3_machinegun,weaponobj_d3_chaingun,weaponobj_d3_handgrenade,weaponobj_d3_plasmagun,weaponobj_d3_rocketlauncher,weaponobj_d3_bfg,weaponobj_d3_soulcube"
+	"inv_ammo_bullets"		"120"
+	"inv_ammo_shells"		"40"
+	"inv_ammo_clip"			"240"
+	"inv_ammo_belt"			"300"
+	"inv_ammo_grenades"		"10"
+	"inv_ammo_cells"		"250"
+	"inv_ammo_rockets"		"20"
+	"inv_ammo_bfg"			"8"
+	"inv_ammo_souls"		"5"
+}
