@@ -34,7 +34,7 @@ Adds all twelve Doom 3 weapons to Prey (openPR06), alongside Prey's own. Assets 
 - The soul cube charges from kills, five to a charge.
 - Other players hold the Doom 3 weapons in their hands and use Doom 3's own third-person animations: idle, aim, raise, lower, fire and reload for each weapon.
   - Prey's player skeleton differs from Doom 3's, so the build retargets Doom 3's player animations onto it (`retarget.py`).
-  - Only the upper body is retargeted. The legs keep Prey's walk and run animations.
+  - Only the upper body is retargeted. The legs keep Prey's own animations: its idle stance when standing, and its walk and run when moving.
 - Hosting multiplayer: the mod ships its own game DLL, so the server needs `net_serverAllowServerMod 1`. Every client needs the same mod.
 
 ## Building

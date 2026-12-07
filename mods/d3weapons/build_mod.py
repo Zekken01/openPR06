@@ -947,7 +947,8 @@ def main():
     code_files["script/prey_main.script"] = main_script.encode("latin-1")
 
     # 4. third-person anims: the marine's, retargeted onto Prey's player skeleton
-    rtg = retarget.Retargeter(d3.read(retarget.D3_MESH).decode("latin-1"), prey.read(retarget.PREY_MESH).decode("latin-1"))
+    rtg = retarget.Retargeter(d3.read(retarget.D3_MESH).decode("latin-1"), prey.read(retarget.PREY_MESH).decode("latin-1"),
+                              prey.read(retarget.PREY_IDLE).decode("latin-1"))
     attachers = {}
     for w in weapons["weapons"]:
         d = r.d3decls.get("entitydef", {}).get(dkey("weapon_" + w["name"]))

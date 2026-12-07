@@ -15,7 +15,10 @@ Prey's model as they are. This rebuilds them for Prey's skeleton:
    hand as in Doom 3.
 
 Only the torso channel (b1 and below) is rebuilt; the legs keep Prey's own
-walk and run anims. Matrices are idTech4's row-vector form:
+walk and run anims. Prey also plays a weapon's idle on the legs while the
+player stands still, so the joints outside the torso hold the first frame of
+Prey's own idle (th_idle) rather than the bind pose. Matrices are idTech4's
+row-vector form:
 world_rot = local_rot * parent_rot, world_pos = parent_pos + local_pos * parent_rot.
 """
 
@@ -26,6 +29,7 @@ D3_MESH = "models/md5/characters/npcs/playermoves/spplayer.md5mesh"
 D3_MODEL = "model_sp_marine"
 PREY_MESH = "models/player/multiplayer/tommy.md5mesh"
 PREY_MODEL = "model_multiplayer_base"
+PREY_IDLE = "models/player/multiplayer/anim/th_idle.md5anim"
 ANIM_DIR = "models/player/multiplayer/anim/d3w"
 
 # Prey joint <- Doom 3 joint, with the bone used to line the two up: from the
@@ -278,7 +282,7 @@ def write_anim(names, parents, frames, frame_rate, bounds, animated):
 # ---------------------------------------------------------------------------
 
 class Retargeter:
-    def __init__(self, d3_mesh_text, prey_mesh_text):
+    def __init__(self, d3_mesh_text, prey_mesh_text, prey_idle_text):
         self.src = Skeleton(d3_mesh_text)
         self.dst = Skeleton(prey_mesh_text)
         d = self.dst
@@ -289,6 +293,18 @@ class Retargeter:
                 self.dst_local.append((d.pos[i], d.rot[i]))
             else:
                 self.dst_local.append((vmul(vsub(d.pos[i], d.pos[p]), tr(d.rot[p])), mul(d.rot[i], tr(d.rot[p]))))
+        # Prey's standing pose (object space), for the joints outside the torso
+        idle = Anim(prey_idle_text)
+        if idle.names != d.names:
+            raise SystemExit("Prey's idle anim joints differ from the mesh's")
+        self.stand = []
+        for i, (lp, lr) in enumerate(idle.local(0)):
+            p = d.parents[i]
+            if p < 0:
+                self.stand.append((lp, lr))
+            else:
+                pp, pr = self.stand[p]
+                self.stand.append((vadd(pp, vmul(lp, pr)), mul(lr, pr)))
         self.torso = d.subtree(TORSO_ROOT)
         self.gun = d.index[GUN_JOINT]
         self.map = {d.index[a]: self.src.index[b] for a, b, *_ in JOINT_MAP}
@@ -356,7 +372,7 @@ class Retargeter:
             world = []
             for i, p in enumerate(d.parents):
                 if i not in self.torso:
-                    world.append((d.pos[i], d.rot[i]))
+                    world.append(self.stand[i])
                     continue
                 pp, pr = world[p]
                 lp, lr = self.dst_local[i]
