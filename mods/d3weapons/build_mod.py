@@ -821,6 +821,10 @@ def main():
         icons.append(dst)
     slot_lines.append(kv("weaponwheel_outer", " ".join(str(w["slot"]) for w in ring)))
     slot_lines.append(kv("weaponwheel_icons", " ".join(icons)))
+    # next/prev weapon follow the weapon bar: Prey's slots, then the Doom 3 row
+    order = list(range(16)) + [w["slot"] for w in ring]
+    order += [w["slot"] for w in weapons["weapons"] if w["slot"] not in order]
+    slot_lines.append(kv("weapon_order", " ".join(map(str, order))))
     if not (CONTENT / "guis" / "hud" / "weapon_wheel.rui").exists():
         raise SystemExit("content/guis/hud/weapon_wheel.rui is missing: run game/build_weapon_wheel.py")
 

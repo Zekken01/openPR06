@@ -1263,6 +1263,55 @@ void hhPlayer::SelectWeapon( int num, bool force ) {
 
 /*
 ===============
+D3W_WeaponOrderStep
+
+d3weapons: the slot after (dir 1) or before (dir -1) w in "weapon_order".
+w may be -1 (before the first) or MAX_WEAPONS (after the last); stepping past
+either end gives -1 or MAX_WEAPONS.
+===============
+*/
+static int D3W_WeaponOrderStep( const idDict& args, int w, int dir ) {
+	int order[MAX_WEAPONS];
+	bool listed[MAX_WEAPONS];
+	int count = 0;
+	memset( listed, 0, sizeof( listed ) );
+	const char* s = args.GetString( "weapon_order" );
+	while ( count < MAX_WEAPONS ) {
+		char* end;
+		long n = strtol( s, &end, 10 );
+		if ( end == s ) {
+			break;
+		}
+		s = end;
+		if ( n >= 0 && n < MAX_WEAPONS && !listed[n] ) {
+			listed[n] = true;
+			order[count++] = (int)n;
+		}
+	}
+	for ( int i = 0; i < MAX_WEAPONS; i++ ) {
+		if ( !listed[i] ) {
+			order[count++] = i;
+		}
+	}
+	int p = -1;
+	if ( w >= MAX_WEAPONS ) {
+		p = MAX_WEAPONS;
+	} else if ( w >= 0 ) {
+		for ( p = 0; order[p] != w; p++ ) {
+		}
+	}
+	p += dir;
+	if ( p < 0 ) {
+		return -1;
+	}
+	if ( p >= MAX_WEAPONS ) {
+		return MAX_WEAPONS;
+	}
+	return order[p];
+}
+
+/*
+===============
 hhPlayer::NextWeapon
 ===============
 */
@@ -1291,7 +1340,7 @@ void hhPlayer::NextWeapon( void ) {
 	w = idealWeapon;
 	start = w;
 	while( 1 ) {
-		w++;
+		w = D3W_WeaponOrderStep( spawnArgs, w, 1 );	// d3weapons: was w++
 		if ( w >= MAX_WEAPONS ) {
 			// No weapon selected and nothing to select
 			if ( start == -1 ) {
@@ -1299,7 +1348,7 @@ void hhPlayer::NextWeapon( void ) {
 				currentWeapon = 0;
 				return;
 			}
-			w = 0;
+			w = D3W_WeaponOrderStep( spawnArgs, -1, 1 );	// d3weapons: was 0
 		}
 		// Keep us from an infinite loop if no weapons are valid
 		if ( w == start ) {
@@ -1362,10 +1411,10 @@ void hhPlayer::PrevWeapon( void ) {
 	const char *weap;
 	int w = idealWeapon, start = w;
 	if (w == -1) {
-		w = MAX_WEAPONS - 1;
+		w = MAX_WEAPONS;	// d3weapons: was MAX_WEAPONS - 1
 	}
 	while( 1 ) {
-		w--;
+		w = D3W_WeaponOrderStep( spawnArgs, w, -1 );	// d3weapons: was w--
 		if ( w < 0 ) {
 			// No weapon selected and nothing to select
 			if ( start == -1 ) {
@@ -1374,7 +1423,7 @@ void hhPlayer::PrevWeapon( void ) {
 				return;
 			}
 
-			w = MAX_WEAPONS - 1;
+			w = D3W_WeaponOrderStep( spawnArgs, MAX_WEAPONS, -1 );	// d3weapons: was MAX_WEAPONS - 1
 		}
 		// Keep us from an infinite loop if no weapons are valid
 		if ( w == start ) {

@@ -241,4 +241,93 @@ edit("Prey/prey_projectile.cpp",
      "\t}\n"
      "\tconst idEventDef* eventDef = matterEventsCollision.GetPartner( ent, collision->c.material );\n")
 
+# 10. Next/previous weapon (the mouse wheel) step through "weapon_order", the
+#     weapon bar's order (Prey's weapons, then the Doom 3 row as the wheel lists
+#     them), instead of slot number order. Slots the list leaves out follow in
+#     number order.
+edit("Prey/game_player.cpp",
+     "/*\n===============\nhhPlayer::NextWeapon\n===============\n*/\n",
+     "/*\n===============\nD3W_WeaponOrderStep\n\n"
+     "d3weapons: the slot after (dir 1) or before (dir -1) w in \"weapon_order\".\n"
+     "w may be -1 (before the first) or MAX_WEAPONS (after the last); stepping past\n"
+     "either end gives -1 or MAX_WEAPONS.\n"
+     "===============\n*/\n"
+     "static int D3W_WeaponOrderStep( const idDict& args, int w, int dir ) {\n"
+     "\tint order[MAX_WEAPONS];\n"
+     "\tbool listed[MAX_WEAPONS];\n"
+     "\tint count = 0;\n"
+     "\tmemset( listed, 0, sizeof( listed ) );\n"
+     "\tconst char* s = args.GetString( \"weapon_order\" );\n"
+     "\twhile ( count < MAX_WEAPONS ) {\n"
+     "\t\tchar* end;\n"
+     "\t\tlong n = strtol( s, &end, 10 );\n"
+     "\t\tif ( end == s ) {\n"
+     "\t\t\tbreak;\n"
+     "\t\t}\n"
+     "\t\ts = end;\n"
+     "\t\tif ( n >= 0 && n < MAX_WEAPONS && !listed[n] ) {\n"
+     "\t\t\tlisted[n] = true;\n"
+     "\t\t\torder[count++] = (int)n;\n"
+     "\t\t}\n"
+     "\t}\n"
+     "\tfor ( int i = 0; i < MAX_WEAPONS; i++ ) {\n"
+     "\t\tif ( !listed[i] ) {\n"
+     "\t\t\torder[count++] = i;\n"
+     "\t\t}\n"
+     "\t}\n"
+     "\tint p = -1;\n"
+     "\tif ( w >= MAX_WEAPONS ) {\n"
+     "\t\tp = MAX_WEAPONS;\n"
+     "\t} else if ( w >= 0 ) {\n"
+     "\t\tfor ( p = 0; order[p] != w; p++ ) {\n"
+     "\t\t}\n"
+     "\t}\n"
+     "\tp += dir;\n"
+     "\tif ( p < 0 ) {\n"
+     "\t\treturn -1;\n"
+     "\t}\n"
+     "\tif ( p >= MAX_WEAPONS ) {\n"
+     "\t\treturn MAX_WEAPONS;\n"
+     "\t}\n"
+     "\treturn order[p];\n"
+     "}\n\n"
+     "/*\n===============\nhhPlayer::NextWeapon\n===============\n*/\n")
+edit("Prey/game_player.cpp",
+     "\tw = idealWeapon;\n\tstart = w;\n\twhile( 1 ) {\n\t\tw++;\n\t\tif ( w >= MAX_WEAPONS ) {\n"
+     "\t\t\t// No weapon selected and nothing to select\n"
+     "\t\t\tif ( start == -1 ) {\n\t\t\t\tidealWeapon = 0;\n\t\t\t\tcurrentWeapon = 0;\n\t\t\t\treturn;\n\t\t\t}\n"
+     "\t\t\tw = 0;\n\t\t}\n",
+     "\tw = idealWeapon;\n\tstart = w;\n\twhile( 1 ) {\n"
+     "\t\tw = D3W_WeaponOrderStep( spawnArgs, w, 1 );\t// d3weapons: was w++\n"
+     "\t\tif ( w >= MAX_WEAPONS ) {\n"
+     "\t\t\t// No weapon selected and nothing to select\n"
+     "\t\t\tif ( start == -1 ) {\n\t\t\t\tidealWeapon = 0;\n\t\t\t\tcurrentWeapon = 0;\n\t\t\t\treturn;\n\t\t\t}\n"
+     "\t\t\tw = D3W_WeaponOrderStep( spawnArgs, -1, 1 );\t// d3weapons: was 0\n\t\t}\n")
+edit("Prey/game_player.cpp",
+     "\tint w = idealWeapon, start = w;\n\tif (w == -1) {\n\t\tw = MAX_WEAPONS - 1;\n\t}\n"
+     "\twhile( 1 ) {\n\t\tw--;\n\t\tif ( w < 0 ) {\n"
+     "\t\t\t// No weapon selected and nothing to select\n"
+     "\t\t\tif ( start == -1 ) {\n\t\t\t\tidealWeapon = 0;\n\t\t\t\tcurrentWeapon = 0;\n\t\t\t\treturn;\n\t\t\t}\n\n"
+     "\t\t\tw = MAX_WEAPONS - 1;\n\t\t}\n",
+     "\tint w = idealWeapon, start = w;\n\tif (w == -1) {\n\t\tw = MAX_WEAPONS;\t// d3weapons: was MAX_WEAPONS - 1\n\t}\n"
+     "\twhile( 1 ) {\n"
+     "\t\tw = D3W_WeaponOrderStep( spawnArgs, w, -1 );\t// d3weapons: was w--\n"
+     "\t\tif ( w < 0 ) {\n"
+     "\t\t\t// No weapon selected and nothing to select\n"
+     "\t\t\tif ( start == -1 ) {\n\t\t\t\tidealWeapon = 0;\n\t\t\t\tcurrentWeapon = 0;\n\t\t\t\treturn;\n\t\t\t}\n\n"
+     "\t\t\tw = D3W_WeaponOrderStep( spawnArgs, MAX_WEAPONS, -1 );\t// d3weapons: was MAX_WEAPONS - 1\n\t\t}\n")
+
+# 11. A weapon without "def_altFireInfo" (every Doom 3 weapon) has no alt ammo.
+#     HasAltAmmo raised "Unknown fireinfo in decl ''" for one, which the weapon
+#     cycling reached whenever a Doom 3 weapon was out of ammo.
+edit("Prey/game_inventory.cpp",
+     "int hhInventory::HasAltAmmo( const char *weapon_classname ) {\n"
+     "\tint ammoRequired;\n",
+     "int hhInventory::HasAltAmmo( const char *weapon_classname ) {\n"
+     "\tconst idDeclEntityDef *weaponDecl = gameLocal.FindEntityDef( weapon_classname, false );\t// d3weapons\n"
+     "\tif ( weaponDecl && !weaponDecl->dict.GetString( \"def_altFireInfo\" )[0] ) {\n"
+     "\t\treturn 0;\n"
+     "\t}\n"
+     "\tint ammoRequired;\n")
+
 print("done")

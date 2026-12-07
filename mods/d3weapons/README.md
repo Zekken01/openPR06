@@ -24,6 +24,7 @@ Adds all twelve Doom 3 weapons to Prey (openPR06), alongside Prey's own. Assets 
   `_impulse<64+N>` selects weapon slot N directly; the Doom 3 slots are 16-27.
 - The weapon wheel (hold Q) shows Prey's weapons on the inner ring and the Doom 3 weapons on an outer ring. Push the selector further out to reach the outer ring. A number key pressed while the wheel is open steps through that key's weapons.
 - The weapon bar at the top of the HUD, shown when you switch weapons, has a second row for the Doom 3 weapons you hold. The row is in the wheel's order, with each weapon's ammo underneath.
+- The mouse wheel (next/previous weapon) steps through the weapon bar's order: Prey's row, then the Doom 3 row.
 - Reload is `_impulse13`.
 - Bullets leave Doom 3's impacts: bullet holes, smoke and sparks, wounds, blood splats and impact sounds.
 - Hand grenades: tap fire for a quick throw, or hold it to wind up and release to throw. They bounce, then explode after 3 seconds, or at once on hitting a player. The blast leaves a scorch mark and throws shrapnel.

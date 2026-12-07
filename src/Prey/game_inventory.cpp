@@ -486,6 +486,10 @@ HUMANHEAD bjk
 ===============
 */
 int hhInventory::HasAltAmmo( const char *weapon_classname ) {
+	const idDeclEntityDef *weaponDecl = gameLocal.FindEntityDef( weapon_classname, false );	// d3weapons
+	if ( weaponDecl && !weaponDecl->dict.GetString( "def_altFireInfo" )[0] ) {
+		return 0;
+	}
 	int ammoRequired;
 	ammo_t ammo_i = AltAmmoIndexForWeaponClass( weapon_classname, &ammoRequired );
 	return HasAmmo( ammo_i, ammoRequired );
