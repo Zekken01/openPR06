@@ -24,6 +24,16 @@
 // d3wHellPortalSeal is an invisible wall ("mins", "maxs") that keeps the player
 // and the monsters in the arena.
 //
+// An arena's guis run functions of its Doom 3 map's script (mc_underground's
+// crane), which the build puts in a script of the trip's own,
+// script/d3w_hellportals/<trip>.script, with what the map's start-up does to
+// their entities as d3w_hellportal_setup_<trip>. Prey compiles its program
+// once, at start, and every save holds that program's checksum: a script
+// included there would make every earlier save start its map over. So the
+// trip's script is compiled here when its host map loads, as a level's own
+// script is, and saves made since list it with the level's script. The setup
+// runs when the trip spawns, and after a save from before the script loads.
+//
 // Copied into src/Prey by game/patch_game.py.
 
 #include "../idlib/precompiled.h"
@@ -33,6 +43,57 @@
 
 static const int	D3W_CLOSE_BEHIND_MS = 1500;		// how long the gate stays open once the player is through
 static const int	D3W_CLOSE_EXIT_MS = 1000;			// how long the exit stays open once the player is back
+
+/*
+===============================================================================
+
+	The arenas' gui scripts (hellportals.py)
+
+===============================================================================
+*/
+
+// Whether this program has a trip's gui script: the build marks each with a function.
+static bool D3W_HellPortalHasScript( const char *trip ) {
+	return gameLocal.program.FindFunction( idStr( "d3w_hellportal_scripts_" ) + trip ) != NULL;
+}
+
+// Compiles the gui script of each trip in this map that this program lacks.
+// Also when a gui runs a function the game doesn't have (Entity.cpp).
+void D3W_HellPortalScripts( void ) {
+	idMapFile *mapFile = gameLocal.GetLevelMap();
+	if ( gameLocal.isMultiplayer || mapFile == NULL ) {
+		return;
+	}
+	for ( int i = 1; i < mapFile->GetNumEntities(); i++ ) {
+		const idDict &trip = mapFile->GetEntity( i )->epairs;
+		if ( idStr::Icmp( trip.GetString( "classname" ), "d3w_hellportal" ) != 0 ) {
+			continue;
+		}
+		const char *name = trip.GetString( "trip" );
+		if ( name[0] == '\0' || D3W_HellPortalHasScript( name ) ) {
+			continue;
+		}
+		const idStr path = idStr( "script/d3w_hellportals/" ) + name + ".script";
+		if ( fileSystem->ReadFile( path, NULL, NULL ) <= 0 ) {
+			continue;
+		}
+		gameLocal.program.CompileFile( path );
+		// an entity points a script's $name at itself when it spawns, and these
+		// came after the arena's: point them now, as the console's "script" does
+		for ( idEntity *ent = gameLocal.spawnedEntities.Next(); ent != NULL; ent = ent->spawnNode.Next() ) {
+			gameLocal.program.SetEntity( ent->name, ent );
+		}
+	}
+}
+
+// Sets a trip's arena up as its Doom 3 map's start-up does, if its script has a setup.
+static void D3W_HellPortalSetup( const char *trip ) {
+	const function_t *func = gameLocal.program.FindFunction( idStr( "d3w_hellportal_setup_" ) + trip );
+	if ( func != NULL ) {
+		idThread *thread = new idThread( func );
+		thread->DelayedStart( 0 );
+	}
+}
 
 // the local player, if there in body: alive, not spirit- or deathwalking
 static idPlayer *D3W_BodilyPlayer( void ) {
@@ -109,6 +170,10 @@ void d3wHellPortalTrip::Spawn( void ) {
 	}
 	GetPhysics()->SetContents( 0 );
 	BecomeActive( TH_THINK );
+
+	// a new arena: its gui script, and its start-up
+	D3W_HellPortalScripts();
+	D3W_HellPortalSetup( spawnArgs.GetString( "trip" ) );
 }
 
 void d3wHellPortalTrip::Save( idSaveGame *savefile ) const {
@@ -354,12 +419,24 @@ bool D3W_HellPortalBaked( void ) {
 // After a save loads: a save made before a trip was baked into its map has
 // none of the trip's entities, so they are spawned from the map. A save that
 // has the trip keeps it as it was: what it lacks was used up (a pickup, a
-// demon burnt away).
+// demon burnt away). A save whose program lacks the trip's gui script gets
+// it, and its arena the setup it never had.
 void D3W_HellPortalAfterLoad( void ) {
 	idMapFile *mapFile = gameLocal.GetLevelMap();
 	if ( gameLocal.isMultiplayer || mapFile == NULL ) {
 		return;
 	}
+	// the trips whose gui script this save's program lacks: it was written by
+	// an earlier build, or before the script was compiled
+	idStrList unscripted;
+	for ( int i = 1; i < mapFile->GetNumEntities(); i++ ) {
+		const idDict &trip = mapFile->GetEntity( i )->epairs;
+		if ( idStr::Icmp( trip.GetString( "classname" ), "d3w_hellportal" ) == 0 && !D3W_HellPortalHasScript( trip.GetString( "trip" ) ) ) {
+			unscripted.Append( trip.GetString( "trip" ) );
+		}
+	}
+	D3W_HellPortalScripts();
+
 	int spawned = 0;
 	for ( int i = 1; i < mapFile->GetNumEntities(); i++ ) {
 		const idDict &trip = mapFile->GetEntity( i )->epairs;
@@ -368,6 +445,10 @@ void D3W_HellPortalAfterLoad( void ) {
 		}
 		const char *tripName = trip.GetString( "name" );
 		if ( gameLocal.FindEntity( tripName ) != NULL ) {
+			// its arena is as the save has it, but never set up
+			if ( unscripted.FindIndex( trip.GetString( "trip" ) ) >= 0 ) {
+				D3W_HellPortalSetup( trip.GetString( "trip" ) );
+			}
 			continue;
 		}
 		// the trip and every entity named after it (tripName_*)

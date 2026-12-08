@@ -3893,6 +3893,8 @@ void idEntity::TriggerGuis( void ) {
 idEntity::HandleGuiCommands
 ================
 */
+void D3W_HellPortalScripts( void );	// d3weapons: d3w_hellportal.cpp
+
 bool idEntity::HandleGuiCommands( idEntity *entityGui, const char *cmds ) {
 	idEntity *targetEnt;
 	bool ret = false;
@@ -3958,7 +3960,13 @@ bool idEntity::HandleGuiCommands( idEntity *entityGui, const char *cmds ) {
 					}
 					const function_t *func = gameLocal.program.FindFunction( token2 );
 					if ( !func ) {
-						gameLocal.Error( "Can't find function '%s' for gui in entity '%s'", token2.c_str(), entityGui->name.c_str() );
+						// d3weapons: a hell portal arena's gui, before its trip's script was compiled
+						D3W_HellPortalScripts();
+						func = gameLocal.program.FindFunction( token2 );
+					}
+					if ( !func ) {
+						// d3weapons: was an error, which stopped the game
+						gameLocal.Warning( "Can't find function '%s' for gui in entity '%s'", token2.c_str(), entityGui->name.c_str() );
 					} else {
 						idThread *thread = new idThread( func );
 						thread->DelayedStart( 0 );

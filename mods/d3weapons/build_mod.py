@@ -1333,6 +1333,9 @@ def main():
     code_files["script/prey_main.script"] = main_script.encode("latin-1")
 
     # 6. hell portals: Doom 3's singleplayer maps as arenas (hellportals.py)
+    # The arenas' gui scripts aren't included from prey_main.script: the game
+    # module compiles a trip's when its host map loads, so the program every
+    # save checks stays the same.
     trip_files, trip_code, report = hellportals.import_hellportals(r, d3, mi, CONTENT / "hellportals.json")
     r.files.update(trip_files)
     code_files.update(trip_code)

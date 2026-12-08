@@ -590,6 +590,7 @@ D3W_COMPATIBLE_SAVE_STAMPS = (
     ("cbc11db6ecc490c0754d8d054047630a6ffd83b60ce65b0a9308face6629722f", 397),	# before section 30
     ("c3005288a164a00cc9881614d9484edcc314853903a9ff834be27e660b93de6d", 397),	# before section 31
     ("0c282e335dd73a63f36cda2b279661a579310be5999adbb79dfcb7cd11e7d870", 397),	# before section 32
+    ("6d377bdd2c75eb871d44f8a07360f8e1901cc9609697bbdb15a693c8b8f6d244", 398),	# before section 33
 )
 D3W_STAMP_LIST = ("\tstatic const char *d3wCompatibleStamps[] = {\n"
                   + "".join(f"\t\t\"{s}\",\n" for s, _ in D3W_COMPATIBLE_SAVE_STAMPS) +
@@ -1209,5 +1210,32 @@ edit("game/Game_local.cpp",
      "\tD3W_HellPortalAfterLoad();\n"
      "\n"
      "\tgamestate = GAMESTATE_ACTIVE;\n\n\tplayTimeStart = gameLocal.time; // HUMANHEAD mdl:  Start new session\n")
+
+# 33. A hell portal arena's guis run Doom 3 map script functions, from a
+#     script of the trip's own that d3w_hellportal.cpp compiles when the host
+#     map loads (hellportals.py gui_scripts). A gui that runs a function the
+#     game doesn't have stopped the game ("Can't find function"); it compiles
+#     the map's trip scripts if they aren't yet, and failing that warns and
+#     does nothing. Section 21 lists the build before it.
+edit("game/Entity.cpp",
+     "bool idEntity::HandleGuiCommands( idEntity *entityGui, const char *cmds ) {\n",
+     "void D3W_HellPortalScripts( void );\t// d3weapons: d3w_hellportal.cpp\n"
+     "\n"
+     "bool idEntity::HandleGuiCommands( idEntity *entityGui, const char *cmds ) {\n")
+edit("game/Entity.cpp",
+     "\t\t\t\t\tconst function_t *func = gameLocal.program.FindFunction( token2 );\n"
+     "\t\t\t\t\tif ( !func ) {\n"
+     "\t\t\t\t\t\tgameLocal.Error( \"Can't find function '%s' for gui in entity '%s'\", token2.c_str(), entityGui->name.c_str() );\n"
+     "\t\t\t\t\t} else {\n",
+     "\t\t\t\t\tconst function_t *func = gameLocal.program.FindFunction( token2 );\n"
+     "\t\t\t\t\tif ( !func ) {\n"
+     "\t\t\t\t\t\t// d3weapons: a hell portal arena's gui, before its trip's script was compiled\n"
+     "\t\t\t\t\t\tD3W_HellPortalScripts();\n"
+     "\t\t\t\t\t\tfunc = gameLocal.program.FindFunction( token2 );\n"
+     "\t\t\t\t\t}\n"
+     "\t\t\t\t\tif ( !func ) {\n"
+     "\t\t\t\t\t\t// d3weapons: was an error, which stopped the game\n"
+     "\t\t\t\t\t\tgameLocal.Warning( \"Can't find function '%s' for gui in entity '%s'\", token2.c_str(), entityGui->name.c_str() );\n"
+     "\t\t\t\t\t} else {\n")
 
 print("done")

@@ -18,7 +18,10 @@ The arena is cut down from the Doom 3 map:
   unlocked: the story that opened it is gone.
 - Map scripts, cinematics, characters, PDAs and level changes are left out,
   and so is every "call" of a script function. So is the Doom 3 map's
-  worldspawn: the level is the Prey map.
+  worldspawn: the level is the Prey map. Kept from the map's script are the
+  functions the arena's guis run (a crane's panels) and what the map's
+  start-up does to their entities (gui_scripts), in a script of the trip's
+  own that the game module compiles.
 - Every entity's name gets the trip's prefix (d3w_hp_<trip>_), and every key
   naming another kept entity follows.
 
@@ -84,6 +87,17 @@ PLAYER_HEIGHT = 74.0
 OBSTACLES = ("moveable_", "func_static", "func_door", "func_mover", "func_rotating", "func_pendulum",
              "func_bobbing", "func_elevator", "func_plat")
 PROP_EXTENT = 24.0         # a model prop's half width, its model's bounds unknown here
+# the scripts the arenas' guis run (gui_scripts). The game module compiles a
+# trip's when its host map loads, as a level's own script is compiled: they
+# aren't part of the program Prey compiles at start, whose checksum every save holds.
+GUI_SCRIPT = "script/d3w_hellportals/{}.script"   # the trip's name
+GUI_SCRIPT_MARKER = "d3w_hellportal_scripts_"   # + the trip's name: the game module's sign that it is compiled
+SETUP_FUNCTION = "d3w_hellportal_setup_"         # + the trip's name: its arena's start-up
+GUI_RUNSCRIPT_RE = re.compile(r'(?i)\brunScript\s+"([^"]*)"')
+EVENT_STATEMENT_RE = re.compile(r"\$(\w+)\s*\.\s*(\w+)\s*\((.*)\)\s*;", re.S)
+FUNCTION_RE = re.compile(r"[A-Za-z_]\w*(::[A-Za-z_]\w*)*")
+# entities a map script names that every level has
+SCRIPT_ENTITIES = {"null_entity", "player1", "world"}
 
 
 def vec(v):
@@ -314,6 +328,134 @@ def map_entity(kvs):
     return "{\n" + "".join(f'"{k}" "{v}"\n' for k, v in kvs) + "}\n"
 
 
+# -- the map scripts' gui functions ------------------------------------------------------
+SCRIPT_TYPES = r"(?:void|float|entity|vector|string|boolean|object)"
+SCRIPT_WORDS = {"if", "else", "while", "for", "do", "return", "thread", "int", "sizeof", "waitFor",
+                "void", "float", "entity", "vector", "string", "boolean", "object"}
+SCRIPT_BUILTINS = {"break", "continue", "sys"}     # names every script has without declaring them
+DEFAULT_DEFS = "script/doom_defs.script"           # every compile includes it first (Script_Compiler.cpp)
+DEFINE_RE = re.compile(r"(?m)^[ \t]*#define[ \t]+(\w+)[ \t]+(\S[^\n]*?)[ \t]*$")
+NAME_RE = re.compile(r"\b[A-Za-z_]\w*\b")
+LITERAL_RE = re.compile(r"\"[^\"\n]*\"|'[^'\n]*'")
+
+
+def strip_script_comments(text):
+    """A script's text without its comments (strings kept)."""
+    out = []
+    i, n = 0, len(text)
+    while i < n:
+        c = text[i]
+        if c == '"':
+            j = i + 1
+            while j < n and text[j] != '"' and text[j] != "\n":
+                j += 2 if text[j] == "\\" else 1
+            out.append(text[i:j + 1])
+            i = j + 1
+        elif text.startswith("//", i):
+            j = text.find("\n", i)
+            i = n if j < 0 else j
+        elif text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            out.append(" ")
+            i = n if j < 0 else j + 2
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
+def block_end(text, opening):
+    """The index past the brace that closes the one at text[opening]."""
+    depth = 0
+    for j in range(opening, len(text)):
+        if text[j] == "{":
+            depth += 1
+        elif text[j] == "}":
+            depth -= 1
+            if depth == 0:
+                return j + 1
+    raise ValueError("unbalanced braces")
+
+
+def script_namespace(text, space):
+    """({function: its definition}, [top-level declaration statements]) of a script's namespace."""
+    m = re.search(r"\bnamespace\s+" + re.escape(space) + r"\s*\{", text, re.I)
+    if not m:
+        return {}, []
+    body = text[m.end():block_end(text, m.end() - 1) - 1]
+    body = re.sub(r"(?m)^[ \t]*#[^\n]*", "", body)  # #defines (script_defines)
+    funcs, decls = {}, []
+    pos = 0
+    head_re = re.compile(r"\s*" + SCRIPT_TYPES + r"\s+(\w+)\s*\(([^)]*)\)\s*([{;])")
+    while pos < len(body):
+        h = head_re.match(body, pos)
+        if h:
+            if h.group(3) == "{":
+                end = block_end(body, h.end() - 1)
+                funcs[h.group(1)] = body[h.start():end].strip()
+                pos = end
+            else:
+                pos = h.end()  # a prototype
+            continue
+        semi = body.find(";", pos)
+        brace = body.find("{", pos)
+        if semi < 0:
+            break
+        if 0 <= brace < semi:  # something else with a body (a nested namespace, an object): skip it
+            pos = block_end(body, brace)
+            continue
+        stmt = body[pos:semi + 1].strip()
+        if stmt:
+            decls.append(stmt)
+        pos = semi + 1
+    return funcs, decls
+
+
+def script_defines(text):
+    """{name: value} of a script's #defines without parameters."""
+    return dict(DEFINE_RE.findall(text))
+
+
+def declared_names(decl):
+    """The names a declaration statement ("float a, b = 1;") declares."""
+    m = re.match(SCRIPT_TYPES + r"\s+(.*);$", decl.strip(), re.S)
+    return [n.group(1) for part in (m.group(1).split(",") if m else []) for n in [re.match(r"\s*(\w+)", part)] if n]
+
+
+def free_names(body):
+    """The names a function's body uses and doesn't declare: globals, defines, functions."""
+    text = LITERAL_RE.sub(" ", body)
+    text = re.sub(r"\$\w+|\.\s*\w+|\w+(?:::\w+)+", " ", text)
+    declared = set(re.findall(r"\b" + SCRIPT_TYPES + r"\s+(\w+)", text))
+    for m in re.finditer(r"\b" + SCRIPT_TYPES + r"\s+([^;(){}]*);", text):
+        declared |= set(re.findall(r"(?:^|,)\s*(\w+)", m.group(1)))
+    out = set()
+    for n in set(NAME_RE.findall(text)) - declared - SCRIPT_WORDS - SCRIPT_BUILTINS:
+        base = re.fullmatch(r"(\w+)_[xyz]", n)
+        if not (base and base.group(1) in declared):  # not a vector's component
+            out.add(n)
+    return out
+
+
+def body_statements(definition):
+    """The simple statements of a function's body, in order; compound ones (if, while) are left out."""
+    body = definition[definition.index("{") + 1:definition.rindex("}")]
+    out, pos = [], 0
+    while pos < len(body):
+        semi = body.find(";", pos)
+        brace = body.find("{", pos)
+        if semi < 0:
+            break
+        if 0 <= brace < semi:
+            pos = block_end(body, brace)
+            continue
+        stmt = body[pos:semi + 1].strip()
+        if stmt:
+            out.append(stmt)
+        pos = semi + 1
+    return out
+
+
 class TripImporter:
     def __init__(self, r, d3, mi, trips):
         self.r = r
@@ -322,6 +464,8 @@ class TripImporter:
         self.trips = trips
         self.monsters = {m.lower() for m in monsters.MONSTERS}
         self.report = []
+        self.functions = {}  # {(trip, script function an arena gui runs): an entity running it}
+        self.arenas = {}  # {map script namespace: {"prefix", "kept": entity names}}
 
     # -- entity rules ------------------------------------------------------------------
     def is_item(self, cls, keys):
@@ -440,6 +584,7 @@ class TripImporter:
                 if keys.get("locked", "0") not in ("", "0"):
                     add.append(("locked", "0"))
 
+        self.gui_functions(keys, ctx)
         drop_keys.update(k for k, _ in add)
         out = []
         cls_idx = None
@@ -460,6 +605,263 @@ class TripImporter:
                 indent = KV_RE.match(line).group(1)
                 out += [f'{indent}"{k}" "{v}"' for k, v in add]
         return "\n".join(out)
+
+    def gui_functions(self, keys, ctx):
+        """Note the script functions a kept entity's guis can run.
+
+        A gui's runScript names a function itself or reads it from a gui_parm
+        key ("gui::gui_parm8"); the game stops on one the script doesn't hold
+        (idEntity::HandleGuiCommands), and the map's own script is left out.
+        The arena's remote crane panel in mc_underground runs
+        map_mc_underground::crane_main_left.
+        """
+        for k, path in keys.items():
+            if not re.fullmatch(r"gui\d*", k):
+                continue
+            src = path.replace("\\", "/").lower()
+            if not self.d3.has(src):
+                continue
+            for m in GUI_RUNSCRIPT_RE.finditer(self.d3.read(src).decode("latin-1")):
+                target = m.group(1).strip()
+                parm = re.fullmatch(r"(?i)gui::(gui_\w+)", target)
+                if parm:
+                    target = keys.get(parm.group(1).lower(), "").strip()
+                if target.lower().startswith("#str_"):
+                    # Doom 3's string tables took in some function names (mc_underground's
+                    # crane), and the map import writes the text in their place
+                    target = self.r.d3_string(target).strip()
+                if FUNCTION_RE.fullmatch(target):
+                    ctx["functions"].setdefault((ctx["trip"], target), keys.get("name", ""))
+
+    def prey_script_symbols(self):
+        """(functions, events, global names, {default define: value}) of Prey's scripts."""
+        texts = {p.lower(): strip_script_comments(self.read_text(self.r.prey, p)) for p in self.r.prey.names()
+                 if p.lower().startswith("script/") and p.lower().endswith(".script")}
+        text = "\n".join(texts.values())
+        top, depth = [], 0
+        for piece in re.split(r"([{}])", re.sub(r"(?m)^[ \t]*#[^\n]*", "", text)):
+            if piece == "{":
+                depth += 1
+            elif piece == "}":
+                depth -= 1
+            elif depth == 0:
+                top.append(piece)
+        names = {n for stmt in re.findall(r"[^;]*;", "".join(top)) for n in declared_names(stmt)}
+        return (set(re.findall(r"\b" + SCRIPT_TYPES + r"\s+(\w+)\s*\(", text)),
+                set(re.findall(r"\bscriptEvent\s+\w+\s+(\w+)\s*\(", text)),
+                names, script_defines(texts.get(DEFAULT_DEFS, "")))
+
+    def name_defines(self, names, known, prey, defines, wanted):
+        """None if a script can use these names, its defines added to wanted; or the first it can't.
+
+        known: the map script's globals and functions; defines: Doom 3's, the
+        map script's over doom_defs.script. A Doom 3 define Prey's
+        doom_defs.script lacks, or has with another value, goes in wanted.
+        """
+        prey_funcs, _, prey_names, prey_defines = prey
+        todo = list(names)
+        while todo:
+            n = todo.pop()
+            base = re.fullmatch(r"(\w+)_[xyz]", n)
+            if n in wanted or n in known or (base and base.group(1) in known | prey_names):
+                continue
+            if n in defines and prey_defines.get(n) != defines[n]:
+                wanted[n] = defines[n]
+                todo += NAME_RE.findall(LITERAL_RE.sub(" ", defines[n]))
+                continue
+            if n not in prey_defines and n not in prey_names and n not in prey_funcs:
+                return n
+        return None
+
+    @staticmethod
+    def define_lines(wanted, prey):
+        """The #defines a ported script needs, over Prey's own where they differ."""
+        return [(f"#undef {n}\n" if n in prey[3] else "") + f"#define {n} {v}" for n, v in sorted(wanted.items())]
+
+    def port_function(self, space, func, prey, parsed, defines):
+        """([functions], [declarations]) func needs from its Doom 3 map script, or (None, why)."""
+        prey_funcs, prey_events = prey[:2]
+        arena = self.arenas.get(space.lower())
+        if arena is None:
+            return None, "no arena of that map"
+        funcs, decls = parsed
+        need, todo = [], [func]
+        while todo:
+            f = todo.pop()
+            if f in need:
+                continue
+            if f not in funcs:
+                return None, f"{f} is not in the map script"
+            need.append(f)
+            body = funcs[f]
+            for c in re.findall(r"(?<![.\w$])(\w+)\s*\(", body):
+                if c in funcs:
+                    todo.append(c)
+                elif c not in SCRIPT_WORDS and c not in prey_funcs:
+                    return None, f"{f} calls {c}, which Prey's scripts don't have"
+            for ev in re.findall(r"\.\s*(\w+)\s*\(", body):
+                if ev not in prey_events:
+                    return None, f"{f} uses the event {ev}, which Prey doesn't have"
+            for e in re.findall(r"\$(\w+)", body):
+                if e.lower() not in arena["kept"] and e.lower() not in SCRIPT_ENTITIES:
+                    return None, f"{f} uses {e}, which the arena leaves out"
+        known = set(funcs) | {n for d in decls for n in declared_names(d)}
+        wanted = {}
+        for f in need:
+            unknown = self.name_defines(free_names(funcs[f]), known, prey, defines, wanted)
+            if unknown:
+                return None, f"{f} uses {unknown}, which Prey's scripts don't have"
+        used = "\n".join(funcs[f] for f in need)
+        out_decls = [d for d in decls
+                     if any(re.search(r"\b" + re.escape(n) + r"\b", used) for n in declared_names(d))]
+        return [f for f in funcs if f in need], self.define_lines(wanted, prey) + out_decls
+
+    def rename_into_arena(self, text, arena):
+        """A map script's text with the arena's entity names: $name, and "name" strings."""
+        kept, prefix = arena["kept"], arena["prefix"]
+        text = re.sub(r"\$(\w+)", lambda m: "$" + (prefix + m.group(1) if m.group(1).lower() in kept else m.group(1)),
+                      text)
+        return re.sub(r'"([^"\n]*)"', lambda m: '"' + (prefix + m.group(1) if m.group(1).lower() in kept
+                                                         else m.group(1)) + '"', text)
+
+    def arena_setup(self, space, parsed, ported, prey, defines):
+        """([statements], [declarations]) of a map's start-up that set up what ported functions use.
+
+        A Doom 3 map's main() and the functions it calls in turn (not as
+        threads) set its entities up before the player sees them: mc_underground
+        swings its crane away and binds the carrier to it, which its crane
+        functions count on. Kept are the simple statements there that call an
+        event on an entity the ported functions use, or that pass one to an
+        event of another entity (binding it), which then counts too; only those
+        whose entities the arena keeps, and whose other names are the map
+        script's globals.
+        """
+        funcs, decls = parsed
+        prey_events = prey[1]
+        arena = self.arenas[space.lower()]
+        order, todo = [], ["main"]
+        while todo:
+            f = todo.pop(0)
+            if f in order or f not in funcs:
+                continue
+            order.append(f)
+            calls = [m.group(1) for s in body_statements(funcs[f])
+                     for m in [re.fullmatch(r"(\w+)\s*\(\s*\)\s*;", s)] if m and m.group(1) in funcs]
+            todo = calls + todo
+        globals_ = {}
+        for d in decls:
+            m = re.match(SCRIPT_TYPES + r"\s+(.*);$", d, re.S)
+            for part in (m.group(1).split(",") if m else []):
+                n = re.match(r"\s*(\w+)", part)
+                if n:
+                    globals_[n.group(1)] = d
+        used = {e.lower() for f in ported for e in re.findall(r"\$(\w+)", funcs[f])}
+        stmts = [s for f in order for s in body_statements(funcs[f])]
+        keep = [False] * len(stmts)
+        wanted = {}
+        grew = True
+        while grew:
+            grew = False
+            for i, s in enumerate(stmts):
+                m = EVENT_STATEMENT_RE.fullmatch(s)
+                if keep[i] or not m or m.group(2) not in prey_events:
+                    continue
+                names = {e.lower() for e in re.findall(r"\$(\w+)", s)}
+                if not names <= arena["kept"] | SCRIPT_ENTITIES:
+                    continue
+                bare = re.sub(r"\$\w+", " ", LITERAL_RE.sub(" ", m.group(3)))
+                more = dict(wanted)
+                if self.name_defines(set(NAME_RE.findall(bare)), set(globals_) | set(funcs), prey, defines, more):
+                    continue
+                target = m.group(1).lower()
+                if target not in used and not names & used:
+                    continue
+                keep[i] = grew = True
+                used |= names
+                wanted = more
+        kept = [s for i, s in enumerate(stmts) if keep[i]]
+        text = "\n".join(kept)
+        needed = [d for d in decls if d in {globals_[w] for w in globals_ if re.search(r"\b" + w + r"\b", text)}]
+        return kept, self.define_lines(wanted, prey) + needed
+
+    def gui_scripts(self, functions):
+        """The scripts the arenas' guis run: each function a gui runs and Prey's scripts don't have.
+
+        A function of an arena's Doom 3 map script (map_<map>::) comes from that
+        script with every function and global it uses, its entities renamed
+        into the arena; a door's or a lift's panel works as in Doom 3 (the remote
+        crane in mc_underground). What the map's start-up does to the entities
+        those functions use (arena_setup) is the arena's setup function,
+        d3w_hellportal_setup_<trip>, which the game module runs when the arena
+        spawns. A function that needs what the arena leaves out, or that isn't
+        in its map's script, is left out: the game module warns when a gui
+        runs a function it doesn't have.
+
+        One script per trip, which the game module compiles when the trip's
+        host map loads: a change to one trip's script restarts only the saves
+        made in its host map.
+
+        Returns ({trip: text}, [ported], [(left out, why)], {trip: [setup statements]}).
+        """
+        prey = self.prey_script_symbols()
+        prey_funcs = prey[0]
+        d3_defines = script_defines(strip_script_comments(self.read_text(self.d3, DEFAULT_DEFS)))
+        trips = {}
+        for trip, name in sorted(functions):
+            *path, func = name.split("::")
+            if not path and func in prey_funcs:
+                continue  # Prey's own function of that name runs
+            trips.setdefault(trip, {}).setdefault("::".join(path), []).append(func)
+        texts, ported, stubbed, setups = {}, [], [], {}
+        for trip, spaces in sorted(trips.items()):
+            blocks, wrappers = [], []
+            for space, wanted in sorted(spaces.items()):
+                defs, decls, done = [], [], set()
+                src = f"script/{space}.script"
+                arena = self.arenas.get(space.lower())
+                parsed, defines = None, d3_defines
+                if space and self.d3.has(src) and arena and arena["trip"] == trip:
+                    script = strip_script_comments(self.read_text(self.d3, src))
+                    parsed = script_namespace(script, space)
+                    defines = {**d3_defines, **script_defines(script)}
+                for func in wanted:
+                    result, info = (self.port_function(space, func, prey, parsed, defines)
+                                   if parsed else (None, "not this arena's map script"))
+                    if result is None:
+                        stubbed.append((trip, f"{space}::{func}" if space else func, info))
+                        continue
+                    ported.append((trip, f"{space}::{func}"))
+                    for f in result:
+                        if f not in done:
+                            done.add(f)
+                            defs.append(f)
+                    decls += [d for d in info if d not in decls]
+                if not defs:
+                    continue
+                funcs = parsed[0]
+                setup, setup_decls = self.arena_setup(space, parsed, defs, prey, defines)
+                decls += [d for d in setup_decls if d not in decls]
+                prototypes = [funcs[f][:funcs[f].index("{")].strip() + ";" for f in defs]
+                body = decls + prototypes + [funcs[f] for f in funcs if f in done]
+                if setup:
+                    setups[trip] = setup
+                    body.append("void d3w_setup() {\n" + "".join(f"\t{s}\n" for s in setup) + "}")
+                    wrappers.append(f"void {SETUP_FUNCTION}{trip}() {{\n\t{space}::d3w_setup();\n}}")
+                text = self.rename_into_arena("\n".join(body), arena)
+                for part in reversed(space.split("::")):
+                    text = f"namespace {part} {{\n{text}\n}}"
+                blocks.append(text)
+            if not blocks:
+                continue
+            texts[trip] = (
+                f"// d3weapons: the Doom 3 map script functions the guis of hell portal {trip}'s arena\n"
+                "// run (hellportals.py), from its map's script with the arena's entity names, and\n"
+                "// what the map's start-up does to the entities they use. The arena leaves the\n"
+                "// rest of its map's script out. The game module compiles this file when the\n"
+                f"// trip's host map loads, and runs {SETUP_FUNCTION}{trip} when the trip spawns.\n"
+                f"void {GUI_SCRIPT_MARKER}{trip}() {{}}\n\n"
+                + "\n\n".join(blocks + wrappers) + "\n")
+        return texts, ported, stubbed, setups
 
     def obstacles(self, text, proc):
         """[(mins, maxs)] of the Doom 3 map's props, for the exit to keep out of."""
@@ -607,10 +1009,15 @@ class TripImporter:
                        "weapons": set(allowed), "dropped": {}, "locked": [], "seals": arena.seals(),
                        "start": trip.get("start") or arena.start(origins[0]),
                        "exit": trip.get("exit") or arena.exit(origins[0], self.obstacles(text, proc)),
-                       "trip_name": PREFIX + name, "prefix": prefix, "split": split}
+                       "trip": name, "trip_name": PREFIX + name, "prefix": prefix, "split": split,
+                       "functions": self.functions}
             except SystemExit as e:
                 raise SystemExit(f"hell portal {name}: " + str(e).split(": ", 1)[-1]) from None
             cut = self.mi.rewrite_map(self.cut(text, ctx), trip["d3_map"], proc)
+            self.arenas["map_" + trip["d3_map"].lower()] = {
+                "prefix": prefix, "trip": name,
+                "kept": {v.lower() for s, e in entity_blocks(cut) for k, v in entity_keys(cut[s:e])
+                         if k.lower() == "name"}}
             missing = set(pickups) - ctx["found"]
             if missing:
                 raise SystemExit(f"hell portal {name}: pickups left out: {', '.join(sorted(missing))}")
@@ -636,10 +1043,23 @@ class TripImporter:
                 self.report.append(f"hell portal {name}: locked doors " + ", ".join(ctx["locked"]))
         return files
 
+    def gui_script_files(self):
+        """{code path: bytes}: the arenas' gui scripts, which the game module compiles (GUI_SCRIPT)."""
+        texts, ported, stubbed, setups = self.gui_scripts(self.functions)
+        if ported:
+            self.report.append("hell portals: gui script functions from the map scripts: " + ", ".join(
+                f"{f} ({self.functions[trip, f]})" for trip, f in ported))
+        for trip, f, why in stubbed:
+            self.report.append(f"hell portal {trip}: gui script function {f} ({self.functions[trip, f]}) "
+                               f"left out, the gui does nothing: {why}")
+        for trip, setup in sorted(setups.items()):
+            self.report.append(f"hell portal {trip}: set up as the map's start-up does: " + ", ".join(
+                "{}.{}".format(*EVENT_STATEMENT_RE.fullmatch(s).group(1, 2)) for s in setup))
+        return {GUI_SCRIPT.format(trip): text.encode("latin-1") for trip, text in texts.items()}
 
 def import_hellportals(r, d3, mi, path):
     """Returns ({asset path: bytes}, {code path: bytes}, report lines)."""
     trips = json.loads(path.read_text())["trips"]
     ti = TripImporter(r, d3, mi, trips)
     files = ti.import_trips()
-    return files, {}, ti.report
+    return files, ti.gui_script_files(), ti.report
