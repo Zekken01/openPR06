@@ -2221,6 +2221,75 @@ static bool R_BC7LevelsAreRXGBNormalMap( const byte *fileBuffer, int fileSize, c
 	return R_RGBAIsRXGBNormalMap( rgba.Ptr(), paddedWidth, paddedHeight );
 }
 
+/*
+=============
+R_DXTBlackenGreenTintedBlack
+
+DXT colour endpoints are 5:6:5, so green has one bit more than red and blue,
+and an encoder that rounds a dark grey such as (2,2,2) can land on (0,1,0):
+(0,4,0) once decoded, a green the source never had. Retail Prey's
+dds/textures/particles/fire_strip.dds uses that endpoint in a third of its
+blocks. One such texel is invisible, but an additive effect stacks dozens of
+sprites, and the RGBA16F scene target keeps every fraction an 8-bit
+framebuffer rounded away, so their black surrounds add up to a green haze
+(the fire in lotaa). This writes that endpoint as black.
+
+A DXT1 block picks its mode from its endpoint order (c0 > c1: four colours,
+otherwise three and transparent black), so a block whose order the change
+would flip gets its endpoints swapped and its indices remapped, and a
+four-colour block left with two black endpoints puts every texel on c0.
+DXT5 colour blocks are always four-colour: only their endpoints change.
+blocks points at one mip level of size bytes.
+=============
+*/
+static void R_DXTBlackenGreenTintedBlack( byte *blocks, int size, bool dxt1 ) {
+	const int GREEN_TINTED_BLACK = 0x0020;	// red 0, green 1, blue 0
+	const int blockBytes = dxt1 ? 8 : 16;
+	const int colorOffset = dxt1 ? 0 : 8;	// DXT5 keeps alpha in the first half
+	for ( int offset = 0; offset + blockBytes <= size; offset += blockBytes ) {
+		byte *block = blocks + offset + colorOffset;
+		const int c0 = block[0] | ( block[1] << 8 );
+		const int c1 = block[2] | ( block[3] << 8 );
+		int n0 = c0 == GREEN_TINTED_BLACK ? 0 : c0;
+		int n1 = c1 == GREEN_TINTED_BLACK ? 0 : c1;
+		if ( n0 == c0 && n1 == c1 ) {
+			continue;
+		}
+		if ( dxt1 ) {
+			unsigned int indices = block[4] | ( block[5] << 8 ) | ( block[6] << 16 ) | ( (unsigned int)block[7] << 24 );
+			if ( c0 > c1 ) {
+				// four colours: keep n0 > n1
+				if ( n0 == n1 ) {
+					indices = 0;	// every colour of the block is black now
+				} else if ( n0 < n1 ) {
+					const int swap = n0; n0 = n1; n1 = swap;
+					indices ^= 0x55555555u;	// 0 <-> 1, 2 <-> 3
+				}
+			} else if ( n0 > n1 ) {
+				// three colours and transparent: keep n0 <= n1
+				const int swap = n0; n0 = n1; n1 = swap;
+				unsigned int remapped = 0;
+				for ( int shift = 0; shift < 32; shift += 2 ) {
+					unsigned int index = ( indices >> shift ) & 3;
+					if ( index < 2 ) {
+						index ^= 1;	// 0 <-> 1; the midpoint and transparent stay
+					}
+					remapped |= index << shift;
+				}
+				indices = remapped;
+			}
+			block[4] = (byte)indices;
+			block[5] = (byte)( indices >> 8 );
+			block[6] = (byte)( indices >> 16 );
+			block[7] = (byte)( indices >> 24 );
+		}
+		block[0] = (byte)n0;
+		block[1] = (byte)( n0 >> 8 );
+		block[2] = (byte)n1;
+		block[3] = (byte)( n1 >> 8 );
+	}
+}
+
 static imageDDSPrefetchTake_t ddsPrefetchTake = NULL;
 
 void R_SetDDSPrefetchSource( imageDDSPrefetchTake_t take ) {
@@ -2390,6 +2459,12 @@ bool R_LoadPrecompressedDDS( const char *cname, idBinaryImage &image, ID_TIME_T 
 			}
 		}
 		const textureColor_t colorFormat = rxgbNormal ? CFM_NORMAL_DXT5 : CFM_DEFAULT;
+		// a normal map's channels are vector components, not colour: leave them
+		if ( !rxgbNormal && usage != TD_BUMP && ( textureFormat == FMT_DXT1 || textureFormat == FMT_DXT5 ) ) {
+			for ( int level = firstLevel; level < firstLevel + selectedLevels; level++ ) {
+				R_DXTBlackenGreenTintedBlack( buffer + levelOffsets[ level ], levelSizes[ level ], textureFormat == FMT_DXT1 );
+			}
+		}
 		image.Load2DFromOwnedCompressedData( selectedWidth, selectedHeight, selectedLevels, textureFormat, colorFormat,
 			buffer, levelOffsets.Ptr() + firstLevel, levelSizes.Ptr() + firstLevel );
 		buffer = NULL;	// the binary image now owns the file buffer

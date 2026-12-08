@@ -690,6 +690,7 @@ def run_python_tests(args: argparse.Namespace, root: Path, env: dict[str, str]) 
         root / "tools" / "tests" / "android_private_export.py",
         root / "tools" / "tests" / "android_document_export.py",
         root / "tools" / "tests" / "image_block_mips.py",
+        root / "tools" / "tests" / "dxt_green_black.py",
         root / "tools" / "tests" / "android_async.py",
         root / "tools" / "tests" / "android_basepath.py",
         root / "tools" / "tests" / "android_console_input.py",
