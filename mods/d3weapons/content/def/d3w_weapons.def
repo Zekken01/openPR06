@@ -574,7 +574,7 @@ entityDef d3w_fireinfo_chaingun {
 	"ammoRequired"			"1"
 	"clipSize"				"60"
 	"lowAmmo"				"10"
-	"fireRate"				"0.116"
+	"fireRate"				"0.112"		// 7 frames of 16 ms: the script counts frames, as Doom 3's does
 	"spread"				"5"
 	"flashSize"				"220 220 220"
 	"joint_eject"			"eject"

@@ -652,6 +652,8 @@ void d3w_shotgun::Reload() {
  chaingun: spins up, fires while held, spins down
 ***********************************************************************/
 
+#define D3W_CHAINGUN_SKIPFRAMES	7	// Doom 3's CHAINGUN_FIRE_SKIPFRAMES
+
 object d3w_chaingun : d3w_weapon {
 	void		Setup();
 	void		Fire();
@@ -698,6 +700,7 @@ void d3w_chaingun::OnLowered() {
 
 void d3w_chaingun::Fire() {
 	float spinUpEnd;
+	float skip;
 
 	// the windup and winddown anims start snd_windup and snd_winddown on
 	// BODY3 themselves (frame 1): starting them here too restarts the sound
@@ -717,17 +720,23 @@ void d3w_chaingun::Fire() {
 	barrelSpeed = 1440;
 	StartSound( "snd_spin", SND_CHANNEL_BODY3, false );
 	PlayCycle( "fire" );
+	// Doom 3 fires every D3W_CHAINGUN_SKIPFRAMES frames. A time check
+	// against fireRate would wait a frame longer whenever fireRate isn't a
+	// whole number of 16 ms frames.
+	skip = 0;
 	while ( WEAPON_ATTACK && CanFire() ) {
 		if ( Interrupted( D3W_BLEND_LOWER ) ) {
 			return;
 		}
-		if ( sys.getTime() >= nextFire ) {
+		if ( skip <= 0 ) {
+			skip = D3W_CHAINGUN_SKIPFRAMES;
 			nextFire = sys.getTime() + fireRate;
 			FireShot();
 			// Doom 3 plays the chaingun's shot from its script, once a shot:
 			// its view model has no fire anim to play it
 			StartSound( "snd_fire", SND_CHANNEL_WEAPON, false );
 		}
+		skip = skip - 1;
 		Think();
 		waitFrame();
 	}
