@@ -19,7 +19,8 @@ Prey's engine reads Doom 3's map files as they are (the .map entities, the
   module brings back. Adrenaline (singleplayer's) is left out.
 - Items respawn after Doom 3's times: their "respawn" (the defs' and the
   entities' own) is halved, because Prey's items wait twice theirs.
-- Exploding barrels don't explode (Prey has no idExplodingBarrel).
+- Exploding barrels and air tanks become the mod's d3wExplodingBarrel (Prey
+  has no idExplodingBarrel; the mod's game module brings it back).
 - A brush entity that openPR06 would place in no portal area, and so never
   draw, is moved 1/16 unit into one (d3dm4's lower hangar floor).
 - Each map gets a mapDef, so it is listed for Deathmatch and Team DM.
@@ -333,8 +334,23 @@ class MapImporter:
             out += [(k, self.value(k, v)) for k, v in keys.items() if k.startswith(("s_", "snd_"))]
             self.defs[new] = out
             return new
-        if spawnclass in ("idMoveable", "idExplodingBarrel", "idBarrel"):
-            # Prey has no idExplodingBarrel: barrels are plain moveables for now
+        if spawnclass == "idExplodingBarrel":
+            # the mod's game module brings Doom 3's exploding barrel back
+            # (d3w_explodingbarrel.cpp); its blast is the mod's splash def
+            # (content/def/d3w_barrels.def). Debris Doom 3 doesn't define
+            # (the air tank's) is left out, as Doom 3 throws none.
+            keep = ("model", "skin", "density", "friction", "bouncyness", "mass", "snd_bounce",
+                    "clipmodel", "nodrop", "health", "noimpact", "notPushable", "allowStep",
+                    "snd_explode", "model_detonate", "mtr_lightexplode", "light_radius", "mtr_burnmark",
+                    "respawn", "triggerTargets")
+            out = [("spawnclass", "d3wExplodingBarrel")]
+            out += [(k, self.value(k, v)) for k, v in keys.items() if k in keep]
+            out += [(k, self.value(k, v)) for k, v in keys.items()
+                    if k.startswith("def_debris") and self.flatten(v) is not None]
+            out.append(("def_splash_damage", "d3w_splash_explodingbarrel"))
+            self.defs[new] = out
+            return new
+        if spawnclass in ("idMoveable", "idBarrel"):
             keep = ("model", "skin", "density", "friction", "bouncyness", "mass", "snd_bounce",
                     "networkSync", "clipmodel", "nodrop", "health", "noimpact", "allowStep")
             out = [("spawnclass", "idMoveable")]

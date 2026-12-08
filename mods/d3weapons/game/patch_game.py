@@ -583,6 +583,7 @@ edit("Prey/game_player.cpp",
 #     the saved inventory.
 D3W_COMPATIBLE_SAVE_STAMPS = (
     "9c0eac5bfb2fb76862c38274d3dad8fb0f5bbbf99cd4a1f41f6b2b68555dbc45",	# before section 27
+    "3a71bb259f73ab6c080b6983dd56f85ae56710ddcfb988cceb8c2c5038c4bade",	# before section 28
 )
 D3W_STAMP_LIST = ("\tstatic const char *d3wCompatibleStamps[] = {\n"
                   + "".join(f"\t\t\"{s}\",\n" for s in D3W_COMPATIBLE_SAVE_STAMPS) +
@@ -1037,5 +1038,19 @@ edit("Prey/prey_baseweapons.cpp",
      "\t\t\tent->GetPhysics()->SetAxis( mat3_identity );\n"
      "\t\t}\n"
      "\t}\n")
+
+# 28. Doom 3's exploding barrels and air tanks on the deathmatch maps
+#     (game/src/d3w_explodingbarrel.cpp, the spawnclass d3wExplodingBarrel).
+#     Prey dropped idExplodingBarrel, so the maps' barrels were plain
+#     moveables. A new source file: configure the build after patching. It
+#     has save code, so the save hash changes: section 21 lists the build
+#     before it.
+barrel_src = pathlib.Path(__file__).resolve().parent / "src" / "d3w_explodingbarrel.cpp"
+barrel_dst = root / "Prey" / "d3w_explodingbarrel.cpp"
+if not barrel_dst.exists() or barrel_dst.read_bytes() != barrel_src.read_bytes():
+    barrel_dst.write_bytes(barrel_src.read_bytes())
+    print("copied: Prey/d3w_explodingbarrel.cpp")
+else:
+    print("skip (already applied): Prey/d3w_explodingbarrel.cpp")
 
 print("done")

@@ -65,7 +65,9 @@ The mod brings Doom 3's five deathmatch maps into Prey multiplayer: Tomiko React
   - Dying ends them. Singleplayer saves keep them, so saves from builds before the powerups don't load: their map starts over.
   - Players with berserk don't glow: Doom 3's glow is part of its marine model, which Prey's players don't have.
 - A taken multiplayer item stays as Prey's electric ghost of itself until it comes back. On the Doom 3 items the ghost leaves out their glows, flames and halos.
-- Fuel barrels and tanks don't explode: Prey has no exploding barrel.
+- Fuel barrels and air tanks explode when shot, as in Doom 3. The blast does up to 300 damage within 140 units, and sets off the barrels near it. It comes with Doom 3's fireball, flash, sound and scorch mark, and barrels throw their lid and pieces. The player who set one off takes half damage.
+  - A barrel comes back 2 minutes later, once no player is within 256 units of where it stood.
+  - Prey had dropped Doom 3's exploding barrel. The mod's game module puts it back.
 - The HUD shows Doom 3's location names.
 
 ## Building
@@ -76,7 +78,7 @@ The mod brings Doom 3's five deathmatch maps into Prey multiplayer: Tomiko React
 2. The game DLL (`game/game_x64.dll`) is prebuilt. It is not in the git branch. To rebuild it:
    1. Clone openPR06 with its full history, check out commit `74f2c270`, and run `python -I game/patch_game.py <checkout>/src`.
       - Don't use a shallow clone (`--depth`) or a ZIP download. The game module's build number is the checkout's commit count, and openPR06 refuses saves stamped below build 640. The script stops on such a checkout.
-      - The script is idempotent, and it copies in `game/src/game_weaponwheel.cpp`, `game/src/d3w_projectilebfg.cpp` and `game/src/d3w_powerups.cpp`.
+      - The script is idempotent, and it copies in `game/src/game_weaponwheel.cpp`, `game/src/d3w_projectilebfg.cpp`, `game/src/d3w_powerups.cpp` and `game/src/d3w_explodingbarrel.cpp`.
       - Meson lists source files when it configures. After the patch adds a file, run `meson_setup.ps1 setup --reconfigure builddir-game` on an existing build folder.
       - The `d3weapons` branch of [Zekken01/openPR06](https://github.com/Zekken01/openPR06/tree/d3weapons) already has these changes in `src/`, with this folder under `mods/d3weapons/`. There, skip to the build.
    2. Build the game module only: `tools/build/meson_setup.ps1 setup builddir-game --buildtype=release --wrap-mode=forcefallback -Dbuild_engine=false -Dbuild_games=true`, then `meson_setup.ps1 compile -C builddir-game`.

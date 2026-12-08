@@ -1,0 +1,16 @@
+// d3weapons: the blast of Doom 3's exploding barrels and air tanks on the
+// deathmatch maps (the game module's d3wExplodingBarrel). Doom 3's
+// damage_explodingbarrel on Prey's splash damage, with Doom 3's defaults for
+// the player who set it off: half the damage, no push.
+
+entityDef d3w_splash_explodingbarrel {
+	"inherit"				"splash_autocannon_grenade"
+	"damage"				"@d3:damage_explodingbarrel.damage@"
+	"radius"				"@d3:damage_explodingbarrel.radius@"
+	"push_radius"			"@d3:damage_explodingbarrel.radius@"
+	"push"					"@d3:damage_explodingbarrel.push@"
+	"knockback"				"@d3:damage_explodingbarrel.knockback@"
+	"gib"					"@d3:damage_explodingbarrel.gib@"
+	"attackerDamageScale"	"0.5"
+	"attackerPushScale"		"0"
+}
