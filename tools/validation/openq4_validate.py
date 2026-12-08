@@ -643,6 +643,7 @@ def run_python_tests(args: argparse.Namespace, root: Path, env: dict[str, str]) 
         root / "tools" / "tests" / "async_session_command_contract.py",
         root / "tools" / "tests" / "async_usercmd_window_contract.py",
         root / "tools" / "tests" / "capture_run_defects_contract.py",
+        root / "tools" / "tests" / "vk_glow_follows_gl_contract.py",
         root / "tools" / "tests" / "chat_history.py",
         root / "tools" / "tests" / "master_protocol.py",
         root / "tools" / "tests" / "video_capture_contract.py",

@@ -231,6 +231,11 @@ static const float VK_POST_BLOOM_BASE_WEIGHTS[ VK_POST_BLOOM_MAX_LEVELS ] = {
 	0.34f, 0.24f, 0.17f, 0.14f, 0.11f
 };
 
+// GLOW_IMAGE_SIZE (draw_common.cpp), and room for the halvings that bring a
+// view of up to 256 << 12 pixels down to it
+static const int VK_POST_GLOW_IMAGE_SIZE = 256;
+static const int VK_POST_GLOW_MAX_REDUCE_STEPS = 12;
+
 // rbMotionBlurViewState_t (draw_common.cpp)
 typedef struct vkPostMotionViewState_s {
 	const idRenderWorldLocal *	renderWorld;
@@ -320,9 +325,11 @@ typedef struct vkPostSceneState_s {
 	idRenderTexture *	bloomTargets[ VK_POST_BLOOM_MAX_LEVELS ][ 2 ];
 
 	// Prey's glow overlay (VK_PostProcess_BeginGlow): the scene under it,
-	// the glow-only view and its horizontal blur
+	// the glow-only view, each step of its reduction to 256x256 (one image a
+	// step, so no image changes size from frame to frame) and its horizontal blur
 	idImage *			glowScene;
 	idImage *			glowSource;
+	idImage *			glowReduce[ VK_POST_GLOW_MAX_REDUCE_STEPS ];
 	idImage *			glowBlur;
 
 	idImage *			motionVectorImage;
@@ -4430,20 +4437,79 @@ bool VK_PostProcess_DrawUnderwater( const viewDef_t *viewDef ) {
 	Prey glow overlay (RB_STD_GlowOverlay)
 
 	Every material stage marked glowStage is drawn again into a black copy
-	of the view, against the scene's own depth, blurred along each axis and
-	added over the finished scene at r_glowStrength. OpenGL does this after
-	the SS_POST_PROCESS surfaces and before the underwater view; the
-	executor's VK_Exec_DrawGlowOverlay does the same and draws the stages
-	between VK_PostProcess_BeginGlow and VK_PostProcess_FinishGlow.
+	of the view, against the scene's own depth, reduced to 256x256, blurred
+	there along each axis and added over the finished scene at
+	r_glowStrength. OpenGL does this after the SS_POST_PROCESS surfaces and
+	before the underwater view; the executor's VK_Exec_DrawGlowOverlay does
+	the same and draws the stages between VK_PostProcess_BeginGlow and
+	VK_PostProcess_FinishGlow.
 
 ===============================================================================
 */
 
 // std140 layout of GlowBlock in post_glow.frag
 typedef struct vkPostGlowBlock_s {
-	float	params[ 4 ];	// xy: one blur step in UV, z: steps, w: 1 = composite
+	float	params[ 4 ];	// xy: one blur step in UV, or one source texel (reduce),
+							// z: steps, w: 0 blur, 1 blur and composite, 2 reduce
 	float	weights[ 4 ];	// x: start alpha, y: alpha change, z: glow strength
 } vkPostGlowBlock_t;
+
+static const float VK_POST_GLOW_PASS_BLUR = 0.0f;
+static const float VK_POST_GLOW_PASS_COMPOSITE = 1.0f;
+static const float VK_POST_GLOW_PASS_REDUCE = 2.0f;
+
+// RB_GlowCornerOrigin: the corner of the view where the glow is reduced and
+// blurred, in the copy's bottom-up coordinates. The composite overwrites it.
+static void VK_Post_GlowCornerOrigin( const viewDef_t *viewDef, int &x, int &y ) {
+	x = Max( 0, (int)viewDef->viewport.x1 );
+	y = Max( 0, (int)viewDef->viewport.y1 );
+}
+
+// VK_Post_DrawSceneRect over a width x height rect at the glow corner
+// (RB_GlowSetCornerRect); fragUV spans that rect.
+static bool VK_Post_DrawGlowCorner( const viewDef_t *viewDef, int width, int height, VkPipeline pipeline,
+		const VkDescriptorSet *imageSets, int numSets, int uniformOffset ) {
+	VkCommandBuffer cmd = VK_Exec_ActiveCmd();
+	if ( cmd == VK_NULL_HANDLE || !VK_Post_SetsReady( pipeline, imageSets, numSets, uniformOffset ) ) {
+		return false;
+	}
+	int x, y;
+	VK_Post_GlowCornerOrigin( viewDef, x, y );
+	const int fbHeight = VK_Exec_ActiveFramebufferHeight();
+	const bool lowerOrigin = VK_Exec_ActiveLowerOrigin();
+	VkViewport viewport;
+	memset( &viewport, 0, sizeof( viewport ) );
+	viewport.x = (float)x;
+	viewport.y = (float)( lowerOrigin ? y : fbHeight - y );
+	viewport.width = (float)width;
+	viewport.height = ( lowerOrigin ? 1.0f : -1.0f ) * height;
+	viewport.maxDepth = 1.0f;
+	vkCmdSetViewport( cmd, 0, 1, &viewport );
+	VkRect2D scissor;
+	scissor.offset.x = x;
+	scissor.offset.y = Max( 0, lowerOrigin ? y : fbHeight - y - height );
+	scissor.extent.width = (uint32_t)width;
+	scissor.extent.height = (uint32_t)height;
+	vkCmdSetScissor( cmd, 0, 1, &scissor );
+	VK_Post_ResetDrawState( cmd );
+	VK_Post_BindAndDraw( cmd, pipeline, imageSets, numSets, uniformOffset );
+	VK_Exec_MarkCanonicalWrites();
+	return true;
+}
+
+// One pass of the glow at the corner, width x height, copied into target.
+static bool VK_Post_GlowCornerPass( const viewDef_t *viewDef, VkPipeline pipeline, idImage *source,
+		idImage *scene, const vkPostGlowBlock_t &block, int width, int height, idImage *target ) {
+	if ( source == NULL || target == NULL ) {
+		return false;
+	}
+	const VkDescriptorSet sets[ 2 ] = { VK_Post_Descriptor( source ), VK_Post_Descriptor( scene ) };
+	const int uniformOffset = VK_Exec_InteractionUniformAlloc( &block, sizeof( block ) );
+	int x, y;
+	VK_Post_GlowCornerOrigin( viewDef, x, y );
+	return VK_Post_DrawGlowCorner( viewDef, width, height, pipeline, sets, 2, uniformOffset )
+		&& VK_Exec_CopyRender( target, x, y, width, height, 0, false );
+}
 
 // RB_GlowEnabledForCurrentView (draw_common.cpp)
 bool VK_PostProcess_GlowRequested( const viewDef_t *viewDef ) {
@@ -4495,10 +4561,11 @@ bool VK_PostProcess_BeginGlow( const viewDef_t *viewDef ) {
 	return true;
 }
 
-// Blurs the glow-only view (RB_GlowBlurPass, once per axis) and composites
-// it over the scene BeginGlow kept. Returns false with the view left as the
-// glow-only image only if a draw fails after the composite started; in every
-// earlier failure the scene is put back.
+// Reduces the glow-only view to at most 256x256 (RB_GlowReduceImage), blurs
+// it there (RB_GlowBlurPass, once per axis) and composites it over the scene
+// BeginGlow kept, stretched over the view. Returns false with the view left
+// as the glow-only image only if a draw fails after the composite started; in
+// every earlier failure the scene is put back.
 bool VK_PostProcess_FinishGlow( const viewDef_t *viewDef ) {
 	const int width = VK_Post_ViewWidth( viewDef );
 	const int height = VK_Post_ViewHeight( viewDef );
@@ -4510,32 +4577,57 @@ bool VK_PostProcess_FinishGlow( const viewDef_t *viewDef ) {
 		return false;
 	}
 
+	const int steps = idMath::ClampInt( 0, 256, r_glowSteps.GetInteger() );
 	vkPostGlowBlock_t block;
 	memset( &block, 0, sizeof( block ) );
-	block.params[ 2 ] = (float)idMath::ClampInt( 0, 256, r_glowSteps.GetInteger() );
 	block.weights[ 0 ] = idMath::ClampFloat( 0.0f, 8.0f, r_glowAlpha.GetFloat() );
 	block.weights[ 1 ] = idMath::ClampFloat( 0.0f, 8.0f, r_glowAlphaChange.GetFloat() );
 	block.weights[ 2 ] = r_glowStrength.GetFloat();
 
+	// the reduce and horizontal blur passes share a pipeline: both replace the corner
 	const VkPipeline blurPipeline = VK_Exec_PostPipeline( VK_POST_GLOW_BLUR, vkPost.fullscreenVert,
 			fragModule, GLS_SRCBLEND_ONE | GLS_DSTBLEND_ZERO );
 	const VkPipeline compositePipeline = VK_Exec_PostPipeline( VK_POST_GLOW_COMPOSITE, vkPost.fullscreenVert,
 			fragModule, GLS_SRCBLEND_ONE | GLS_DSTBLEND_ZERO );
 
+	const int glowWidth = idMath::ClampInt( 1, VK_POST_GLOW_IMAGE_SIZE, width );
+	const int glowHeight = idMath::ClampInt( 1, VK_POST_GLOW_IMAGE_SIZE, height );
 	bool blurred = source != NULL && blur != NULL && width > 0 && height > 0
 		&& VK_Exec_CopyRender( source, viewDef->viewport.x1, viewDef->viewport.y1, width, height, 0, false );
+	int reducedWidth = width;
+	int reducedHeight = height;
+	for ( int step = 0; blurred && ( reducedWidth > glowWidth || reducedHeight > glowHeight ); step++ ) {
+		if ( step >= VK_POST_GLOW_MAX_REDUCE_STEPS ) {
+			blurred = false;
+			break;
+		}
+		block.params[ 0 ] = 1.0f / (float)reducedWidth;
+		block.params[ 1 ] = 1.0f / (float)reducedHeight;
+		block.params[ 3 ] = VK_POST_GLOW_PASS_REDUCE;
+		reducedWidth = reducedWidth > glowWidth * 2 ? ( reducedWidth + 1 ) / 2 : glowWidth;
+		reducedHeight = reducedHeight > glowHeight * 2 ? ( reducedHeight + 1 ) / 2 : glowHeight;
+		// Not va(): its shared ring is not thread safe and this can run on the render thread.
+		char imageName[ 32 ];
+		idStr::snPrintf( imageName, sizeof( imageName ), "_vkGlowReduce%d", step );
+		idImage *reduced = VK_Post_EnsureImage( vkPostScene.glowReduce[ step ], imageName, VK_Post_FloatColorImage );
+		blurred = VK_Post_GlowCornerPass( viewDef, blurPipeline, source, scene, block,
+				reducedWidth, reducedHeight, reduced );
+		source = reduced;
+	}
 	if ( blurred ) {
-		block.params[ 0 ] = 1.0f / (float)width;
-		block.params[ 3 ] = 0.0f;
-		const VkDescriptorSet sets[ 2 ] = { VK_Post_Descriptor( source ), VK_Post_Descriptor( scene ) };
-		const int uniformOffset = VK_Exec_InteractionUniformAlloc( &block, sizeof( block ) );
-		blurred = VK_Post_DrawSceneRect( viewDef, blurPipeline, sets, 2, uniformOffset )
-			&& VK_Exec_CopyRender( blur, viewDef->viewport.x1, viewDef->viewport.y1, width, height, 0, false );
+		block.params[ 0 ] = 1.0f / (float)glowWidth;
+		block.params[ 1 ] = 0.0f;
+		block.params[ 2 ] = (float)steps;
+		block.params[ 3 ] = VK_POST_GLOW_PASS_BLUR;
+		blurred = VK_Post_GlowCornerPass( viewDef, blurPipeline, source, scene, block, glowWidth, glowHeight, blur );
 	}
 
+	// the vertical pass runs at the view's size over the stretched 256x256
+	// image, its taps one texel of that image apart
 	block.params[ 0 ] = 0.0f;
-	block.params[ 1 ] = blurred ? 1.0f / (float)height : 0.0f;
-	block.params[ 3 ] = 1.0f;
+	block.params[ 1 ] = blurred ? 1.0f / (float)glowHeight : 0.0f;
+	block.params[ 2 ] = (float)steps;
+	block.params[ 3 ] = VK_POST_GLOW_PASS_COMPOSITE;
 	if ( !blurred ) {
 		// put the scene back untouched: no taps, no glow
 		block.params[ 2 ] = 0.0f;
