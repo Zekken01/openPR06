@@ -1245,8 +1245,8 @@ void idAI::Think( void ) {
 
 			case MOVETYPE_FLY :
 				// flying monsters
-                                // HUMANHEAD JRM
-				//UpdateEnemyPosition();
+				// d3weapons: a plain idAI (Doom 3's monsters) sees its enemy again
+				UpdateEnemyPosition();
 				UpdateAIScript();
 				FlyMove();
 				PlayChatter();
@@ -1255,8 +1255,8 @@ void idAI::Think( void ) {
 
 			case MOVETYPE_STATIC :
 				// static monsters
-                                // HUMANHEAD JRM
-				//UpdateEnemyPosition();
+				// d3weapons: a plain idAI (Doom 3's monsters) sees its enemy again
+				UpdateEnemyPosition();
 				UpdateAIScript();
 				StaticMove();
 				PlayChatter();
@@ -1265,8 +1265,8 @@ void idAI::Think( void ) {
 
 			case MOVETYPE_ANIM :
 				// animation based movement
-                                // HUMANHEAD JRM
-				//UpdateEnemyPosition();
+				// d3weapons: a plain idAI (Doom 3's monsters) sees its enemy again
+				UpdateEnemyPosition();
 				UpdateAIScript();
 				AnimMove();
 				PlayChatter();
@@ -1275,8 +1275,8 @@ void idAI::Think( void ) {
 
 			case MOVETYPE_SLIDE :
 				// velocity based movement
-                                // HUMANHEAD JRM
-				//UpdateEnemyPosition();
+				// d3weapons: a plain idAI (Doom 3's monsters) sees its enemy again
+				UpdateEnemyPosition();
 				UpdateAIScript();
 				SlideMove();
 				PlayChatter();
@@ -4328,7 +4328,11 @@ idProjectile *idAI::CreateProjectile( const idVec3 &pos, const idVec3 &dir ) {
 		projectile = ( idProjectile * )ent;
 	}
 
-	projectile.GetEntity()->Create( this, pos, dir );
+	if ( projectile.GetEntity()->IsType( hhProjectile::Type ) ) {	// d3weapons: Prey's own Create
+		static_cast<hhProjectile *>( projectile.GetEntity() )->Create( this, pos, dir );
+	} else {
+		projectile.GetEntity()->Create( this, pos, dir );
+	}
 
 	return projectile.GetEntity();
 }

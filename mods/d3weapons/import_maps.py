@@ -64,8 +64,29 @@ def strip_comments(text):
     return re.sub(r"//[^\n]*", "", text)
 
 
+# keys Prey renamed: an actor's head model (Actor.cpp, "for precaching")
+PREY_KEYS = {"def_head": "model_head"}
+
+# Doom 3's projectile classes, and the Prey classes that fly them. Prey left
+# idProjectile::Launch empty, so a plain idProjectile (Doom 3's monster shots)
+# never moves and never goes away.
+PROJECTILE_CLASSES = {"idProjectile": "hhProjectile", "idGuidedProjectile": "hhProjectileTracking"}
+# Prey's homing, for the revenant's rockets: at players only, turning about
+# as fast as Prey's droid shots
+TRACKING_KEYS = (("trackPlayersOnly", "1"), ("trackingUpdateRate", "100"), ("fov", "90"),
+                 ("turnfactor", "0.2"), ("trackDelay", "0.2"), ("trackDuration", "5"))
+# the surfaces a Prey detonation fx def names an fx for
+MATTERS = ("none", "metal", "stone", "flesh", "wood", "cardboard", "liquid", "glass", "tile",
+           "wallwalk", "altmetal", "forcefield", "pipe", "spirit", "chaff")
+# Doom 3 keys a Prey projectile doesn't read, or reads under another name
+D3_PROJECTILE_KEYS = ("spawnclass", "light_radius", "explode_light_radius", "smoke_fly", "smoke_detonate",
+                      "mtr_detonate", "decal_size")
+
+
 def def_kvs(body):
-    return re.findall(r'"([^"\n]+)"\s+"([^"\n]*)"', strip_comments(body))
+    # a string continued on the next line: "first part" \ "second part"
+    body = re.sub(r'"[ \t]*\\[ \t]*\r?\n\s*"', "", strip_comments(body))
+    return re.findall(r'"([^"\n]+)"\s+"([^"\n]*)"', body)
 
 
 # -- brush models the engine would leave out ---------------------------------------------
@@ -160,6 +181,7 @@ class MapImporter:
         self.cur_map = ""
         self.nodes = []          # the current map's area BSP
         self.model_bounds = {}   # the current map's brush models
+        self.keep_names = False  # entitydef(): keep the names Prey doesn't have
 
     def nudged_origin(self, keys):
         """The origin that puts a brush model the engine would leave out into an area, or None."""
@@ -243,10 +265,30 @@ class MapImporter:
             return r.gui(val)
         if k == "fx" or k.startswith("fx_"):
             return r.fx(val)
-        if k.startswith("smoke_") and val.lower().endswith(".prt"):
+        if k.startswith("smokeparticlesystem"):
+            # an AI's particles: "name" or "name-joint", .prt optional
+            name, dash, joint = val.partition("-")
+            ext = ".prt" if name.lower().endswith(".prt") else ""
+            return r.particle(name) + ext + dash + joint
+        m = re.fullmatch(r"(.+?\.prt)(-.*)?", val, re.I) if k.startswith("smoke") else None
+        if m:
+            # "name.prt" or "name.prt-joint"
+            return r.particle(m.group(1)) + ".prt" + (m.group(2) or "")
+        if k == "def_head":
+            # an actor's head is a model decl, not an entityDef
+            return r.model(val)
+        if k == "inv_weapon":
+            # a weapon a monster drops (moveable_item_pistol): the mod's
+            # Doom 3 weapon of that name (content/def/d3w_weapons.def). Prey
+            # stops the game on a weapon the player can't hold.
+            return ",".join("weaponobj_d3_" + w[len("weapon_"):] if w.startswith("weapon_") else w
+                            for w in (w.strip() for w in val.split(",")))
+        if k.startswith("def_") and val.lower().endswith(".prt"):
             return r.particle(val) + ".prt"
         if k.startswith("def_"):
             return self.entitydef(val)
+        if k == "ragdoll":
+            return r.af(val)
         return val
 
     def entitydef(self, name):
@@ -259,10 +301,70 @@ class MapImporter:
             self.r.missing.append(f"entityDef {name}")
             self.def_map[key] = name
             return name
-        new = "d3w_" + name
+        # keep_names (monsters.py): Doom 3's scripts name some defs by string,
+        # so a def Prey doesn't have keeps its name
+        keep = self.keep_names and not self.r.prey_has("entitydef", name)
+        new = name if keep else "d3w_" + name
         self.def_map[key] = new
-        self.defs[new] = [(k, self.value(k, v)) for k, v in keys.items()]
+        kvs = [(PREY_KEYS.get(k.lower(), k), self.value(k, v)) for k, v in keys.items()]
+        if keys.get("spawnclass") in PROJECTILE_CLASSES:
+            kvs = self.projectile(new, keys, kvs)
+        self.defs[new] = kvs
         return new
+
+    def projectile(self, name, keys, kvs):
+        """A Doom 3 projectile's keys for the Prey projectile class that flies it.
+
+        Its trail (smoke_fly) and its detonation (smoke_detonate, mtr_detonate)
+        become fx decls, which is how Prey's projectiles show them."""
+        r = self.r
+        spawnclass = keys["spawnclass"]
+        raw = {k.lower(): v for k, v in keys.items()}
+        d3 = {k.lower(): v for k, v in kvs}
+        out = [("inherit", "projectile_default"), ("spawnclass", PROJECTILE_CLASSES[spawnclass])]
+        out += [(k, v) for k, v in kvs if k.lower() not in D3_PROJECTILE_KEYS + ("velocity",)]
+        # Doom 3 flies a projectile straight at its "velocity"'s length (the
+        # monster aims for the drop); Prey adds the vector in the projectile's
+        # own axes, so the imp's "475 0 -150" would dive into the floor
+        if "velocity" in d3:
+            speed = math.sqrt(sum(float(x) ** 2 for x in d3["velocity"].split()))
+            out.append(("velocity", f"{speed:g} 0 0"))
+        for d3key, preykey in (("light_radius", "light_size"), ("explode_light_radius", "explode_light_size")):
+            radius = d3.get(d3key, "0")
+            if radius and float(radius) > 0:
+                out.append((preykey, f"{radius} {radius} {radius}"))
+        if spawnclass == "idGuidedProjectile":
+            out += TRACKING_KEYS
+        # smoke_* name a particle, with any extension ("smokeandspark.smoke")
+        trail = raw.get("smoke_fly", "").split(".")[0]
+        if trail:
+            fx = f"fx/d3w_{name}_fly"
+            r.out_decls["fx"][fx] = ("{\n\t{\n\t\tname\t\t\"trail\"\n"
+                                     f"\t\tmodel\t\t\"{r.particle(trail)}.prt\"\n"
+                                     "\t\tduration\t10\n\t\trestart\t\t0\n\t\ttrackOrigin\t1\n\t}\n}")
+            out.append(("fx_fly", fx))
+        actions = []
+        # Doom 3 shows a fireball's blast by turning its model into
+        # model_detonate, a particle
+        blast = raw.get("model_detonate", "")
+        bursts = [raw.get("smoke_detonate", "").split(".")[0]]
+        if blast.lower().endswith(".prt"):
+            bursts.append(blast[:-4])
+        for i, burst in enumerate(b for b in bursts if b):
+            actions.append(f"\t{{\n\t\tname\t\t\"detonate{i}\"\n"
+                           f"\t\tmodel\t\t\"{r.particle(burst)}.prt\"\n"
+                           "\t\tduration\t2\n\t\trestart\t\t0\n\t\ttrackOrigin\t0\n\t}\n")
+        if d3.get("mtr_detonate"):
+            # value() has already imported the decal material
+            actions.append("\t{\n\t\tname\t\t\"decal\"\n"
+                           f"\t\tdecal\t\t\"{d3['mtr_detonate']}\"\n"
+                           f"\t\tsize\t\t{d3.get('decal_size') or 10}\n\t}}\n")
+        if actions:
+            fx = f"fx/d3w_{name}_detonate"
+            r.out_decls["fx"][fx] = "{\n" + "".join(actions) + "}"
+            self.defs[f"d3w_{name}_detonateFx"] = [(f"fx_{m}", fx) for m in MATTERS]
+            out.append(("def_detonateFx", f"d3w_{name}_detonateFx"))
+        return out
 
     # -- entity classes -------------------------------------------------------------
     def convert_class(self, cls):
@@ -539,9 +641,11 @@ class MapImporter:
         return "".join(parts)
 
 
-def import_maps(r, d3, dkey):
-    """Returns ({asset path: bytes}, {code path: bytes}, report lines)."""
-    mi = MapImporter(r, dkey)
+def import_maps(r, d3, dkey, mi=None):
+    """Returns ({asset path: bytes}, {code path: bytes}, report lines).
+
+    mi: a MapImporter that already holds other entityDefs (monsters.py)."""
+    mi = mi or MapImporter(r, dkey)
     files = {}
     map_defs = ["// generated by build_mod.py (import_maps.py). Do not edit.\n"]
     d3_mapdefs = r.d3decls.get("mapdef", {})

@@ -194,6 +194,20 @@ bool hhAnim::CallFrameCommandsExtra( const frameCommand_t &command, idEntity *en
 			return( true );
 		}
 		case FC_LAUNCHMISSILE: { // JRM: changed to AttackMissileEx (so we can pass in projectile)
+			// d3weapons: a plain idAI (Doom 3's monsters) has no attackMissileEx:
+			// launch from the joint, as Doom 3 does
+			if ( !ent->RespondsTo( MA_AttackMissileEx ) ) {
+				idStr joint;
+				for ( const char *c = command.string->c_str(); *c; c++ ) {
+					if ( *c != ' ' && *c != '\t' ) {
+						joint.Append( *c );
+					} else if ( joint.Length() ) {
+						break;
+					}
+				}
+				ent->ProcessEvent( &AI_AttackMissile, joint.c_str() );
+				return( true );
+			}
 			ent->ProcessEvent( &MA_AttackMissileEx, command.string->c_str(),0 );
 			return( true );
 		}			   

@@ -575,25 +575,34 @@ edit("Prey/game_player.cpp",
 #     loads only into a game module with the same hash. Any change to those
 #     files, even one that leaves the saved data alone, would make every
 #     earlier save start its map over. The mod also reads the saves of its
-#     earlier game modules listed here, all build 3430 with 396 files.
+#     earlier game modules listed here (build 3430), each with the number of
+#     files its stamp covers.
 #     When a change leaves the saved data alone, add the stamp of the build
-#     before it (from a save it wrote); when a change alters saved data, empty
-#     the list.
+#     before it (from a save it wrote, or the 64-digit one in its DLL that
+#     this list doesn't hold); when a change alters saved data, empty the list.
 #     Emptied when section 25 put armor, and section 26 the powerups, into
 #     the saved inventory.
 D3W_COMPATIBLE_SAVE_STAMPS = (
-    "9c0eac5bfb2fb76862c38274d3dad8fb0f5bbbf99cd4a1f41f6b2b68555dbc45",	# before section 27
-    "3a71bb259f73ab6c080b6983dd56f85ae56710ddcfb988cceb8c2c5038c4bade",	# before section 28
+    ("9c0eac5bfb2fb76862c38274d3dad8fb0f5bbbf99cd4a1f41f6b2b68555dbc45", 396),	# before section 27
+    ("3a71bb259f73ab6c080b6983dd56f85ae56710ddcfb988cceb8c2c5038c4bade", 396),	# before section 28
+    ("59f30d7b4100869e71d9875904cfa54c2ae67a26049244c8d76d2875579564a1", 397),	# before section 29
+    ("d8fbf50a0f60ca860f5969e5ccd62ecd06f0f3e582370667fca5015540d60970", 397),	# section 29's first part
 )
 D3W_STAMP_LIST = ("\tstatic const char *d3wCompatibleStamps[] = {\n"
-                  + "".join(f"\t\t\"{s}\",\n" for s in D3W_COMPATIBLE_SAVE_STAMPS) +
+                  + "".join(f"\t\t\"{s}\",\n" for s, _ in D3W_COMPATIBLE_SAVE_STAMPS) +
                   "\t\tnullptr\n"
-                  "\t};\n")
-# A tree this script patched before, with another list: put this list in its place.
+                  "\t};\n"
+                  "\tstatic const int d3wCompatibleFileCounts[] = { "
+                  + ", ".join(str(n) for _, n in D3W_COMPATIBLE_SAVE_STAMPS) + " };\n")
+# A tree this script patched before, with another list: put this list in its
+# place. Trees from before the file counts compared every stamp with 396.
 _savegame = root / "game/gamesys/SaveGame.cpp"
 _text = _savegame.read_text(encoding="utf-8", errors="surrogateescape")
-_listed = re.sub(r"\tstatic const char \*d3wCompatibleStamps\[\] = \{\n.*?\t\tnullptr\n\t\};\n",
+_listed = re.sub(r"\tstatic const char \*d3wCompatibleStamps\[\] = \{\n.*?\t\tnullptr\n\t\};\n"
+                 r"(?:\tstatic const int d3wCompatibleFileCounts\[\] = \{[^\n]*\};\n)?",
                  lambda m: D3W_STAMP_LIST, _text, count=1, flags=re.S)
+_listed = _listed.replace("openQ4SaveGameCompatibilitySourceFileCount == 396 ) {",
+                          "openQ4SaveGameCompatibilitySourceFileCount == d3wCompatibleFileCounts[i] ) {")
 if _listed != _text:
     _savegame.write_text(_listed, encoding="utf-8", errors="surrogateescape", newline="")
     print("patched: game/gamesys/SaveGame.cpp (compatible save stamps)")
@@ -603,7 +612,7 @@ edit("game/gamesys/SaveGame.cpp",
      + D3W_STAMP_LIST +
      "\tbool d3wEarlierBuild = false;\n"
      "\tfor ( int i = 0; d3wCompatibleStamps[i] != nullptr; i++ ) {\n"
-     "\t\tif ( openQ4SaveGameCompatibilityStamp.Icmp( d3wCompatibleStamps[i] ) == 0 && openQ4SaveGameCompatibilitySourceFileCount == 396 ) {\n"
+     "\t\tif ( openQ4SaveGameCompatibilityStamp.Icmp( d3wCompatibleStamps[i] ) == 0 && openQ4SaveGameCompatibilitySourceFileCount == d3wCompatibleFileCounts[i] ) {\n"
      "\t\t\td3wEarlierBuild = true;\n"
      "\t\t}\n"
      "\t}\n"
@@ -1052,5 +1061,48 @@ if not barrel_dst.exists() or barrel_dst.read_bytes() != barrel_src.read_bytes()
     print("copied: Prey/d3w_explodingbarrel.cpp")
 else:
     print("skip (already applied): Prey/d3w_explodingbarrel.cpp")
+
+# 29. Doom 3's monsters (monsters.py) spawn as plain idAI, which Prey's own
+#     monsters don't use: they run hhMonsterAI::Think. Prey took the enemy
+#     update out of idAI::Think, so a plain idAI never saw its enemy
+#     (AI_ENEMY_VISIBLE), and Doom 3's gunmen and fireball throwers never
+#     fired. Put it back. AI.cpp has save code: section 21 lists the build
+#     before it.
+edit("game/ai/AI.cpp",
+     "                                // HUMANHEAD JRM\n\t\t\t\t//UpdateEnemyPosition();\n",
+     "\t\t\t\t// d3weapons: a plain idAI (Doom 3's monsters) sees its enemy again\n\t\t\t\tUpdateEnemyPosition();\n",
+     count=4)
+#     Prey's anims send "launch_missile" to <attackMissileEx>, which only
+#     hhMonsterAI answers, so a plain idAI never fired: send it Doom 3's
+#     attackMissile with the joint (the line's first word) instead.
+edit("Prey/game_anim.cpp",
+     "\t\tcase FC_LAUNCHMISSILE: { // JRM: changed to AttackMissileEx (so we can pass in projectile)\n"
+     "\t\t\tent->ProcessEvent( &MA_AttackMissileEx, command.string->c_str(),0 );\n",
+     "\t\tcase FC_LAUNCHMISSILE: { // JRM: changed to AttackMissileEx (so we can pass in projectile)\n"
+     "\t\t\t// d3weapons: a plain idAI (Doom 3's monsters) has no attackMissileEx:\n"
+     "\t\t\t// launch from the joint, as Doom 3 does\n"
+     "\t\t\tif ( !ent->RespondsTo( MA_AttackMissileEx ) ) {\n"
+     "\t\t\t\tidStr joint;\n"
+     "\t\t\t\tfor ( const char *c = command.string->c_str(); *c; c++ ) {\n"
+     "\t\t\t\t\tif ( *c != ' ' && *c != '\\t' ) {\n"
+     "\t\t\t\t\t\tjoint.Append( *c );\n"
+     "\t\t\t\t\t} else if ( joint.Length() ) {\n"
+     "\t\t\t\t\t\tbreak;\n"
+     "\t\t\t\t\t}\n"
+     "\t\t\t\t}\n"
+     "\t\t\t\tent->ProcessEvent( &AI_AttackMissile, joint.c_str() );\n"
+     "\t\t\t\treturn( true );\n"
+     "\t\t\t}\n"
+     "\t\t\tent->ProcessEvent( &MA_AttackMissileEx, command.string->c_str(),0 );\n")
+#     Prey emptied idProjectile::Create, and it isn't virtual: idAI's own
+#     projectiles (Doom 3's monsters', hhProjectile defs) never got an owner,
+#     so they hit the monster that fired them. Create them as hhProjectiles.
+edit("game/ai/AI.cpp",
+     "\tprojectile.GetEntity()->Create( this, pos, dir );\n\n\treturn projectile.GetEntity();\n",
+     "\tif ( projectile.GetEntity()->IsType( hhProjectile::Type ) ) {\t// d3weapons: Prey's own Create\n"
+     "\t\tstatic_cast<hhProjectile *>( projectile.GetEntity() )->Create( this, pos, dir );\n"
+     "\t} else {\n"
+     "\t\tprojectile.GetEntity()->Create( this, pos, dir );\n"
+     "\t}\n\n\treturn projectile.GetEntity();\n")
 
 print("done")

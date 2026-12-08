@@ -29,6 +29,7 @@ sys.path.insert(0, str(HERE))  # python -I leaves the script's folder off the pa
 import import_maps  # noqa: E402
 import retarget  # noqa: E402
 import marine as mpmarine  # noqa: E402
+import monsters  # noqa: E402
 CONTENT = HERE / "content"
 OUT = HERE / "build"
 
@@ -173,11 +174,12 @@ DECL_FOLDERS = {
     "skins": (".skin", "skin"),
     "def": (".def", "entitydef"),
     "fx": (".fx", "fx"),
+    "af": (".af", "articulatedfigure"),
 }
 
 TYPE_ALIASES = {"entitydef": "entitydef", "material": "material", "table": "table",
                 "sound": "sound", "particle": "particle", "skin": "skin",
-                "model": "model", "fx": "fx"}
+                "model": "model", "fx": "fx", "articulatedfigure": "articulatedfigure"}
 
 
 def dkey(name):
@@ -292,9 +294,11 @@ class Resolver:
                 self.d3_images.setdefault(stem, []).append(n)
         # outputs
         self.files = {}  # out path -> bytes
-        self.out_decls = {"material": {}, "table": {}, "sound": {}, "particle": {}, "skin": {}, "model": {}, "fx": {}}
+        self.out_decls = {"material": {}, "table": {}, "sound": {}, "particle": {}, "skin": {}, "model": {}, "fx": {},
+                          "articulatedfigure": {}}
         self.done = {}  # (kind, lowername) -> final name
         self.missing = []
+        self.entitydef_hook = None  # imports an entityDef a model's frame command names (monsters.py)
         self.d3_strings = None  # Doom 3 #str_ id -> English text, read on first use
 
     # -- naming --------------------------------------------------------------
@@ -668,6 +672,31 @@ class Resolver:
         self.out_decls["fx"][final] = apply_edits(decl.body, edits)
         return final + ext
 
+    def af(self, name):
+        """An articulated figure (a ragdoll): its model decl comes along."""
+        key = ("af", name.lower())
+        if key in self.done:
+            return self.done[key]
+        decl = self.d3decls.get("articulatedfigure", {}).get(dkey(name))
+        if decl is None:
+            self.missing.append(f"articulatedFigure {name}")
+            self.done[key] = name
+            return name
+        final = "d3w/" + name if self.prey_has("articulatedfigure", name) else name
+        self.done[key] = final
+        toks = [t for t in tokenize(decl.body) if t.kind in ("word", "str")]
+        edits = []
+        for i, t in enumerate(toks[:-1]):
+            if t.value.lower() == "model" and toks[i + 1].kind == "str":
+                # (a body's "model" is its shape: bone(...), box(...))
+                n = toks[i + 1]
+                edits.append((n.start, n.end, requote(n, self.model(n.value))))
+            elif t.value.lower() == "skin" and toks[i + 1].value:
+                n = toks[i + 1]
+                edits.append((n.start, n.end, requote(n, self.skin(n.value))))
+        self.out_decls["articulatedfigure"][final] = apply_edits(decl.body, edits)
+        return final
+
     def skin(self, name):
         if name.lower().endswith(".skin"):
             name = name[:-5]
@@ -744,6 +773,11 @@ class Resolver:
                     break
                 i = j + 1
                 continue
+            if low == "skin" and i + 1 < len(toks):
+                n = toks[i + 1]
+                edits.append((n.start, n.end, requote(n, self.skin(n.value))))
+                i += 2
+                continue
             if low == "inherit" and i + 1 < len(toks):
                 n = toks[i + 1]
                 edits.append((n.start, n.end, requote(n, self.model(n.value))))
@@ -752,11 +786,18 @@ class Resolver:
             if low == "frame" and i + 3 < len(toks):
                 cmd = toks[i + 2].value.lower()
                 arg = toks[i + 3]
-                if cmd in self.SOUND_CMDS:
+                if cmd in self.SOUND_CMDS and arg.value.lower().startswith("snd_"):
+                    pass  # the engine plays the entity's own sound key of that name
+                elif cmd in self.SOUND_CMDS:
                     edits.append((arg.start, arg.end, requote(arg, self.sound(arg.value))))
                 elif cmd == "skin":
                     edits.append((arg.start, arg.end, requote(arg, self.skin(arg.value))))
-                i += 4
+                elif cmd == "fx":
+                    edits.append((arg.start, arg.end, requote(arg, self.fx(arg.value))))
+                elif cmd in ("melee", "direct_damage", "attack_begin") and self.entitydef_hook:
+                    # a monster's attacks name damage entityDefs
+                    edits.append((arg.start, arg.end, requote(arg, self.entitydef_hook(arg.value))))
+                i += 3  # a command's argument, if any, is an ordinary token next
                 continue
             i += 1
         self.out_decls["model"][final] = apply_edits(decl.body, edits)
@@ -809,6 +850,8 @@ class Resolver:
         out["skins/d3w_import.skin"] = hdr + block("skin", self.out_decls["skin"])
         out["def/d3w_models.def"] = hdr + block("model", self.out_decls["model"])
         out["fx/d3w_import.fx"] = hdr + block("fx", self.out_decls["fx"])
+        if self.out_decls["articulatedfigure"]:
+            out["af/d3w_import.af"] = hdr + block("articulatedFigure", self.out_decls["articulatedfigure"])
         return {k: v.encode("latin-1") for k, v in out.items()}
 
 
@@ -1262,18 +1305,26 @@ def main():
     player = inject_into_decl(player, "entitydef", "player_tommy_mp", marine_lines + portrait_lines)
     code_files["def/player.def"] = player.encode("latin-1")
 
-    # 5. Doom 3's deathmatch maps
+    # 5. Doom 3's monsters, on their own scripts (monsters.py)
+    mi = import_maps.MapImporter(r, dkey)
+    monster_code, main_script = monsters.import_monsters(r, mi, d3, main_script)
+    code_files.update(monster_code)
+    code_files["script/prey_main.script"] = main_script.encode("latin-1")
+
+    # 6. Doom 3's deathmatch maps (their entityDefs go with the monsters')
     if not args.no_maps:
-        map_files, map_code, report = import_maps.import_maps(r, d3, dkey)
+        map_files, map_code, report = import_maps.import_maps(r, d3, dkey, mi)
         r.files.update(map_files)
         code_files.update(map_code)
         for line in report:
             print(line)
+    else:
+        code_files["def/d3w_maps.def"] = mi.emit_defs().encode("latin-1")
 
     # the items' respawning skins (needs every def and model in place)
     respawning_skins(r, code_files)
 
-    # 6. imported decls
+    # 7. imported decls
     asset_files = dict(r.files)
     asset_files.update(r.emit_decl_files())
 
@@ -1282,7 +1333,7 @@ def main():
         for m in sorted(set(r.missing)):
             print("  ", m)
 
-    # 7. write
+    # 8. write
     if OUT.exists():
         shutil.rmtree(OUT)
     mod = OUT / MOD_DIR_NAME
