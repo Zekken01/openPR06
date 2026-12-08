@@ -28,6 +28,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # python -I leaves the script's folder off the path
 import import_maps  # noqa: E402
 import retarget  # noqa: E402
+import marine as mpmarine  # noqa: E402
 CONTENT = HERE / "content"
 OUT = HERE / "build"
 
@@ -1216,7 +1217,25 @@ def main():
     anim_files, anim_lines = retarget.build(rtg, read_d3, marine.body, attachers)
     r.files.update(anim_files)
     mpmodels = prey.read("def/mpmodels.def").decode("latin-1")
-    code_files["def/mpmodels.def"] = inject_into_decl(mpmodels, "model", retarget.PREY_MODEL, anim_lines).encode("latin-1")
+    mpmodels = inject_into_decl(mpmodels, "model", retarget.PREY_MODEL, anim_lines)
+    # Doom 3's marine as a multiplayer character, on Prey's multiplayer skeleton
+    fit = mpmarine.Fit(read_d3(mpmarine.D3_MP_MESH), prey.read(mpmarine.PREY_MESH).decode("latin-1"))
+    hidden = mpmarine.hidden_by(r.d3decls["skin"][dkey(mpmarine.D3_MP_SKIN)].body)
+    r.files[mpmarine.OUT_MESH] = r.md5mesh(fit.mesh(read_d3(mpmarine.D3_MP_MESH), hidden).encode("latin-1"))
+    base = next(d for d in parse_decls(mpmodels, "entitydef", "") if d.type == "model" and d.name.lower() == mpmarine.PREY_MODEL.lower())
+    read_anim = lambda path: (r.files[path] if path in r.files else prey.read(path)).decode("latin-1")
+    marine_body, marine_files = mpmarine.model_decl(fit, base.body, read_anim)
+    r.files.update(marine_files)
+    mtr, skins, more_models, marine_lines, strings, skin = mpmarine.characters(
+        r.material, lambda name: r.out_decls["material"][name],
+        lambda name: r.preydecls["material"][dkey(name)].body)
+    code_files["materials/d3w_marine.mtr"] = mtr.encode("latin-1")
+    code_files["skins/d3w_marine.skin"] = skins.encode("latin-1")
+    for lang, text in strings.items():
+        code_files[f"strings/{lang}_d3w_characters.lang"] = text.encode("latin-1")
+    marine_body = marine_body.rstrip()[:-1].rstrip() + f"\n\tskin\t\t\t\t\t\t\t\t{skin}\n}}"
+    mpmodels += f"\n\n// d3weapons: Doom 3's marine (marine.py)\nmodel {mpmarine.MODEL} {marine_body}\n\n{more_models}"
+    code_files["def/mpmodels.def"] = mpmodels.encode("latin-1")
     # singleplayer Tommy has his own mesh, so his copies are built for it
     sp_rtg = retarget.Retargeter(read_d3(retarget.D3_MESH), prey.read(retarget.PREY_SP_MESH).decode("latin-1"),
                                  prey.read(retarget.PREY_SP_IDLE).decode("latin-1"))
@@ -1236,6 +1255,11 @@ def main():
         kv("mtr_d3w_berserk", "textures/decals/d3w_berserkview"),	# content/materials/d3w.mtr
     ])
     player = inject_into_decl(player, "entitydef", "player_tommy_mp", [kv("maxarmor", 200)])
+    # the marine's colors in the multiplayer character list (marine.py), with
+    # portraits made from Doom 3's marine face in Prey's portrait frame
+    portrait_files, portrait_lines = mpmarine.portraits(d3.read(mpmarine.D3_FACE), prey.read(mpmarine.PREY_FRAME))
+    r.files.update(portrait_files)
+    player = inject_into_decl(player, "entitydef", "player_tommy_mp", marine_lines + portrait_lines)
     code_files["def/player.def"] = player.encode("latin-1")
 
     # 5. Doom 3's deathmatch maps

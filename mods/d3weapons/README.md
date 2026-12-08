@@ -70,10 +70,19 @@ The mod brings Doom 3's five deathmatch maps into Prey multiplayer: Tomiko React
   - Prey had dropped Doom 3's exploding barrel. The mod's game module puts it back.
 - The HUD shows Doom 3's location names.
 
+## Doom 3's marine in multiplayer
+
+The multiplayer character list gains Doom 3's marine, plain and in Doom 3's four team colors: red, green, blue and yellow (`ui_modelNum` 19 to 23).
+
+- The build fits the marine's mesh onto Prey's multiplayer skeleton (`marine.py`), so he uses Prey's player animations and holds both games' weapons.
+- His spirit form and death fade use Prey's own effects, drawn with his textures.
+- His portraits are made from Doom 3's marine face in Prey's portrait frame, tinted for each team color.
+
 ## Building
 
 1. Run `python -I build_mod.py`. It reads Doom 3 from `--doom3` (default: the Steam install) and openPR06 from `--openpr06`. It writes `build/d3weapons/` and installs to `<openPR06>/d3weapons`. Pass `--no-install` to only build.
    - The deathmatch maps come from `import_maps.py`. They take the asset pk4 from about 50 MB to about 270 MB, so make sure the drive has room. Pass `--no-maps` to leave them out.
+   - The monsters add about 150 MB of assets (uncompressed) on top.
    - Prey's engine reads Doom 3's .map, .proc and .cm files as they are. The import renames the materials and other assets the maps use, where Prey already has one of that name. Doom 3's entity classes become generated `d3w_*` entityDefs.
 2. The game DLL (`game/game_x64.dll`) is prebuilt. It is not in the git branch. To rebuild it:
    1. Clone openPR06 with its full history, check out commit `74f2c270`, and run `python -I game/patch_game.py <checkout>/src`.
