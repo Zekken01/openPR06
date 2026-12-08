@@ -6,8 +6,11 @@ script object holds all of Doom 3's. So Doom 3's monsters can run on their own
 scripts: their entityDefs, models, ragdolls, sounds and scripts are imported
 from the Doom 3 install at build time.
 
-A monster walks on its map's AAS for its size ("use_aas"): aas48 for these.
-Prey's campaign maps have aas48; Doom 3's deathmatch maps have no AAS at all.
+A monster walks on its map's AAS for its size ("use_aas"): aas48 for most,
+aas96 for the pinky and hell knight. Prey's campaign maps have aas48, some of
+them aas96 in parts; Doom 3's deathmatch maps have no AAS at all. Where an
+aas96 monster's spawn spot has no aas96, it walks on aas48 instead
+("d3w_aas_fallback", read by the game module: patch_game.py section 30).
 """
 import re
 
@@ -70,9 +73,12 @@ def import_monsters(r, mi, d3, prey_main):
     r.entitydef_hook = mi.entitydef
     mi.keep_names = True
     for name in MONSTERS:
-        if mi.flatten(name) is None:
+        keys = mi.flatten(name)
+        if keys is None:
             raise SystemExit(f"Doom 3 entityDef {name} not found")
-        mi.entitydef(name)
+        new = mi.entitydef(name)
+        if keys.get("use_aas") == "aas96":
+            mi.defs[new].append(("d3w_aas_fallback", "aas48"))
     # Prey's own scripts define some of the same constants, to the same values:
     # Doom 3's copies would only warn of redefinitions
     define_re = re.compile(r"(?m)^[ \t]*#define[ \t]+(\w+)[ \t]+([^\r\n]*?)[ \t]*(?://[^\r\n]*)?\r?$")

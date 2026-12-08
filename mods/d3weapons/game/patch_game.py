@@ -587,6 +587,8 @@ D3W_COMPATIBLE_SAVE_STAMPS = (
     ("3a71bb259f73ab6c080b6983dd56f85ae56710ddcfb988cceb8c2c5038c4bade", 396),	# before section 28
     ("59f30d7b4100869e71d9875904cfa54c2ae67a26049244c8d76d2875579564a1", 397),	# before section 29
     ("d8fbf50a0f60ca860f5969e5ccd62ecd06f0f3e582370667fca5015540d60970", 397),	# section 29's first part
+    ("cbc11db6ecc490c0754d8d054047630a6ffd83b60ce65b0a9308face6629722f", 397),	# before section 30
+    ("c3005288a164a00cc9881614d9484edcc314853903a9ff834be27e660b93de6d", 397),	# before section 31
 )
 D3W_STAMP_LIST = ("\tstatic const char *d3wCompatibleStamps[] = {\n"
                   + "".join(f"\t\t\"{s}\",\n" for s, _ in D3W_COMPATIBLE_SAVE_STAMPS) +
@@ -1104,5 +1106,59 @@ edit("game/ai/AI.cpp",
      "\t} else {\n"
      "\t\tprojectile.GetEntity()->Create( this, pos, dir );\n"
      "\t}\n\n\treturn projectile.GetEntity();\n")
+
+# 30. Doom 3's pinky and hell knight are too big for aas48 and walk on aas96,
+#     which Prey's maps have in some places only, or not at all. Where their
+#     own AAS has no area at their spawn spot, they walk on the AAS that
+#     "d3w_aas_fallback" names (monsters.py sets aas48) instead. The choice is
+#     kept in their spawnArgs ("d3w_aas_smaller"), so a save restores it. AI.cpp
+#     has save code: section 21 lists the build before it.
+edit("game/ai/AI.cpp",
+     "\tspawnArgs.GetString( \"use_aas\", NULL, use_aas );\n"
+     "\taas = gameLocal.GetAAS( use_aas );\n"
+     "\tif ( aas ) {\n"
+     "\t\tconst idAASSettings *settings = aas->GetSettings();\n"
+     "\t\tif ( settings ) {\n"
+     "\t\t\tif ( !ValidForBounds( settings, physicsObj.GetBounds() ) ) {\n",
+     "\tspawnArgs.GetString( \"use_aas\", NULL, use_aas );\n"
+     "\taas = gameLocal.GetAAS( use_aas );\n"
+     "\t// d3weapons: a Doom 3 monster too big for aas48 walks on its fallback AAS\n"
+     "\t// where the map's AAS for its size has no area at its spawn spot\n"
+     "\tbool d3wSmaller = spawnArgs.GetBool( \"d3w_aas_smaller\" );\n"
+     "\tif ( !d3wSmaller && spawnArgs.FindKey( \"d3w_aas_fallback\" ) ) {\n"
+     "\t\tif ( !aas || !aas->GetSettings() || !PointReachableAreaNum( physicsObj.GetOrigin() ) ) {\n"
+     "\t\t\tidStr fallbackName = spawnArgs.GetString( \"d3w_aas_fallback\" );\n"
+     "\t\t\tidAAS *fallback = gameLocal.GetAAS( fallbackName.c_str() );\n"
+     "\t\t\tif ( fallback && fallback->GetSettings() ) {\n"
+     "\t\t\t\taas = fallback;\n"
+     "\t\t\t\tspawnArgs.Set( \"use_aas\", fallbackName.c_str() );\n"
+     "\t\t\t\tspawnArgs.SetBool( \"d3w_aas_smaller\", true );\n"
+     "\t\t\t\td3wSmaller = true;\n"
+     "\t\t\t}\n"
+     "\t\t}\n"
+     "\t}\n"
+     "\tif ( aas ) {\n"
+     "\t\tconst idAASSettings *settings = aas->GetSettings();\n"
+     "\t\tif ( settings ) {\n"
+     "\t\t\t// d3weapons: the fallback AAS is smaller than the monster\n"
+     "\t\t\tif ( !d3wSmaller && !ValidForBounds( settings, physicsObj.GetBounds() ) ) {\n")
+
+# 31. A script thread that waits in a multi-frame event (waitAction, waitMove:
+#     Doom 3's monster scripts use them all the time) still holds that call's
+#     arguments on its local stack, and pushing them doesn't raise the stack's
+#     high-water mark. openPR06's save checks refused such a thread ("invalid
+#     max local stack byte count"), so a save made while a Doom 3 monster
+#     fought didn't load. The mark is only statistics: raise it on load.
+#     Script_Interpreter.cpp has save code: section 21 lists the build before.
+edit("game/script/Script_Interpreter.cpp",
+     "\tsavefile->ReadInt( maxLocalstackUsed );\n"
+     "\tif ( maxLocalstackUsed < localstackUsed || maxLocalstackUsed > LOCALSTACK_SIZE ) {\n",
+     "\tsavefile->ReadInt( maxLocalstackUsed );\n"
+     "\t// d3weapons: a thread waiting in a multi-frame event holds its pushed\n"
+     "\t// arguments above the high-water mark, which counts only function locals\n"
+     "\tif ( maxLocalstackUsed >= 0 && maxLocalstackUsed < localstackUsed ) {\n"
+     "\t\tmaxLocalstackUsed = localstackUsed;\n"
+     "\t}\n"
+     "\tif ( maxLocalstackUsed < localstackUsed || maxLocalstackUsed > LOCALSTACK_SIZE ) {\n")
 
 print("done")

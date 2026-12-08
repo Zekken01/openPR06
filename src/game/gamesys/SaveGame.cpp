@@ -1999,9 +1999,11 @@ void idRestoreGame::ReadBuildNumber( void ) {
 		"3a71bb259f73ab6c080b6983dd56f85ae56710ddcfb988cceb8c2c5038c4bade",
 		"59f30d7b4100869e71d9875904cfa54c2ae67a26049244c8d76d2875579564a1",
 		"d8fbf50a0f60ca860f5969e5ccd62ecd06f0f3e582370667fca5015540d60970",
+		"cbc11db6ecc490c0754d8d054047630a6ffd83b60ce65b0a9308face6629722f",
+		"c3005288a164a00cc9881614d9484edcc314853903a9ff834be27e660b93de6d",
 		nullptr
 	};
-	static const int d3wCompatibleFileCounts[] = { 396, 396, 397, 397 };
+	static const int d3wCompatibleFileCounts[] = { 396, 396, 397, 397, 397, 397 };
 	bool d3wEarlierBuild = false;
 	for ( int i = 0; d3wCompatibleStamps[i] != nullptr; i++ ) {
 		if ( openQ4SaveGameCompatibilityStamp.Icmp( d3wCompatibleStamps[i] ) == 0 && openQ4SaveGameCompatibilitySourceFileCount == d3wCompatibleFileCounts[i] ) {

@@ -1470,10 +1470,26 @@ void idAI::SetAAS( void ) {
 
 	spawnArgs.GetString( "use_aas", NULL, use_aas );
 	aas = gameLocal.GetAAS( use_aas );
+	// d3weapons: a Doom 3 monster too big for aas48 walks on its fallback AAS
+	// where the map's AAS for its size has no area at its spawn spot
+	bool d3wSmaller = spawnArgs.GetBool( "d3w_aas_smaller" );
+	if ( !d3wSmaller && spawnArgs.FindKey( "d3w_aas_fallback" ) ) {
+		if ( !aas || !aas->GetSettings() || !PointReachableAreaNum( physicsObj.GetOrigin() ) ) {
+			idStr fallbackName = spawnArgs.GetString( "d3w_aas_fallback" );
+			idAAS *fallback = gameLocal.GetAAS( fallbackName.c_str() );
+			if ( fallback && fallback->GetSettings() ) {
+				aas = fallback;
+				spawnArgs.Set( "use_aas", fallbackName.c_str() );
+				spawnArgs.SetBool( "d3w_aas_smaller", true );
+				d3wSmaller = true;
+			}
+		}
+	}
 	if ( aas ) {
 		const idAASSettings *settings = aas->GetSettings();
 		if ( settings ) {
-			if ( !ValidForBounds( settings, physicsObj.GetBounds() ) ) {
+			// d3weapons: the fallback AAS is smaller than the monster
+			if ( !d3wSmaller && !ValidForBounds( settings, physicsObj.GetBounds() ) ) {
 				gameLocal.Error( "%s cannot use use_aas %s\n", name.c_str(), use_aas.c_str() );
 			}
 			float height = settings->maxStepHeight;

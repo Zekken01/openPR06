@@ -126,6 +126,11 @@ void idInterpreter::Restore( idRestoreGame *savefile ) {
 		savefile->Error( "idInterpreter::Restore: invalid local stack base %d for byte count %d", localstackBase, localstackUsed );
 	}
 	savefile->ReadInt( maxLocalstackUsed );
+	// d3weapons: a thread waiting in a multi-frame event holds its pushed
+	// arguments above the high-water mark, which counts only function locals
+	if ( maxLocalstackUsed >= 0 && maxLocalstackUsed < localstackUsed ) {
+		maxLocalstackUsed = localstackUsed;
+	}
 	if ( maxLocalstackUsed < localstackUsed || maxLocalstackUsed > LOCALSTACK_SIZE ) {
 		savefile->Error( "idInterpreter::Restore: invalid max local stack byte count %d for current byte count %d", maxLocalstackUsed, localstackUsed );
 	}

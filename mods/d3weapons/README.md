@@ -85,10 +85,10 @@ The mod brings Doom 3's monsters into Prey's singleplayer maps, running on Doom 
 - The roster is every Doom 3 monster that walks or flies on its 48- or 96-unit navigation (AAS):
   - zombies (maintenance, fat, labcoat, suit, t-shirt, female, boney, morgue, chainsaw, Bernie), commandos, Z-Secs
   - imps, maggots, trites, ticks, cherubs, wraiths, revenants, archviles, lost souls, cacodemons
-  - pinkies and hell knights, which need 96-unit navigation
-- Prey's campaign maps have 48-unit navigation. These also have 96-unit navigation: `game/biolabsb`, `girlfriendx`, `harvestera`, `harvesterb`, `keeperfortress`, `salvage`, `salvageboss`, `spindlea` and `spindleb`.
-  - Without the navigation a monster's size needs, it stands where it spawned.
-  - Doom 3's deathmatch maps have none.
+  - pinkies and hell knights, which use 96-unit navigation
+- Prey's campaign maps have 48-unit navigation. These also have 96-unit navigation, though only in parts of each map: `game/biolabsb`, `girlfriendx`, `harvestera`, `harvesterb`, `keeperfortress`, `salvage`, `salvageboss`, `spindlea` and `spindleb`.
+  - A pinky or hell knight that spawns where its map has no 96-unit navigation walks on the 48-unit navigation instead. That navigation can lead it into a gap narrower than itself, where it gets stuck.
+  - Doom 3's deathmatch maps have none, so monsters there stand where they spawned.
 - The bosses and the mancubus are left out: Prey's maps have no navigation for their size.
 - Prey's game code keeps Doom 3's monster code, and its scripts keep every script event Doom 3's monsters use. Two of Doom 3's script variables, `resurrect` and `fire`, are Prey script events, so the build renames them.
 - Gunmen and fireball throwers attack from range: Z-Secs, commandos, imps, revenants, hell knights and cacodemons. Prey had broken this for monsters outside its own class, in three places. The mod's game module fixes them:
@@ -97,6 +97,7 @@ The mod brings Doom 3's monsters into Prey's singleplayer maps, running on Doom 
   - Prey's projectiles weren't given their owner, so a shot could hit the monster that fired it.
 - Their shots fly as Prey projectiles. The build maps Doom 3's projectile keys onto Prey's: trails, impact particles and scorch marks become fx, and the revenant's rockets home in on players.
 - A Z-Sec or commando drops its gun when it dies. Picking it up gives you the mod's Doom 3 weapon of that name.
+- Saves made while a Doom 3 monster fights load. openPR06's save checks had refused them, because Doom 3's monster scripts wait in events that keep their arguments on the script stack. The mod's game module accepts such a stack.
 
 ## Building
 
