@@ -99,6 +99,37 @@ The mod brings Doom 3's monsters into Prey's singleplayer maps, running on Doom 
 - A Z-Sec or commando drops its gun when it dies. Picking it up gives you the mod's Doom 3 weapon of that name.
 - Saves made while a Doom 3 monster fights load. openPR06's save checks had refused them, because Doom 3's monster scripts wait in events that keep their arguments on the script stack. The mod's game module accepts such a stack.
 
+## Hell portals
+
+In Prey's singleplayer campaign, hell portals lead into the Doom 3 places where each weapon is first found. Kill the demons that come out, step through, take the weapon, and come back through the exit.
+
+- The Doom 3 fists are yours from the start of the campaign. The other weapons come from nine portals, in Doom 3's order:
+
+  | Prey map | Doom 3 map | Weapons |
+  |---|---|---|
+  | `game/feedingtowerc` | `mc_underground` | pistol, flashlight |
+  | `game/feedingtowerd` | `mars_city2` | machine gun |
+  | `game/salvage` | `admin` | shotgun, hand grenades |
+  | `game/biolabsa` | `alphalabs2` | chaingun |
+  | `game/biolabsb` | `alphalabs3` | plasma gun |
+  | `game/harvestera` | `commoutside` | chainsaw |
+  | `game/harvesterb` | `recycling1` | rocket launcher |
+  | `game/spindlea` | `delta2a` | BFG |
+  | `game/keeperfortress` | `hell1` | soul cube |
+
+- A portal tears open, red, when you come near its spot and see it. Demons from its Doom 3 map come out with Doom 3's teleport effect. Nothing passes through until they are dead.
+- The portal shows the Doom 3 map live, as Prey's portals do, and you walk through it. It closes behind you.
+- On the other side is the part of the Doom 3 map around the weapon, with its rooms, lights, monsters and items. Doors out of it are locked, and invisible walls close its other ways out. Doom 3's scripts, characters, PDAs and level changes are left out. So the doors inside it open when you walk up to them, and its items can be taken straight away, without the scripts and triggers that held them back. In `alphalabs3` only a script opens the way to the plasma gun's ledge, so the gun lies on the floor below it.
+- Taking the weapon opens the way back: a red portal near it, into the Prey map where you went in. You keep everything you picked up.
+- Each portal opens once.
+- Saves work on both sides of a portal. A save of one of these maps from before the portals loads too, and its portal is there.
+- The build bakes each Doom 3 map into its Prey map's compiled files, past the Prey map's far side (`bake.py`, `hellportals.py`, `content/hellportals.json`):
+  - the Doom 3 entities go into the .map;
+  - its surfaces go into the .proc, as one more area;
+  - its collision goes into the .cm, and its navigation into the .aas48 and .aas96.
+  - The nine maps add about 920 MB of assets (uncompressed).
+- The portals are Prey's own glow portals, in the red of its level-end portals. The game module runs each trip (`game/src/d3w_hellportal.cpp`).
+
 ## Building
 
 1. Run `python -I build_mod.py`. It reads Doom 3 from `--doom3` (default: the Steam install) and openPR06 from `--openpr06`. It writes `build/d3weapons/` and installs to `<openPR06>/d3weapons`. Pass `--no-install` to only build.
@@ -108,7 +139,7 @@ The mod brings Doom 3's monsters into Prey's singleplayer maps, running on Doom 
 2. The game DLL (`game/game_x64.dll`) is prebuilt. It is not in the git branch. To rebuild it:
    1. Clone openPR06 with its full history, check out commit `74f2c270`, and run `python -I game/patch_game.py <checkout>/src`.
       - Don't use a shallow clone (`--depth`) or a ZIP download. The game module's build number is the checkout's commit count, and openPR06 refuses saves stamped below build 640. The script stops on such a checkout.
-      - The script is idempotent, and it copies in `game/src/game_weaponwheel.cpp`, `game/src/d3w_projectilebfg.cpp`, `game/src/d3w_powerups.cpp` and `game/src/d3w_explodingbarrel.cpp`.
+      - The script is idempotent, and it copies in `game/src/game_weaponwheel.cpp`, `game/src/d3w_projectilebfg.cpp`, `game/src/d3w_powerups.cpp`, `game/src/d3w_explodingbarrel.cpp` and `game/src/d3w_hellportal.cpp`.
       - Meson lists source files when it configures. After the patch adds a file, run `meson_setup.ps1 setup --reconfigure builddir-game` on an existing build folder.
       - The `d3weapons` branch of [Zekken01/openPR06](https://github.com/Zekken01/openPR06/tree/d3weapons) already has these changes in `src/`, with this folder under `mods/d3weapons/`. There, skip to the build.
    2. Build the game module only: `tools/build/meson_setup.ps1 setup builddir-game --buildtype=release --wrap-mode=forcefallback -Dbuild_engine=false -Dbuild_games=true`, then `meson_setup.ps1 compile -C builddir-game`.

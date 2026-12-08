@@ -1,0 +1,34 @@
+// d3weapons: hell portals into Doom 3's maps (hellportals.py, bake.py, the game
+// module's d3w_hellportal.cpp). The build bakes each trip's Doom 3 arena into
+// its Prey map, past the map's far side, and adds these.
+
+// A trip: a point at its gate in the Prey map. The gate stays shut until the
+// player comes within "open_range" and sees its spot; then it opens
+// ("fx_tear", "snd_tear"), and the "def_demon*" monsters come out with Doom 3's
+// teleport effect, in a row "demon_distance" in front of it, "demon_spacing"
+// apart. Nothing goes through until they are dead ("snd_ready"). The build
+// sets "trip", "gate", "arrival", "exit", "arena_x" and "def_demon*".
+entityDef d3w_hellportal {
+	"spawnclass"		"d3wHellPortalTrip"
+	"fx_tear"			"@fx:fx/bigteleporter@"
+	"snd_tear"			"@snd:teleport_full@"
+	"snd_ready"			"@snd:player_sounds_soulcube_ready@"
+	"open_range"		"640"
+	"demon_distance"	"112"
+	"demon_spacing"		"80"
+	"neverdormant"		"1"
+}
+
+// The gate, the arrival in the arena and the arena's exit: Prey's glow portal,
+// red, showing its far side live. The trip opens and shuts them.
+entityDef d3w_hellportal_gate {
+	"inherit"			"object_glowportal"
+	"skin"				"skins/d3w/hellgate"
+	"startActive"		"0"
+	"closeDelay"		"0"
+}
+
+// An invisible wall that keeps the player and the monsters in the arena.
+entityDef d3w_hellportal_seal {
+	"spawnclass"		"d3wHellPortalSeal"
+}

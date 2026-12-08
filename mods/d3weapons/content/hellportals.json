@@ -1,0 +1,69 @@
+{
+  "_comment": "Hell portals (hellportals.py): each trip is an arena about its pickups in a Doom 3 singleplayer map, baked into a Prey map (bake.py). hops: how many visportals out from the pickups the arena reaches (3); start, exit: {origin, angle} to override the ones worked out; moved: {pickup: origin} for a pickup only a left-out script lets you reach (alphalabs3's plasma gun is on a ledge a scripted vent leads to: it lies on the floor below); prey: where its portal opens in Prey's campaign (origin: the portal's middle, 40 above the floor; angle: the way its face looks) and the demons that come through it first.",
+  "trips": [
+    {
+      "name": "underground",
+      "d3_map": "mc_underground",
+      "pickups": ["weapon_pistol_1", "weapon_flashlight_1"],
+      "prey": {"map": "game/feedingtowerc", "origin": [1044, 2036, 465], "angle": -151,
+               "demons": ["monster_zombie_maint_bald", "monster_demon_imp"]}
+    },
+    {
+      "name": "marscity",
+      "d3_map": "mars_city2",
+      "pickups": ["weapon_machinegun_7"],
+      "prey": {"map": "game/feedingtowerd", "origin": [5568, 4560, -744], "angle": 63,
+               "demons": ["monster_zsec_machinegun", "monster_zsec_pistol"]}
+    },
+    {
+      "name": "admin",
+      "d3_map": "admin",
+      "pickups": ["weapon_shotgun_1", "weapon_handgrenade_1"],
+      "prey": {"map": "game/salvage", "origin": [480, -7784, -664], "angle": 180,
+               "demons": ["monster_demon_imp", "monster_zombie_maint"]}
+    },
+    {
+      "name": "alphalabs2",
+      "d3_map": "alphalabs2",
+      "pickups": ["weapon_chaingun_1"],
+      "prey": {"map": "game/biolabsa", "origin": [-3780, -1524, 40], "angle": -71,
+               "demons": ["monster_demon_imp", "monster_demon_trite", "monster_demon_trite"]}
+    },
+    {
+      "name": "alphalabs3",
+      "d3_map": "alphalabs3",
+      "pickups": ["weapon_plasmagun_2"],
+      "moved": {"weapon_plasmagun_2": [2680, -836, -220]},
+      "prey": {"map": "game/biolabsb", "origin": [-1044, 1532, 0], "angle": -137,
+               "demons": ["monster_demon_pinky", "monster_zsec_shotgun"]}
+    },
+    {
+      "name": "commoutside",
+      "d3_map": "commoutside",
+      "pickups": ["weapon_chainsaw_1"],
+      "prey": {"map": "game/harvestera", "origin": [13148, -8952, -984], "angle": 3,
+               "demons": ["monster_flying_cacodemon", "monster_demon_wraith", "monster_demon_imp"]}
+    },
+    {
+      "name": "recycling",
+      "d3_map": "recycling1",
+      "pickups": ["weapon_rocketlauncher_2"],
+      "prey": {"map": "game/harvesterb", "origin": [13000, -412, 3496], "angle": -179,
+               "demons": ["monster_demon_revenant", "monster_demon_imp"]}
+    },
+    {
+      "name": "delta",
+      "d3_map": "delta2a",
+      "pickups": ["weapon_bfg_1"],
+      "prey": {"map": "game/spindlea", "origin": [-8460, -3866, -31000], "angle": 179,
+               "demons": ["monster_zombie_commando", "monster_demon_revenant", "monster_demon_imp"]}
+    },
+    {
+      "name": "hell",
+      "d3_map": "hell1",
+      "pickups": ["weapon_soulcube_1"],
+      "prey": {"map": "game/keeperfortress", "origin": [504, -56, 18], "angle": -82,
+               "demons": ["monster_demon_hellknight", "monster_flying_lostsoul", "monster_flying_lostsoul"]}
+    }
+  ]
+}

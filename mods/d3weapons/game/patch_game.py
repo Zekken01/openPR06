@@ -589,6 +589,7 @@ D3W_COMPATIBLE_SAVE_STAMPS = (
     ("d8fbf50a0f60ca860f5969e5ccd62ecd06f0f3e582370667fca5015540d60970", 397),	# section 29's first part
     ("cbc11db6ecc490c0754d8d054047630a6ffd83b60ce65b0a9308face6629722f", 397),	# before section 30
     ("c3005288a164a00cc9881614d9484edcc314853903a9ff834be27e660b93de6d", 397),	# before section 31
+    ("0c282e335dd73a63f36cda2b279661a579310be5999adbb79dfcb7cd11e7d870", 397),	# before section 32
 )
 D3W_STAMP_LIST = ("\tstatic const char *d3wCompatibleStamps[] = {\n"
                   + "".join(f"\t\t\"{s}\",\n" for s, _ in D3W_COMPATIBLE_SAVE_STAMPS) +
@@ -1160,5 +1161,53 @@ edit("game/script/Script_Interpreter.cpp",
      "\t\tmaxLocalstackUsed = localstackUsed;\n"
      "\t}\n"
      "\tif ( maxLocalstackUsed < localstackUsed || maxLocalstackUsed > LOCALSTACK_SIZE ) {\n")
+
+# 32. Hell portals (game/src/d3w_hellportal.cpp, hellportals.py, bake.py):
+#     the build bakes Doom 3 arenas into Prey's singleplayer maps, behind
+#     Prey's own portals, where the player earns the Doom 3 weapons. A save
+#     made before a trip was baked into its map has one area fewer (the
+#     arena is one area, the last) and lacks the trip's entities: it loads,
+#     and the trip is spawned from the map. A new source file: configure the
+#     build after patching. It has save code: section 21 lists the build
+#     before it.
+portal_src = pathlib.Path(__file__).resolve().parent / "src" / "d3w_hellportal.cpp"
+portal_dst = root / "Prey" / "d3w_hellportal.cpp"
+if not portal_dst.exists() or portal_dst.read_bytes() != portal_src.read_bytes():
+    portal_dst.write_bytes(portal_src.read_bytes())
+    print("copied: Prey/d3w_hellportal.cpp")
+else:
+    print("skip (already applied): Prey/d3w_hellportal.cpp")
+edit("game/Game_local.cpp",
+     "bool idGameLocal::InitFromSaveGame( const char *mapName, idRenderWorld *renderWorld, idSoundWorld *soundWorld, idFile *saveGameFile ) {\n",
+     "// d3weapons: hell portals (d3w_hellportal.cpp)\n"
+     "bool D3W_HellPortalBaked( void );\n"
+     "void D3W_HellPortalAfterLoad( void );\n"
+     "\n"
+     "bool idGameLocal::InitFromSaveGame( const char *mapName, idRenderWorld *renderWorld, idSoundWorld *soundWorld, idFile *saveGameFile ) {\n")
+edit("game/Game_local.cpp",
+     "\tsavegame.ReadInt( num );\n"
+     "\tif ( num ) {\n"
+     "\t\tif ( num != gameRenderWorld->NumAreas() ) {\n"
+     "\t\t\tsavegame.Error( \"idGameLocal::InitFromSaveGame: number of areas in map differs from save game.\" );\n"
+     "\t\t}\n"
+     "\n"
+     "\t\tlocationEntities = new idLocationEntity *[ num ];\n",
+     "\tsavegame.ReadInt( num );\n"
+     "\tif ( num ) {\n"
+     "\t\t// d3weapons: a save from before a hell portal's arena was baked into\n"
+     "\t\t// this map has one area fewer, the arena's, which comes last\n"
+     "\t\tconst bool d3wBakedSince = num == gameRenderWorld->NumAreas() - 1 && D3W_HellPortalBaked();\n"
+     "\t\tif ( num != gameRenderWorld->NumAreas() && !d3wBakedSince ) {\n"
+     "\t\t\tsavegame.Error( \"idGameLocal::InitFromSaveGame: number of areas in map differs from save game.\" );\n"
+     "\t\t}\n"
+     "\n"
+     "\t\tlocationEntities = new idLocationEntity *[ gameRenderWorld->NumAreas() ];\n"
+     "\t\tmemset( locationEntities, 0, gameRenderWorld->NumAreas() * sizeof( *locationEntities ) );\n")
+edit("game/Game_local.cpp",
+     "\tgamestate = GAMESTATE_ACTIVE;\n\n\tplayTimeStart = gameLocal.time; // HUMANHEAD mdl:  Start new session\n",
+     "\t// d3weapons: hell portal entities the save lacks\n"
+     "\tD3W_HellPortalAfterLoad();\n"
+     "\n"
+     "\tgamestate = GAMESTATE_ACTIVE;\n\n\tplayTimeStart = gameLocal.time; // HUMANHEAD mdl:  Start new session\n")
 
 print("done")

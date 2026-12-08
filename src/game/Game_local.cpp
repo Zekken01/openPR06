@@ -1438,6 +1438,10 @@ void idGameLocal::InitFromNewMap( const char *mapName, idRenderWorld *renderWorl
 idGameLocal::InitFromSaveGame
 =================
 */
+// d3weapons: hell portals (d3w_hellportal.cpp)
+bool D3W_HellPortalBaked( void );
+void D3W_HellPortalAfterLoad( void );
+
 bool idGameLocal::InitFromSaveGame( const char *mapName, idRenderWorld *renderWorld, idSoundWorld *soundWorld, idFile *saveGameFile ) {
 	int i;
 	int num;
@@ -1635,11 +1639,15 @@ bool idGameLocal::InitFromSaveGame( const char *mapName, idRenderWorld *renderWo
 
 	savegame.ReadInt( num );
 	if ( num ) {
-		if ( num != gameRenderWorld->NumAreas() ) {
+		// d3weapons: a save from before a hell portal's arena was baked into
+		// this map has one area fewer, the arena's, which comes last
+		const bool d3wBakedSince = num == gameRenderWorld->NumAreas() - 1 && D3W_HellPortalBaked();
+		if ( num != gameRenderWorld->NumAreas() && !d3wBakedSince ) {
 			savegame.Error( "idGameLocal::InitFromSaveGame: number of areas in map differs from save game." );
 		}
 
-		locationEntities = new idLocationEntity *[ num ];
+		locationEntities = new idLocationEntity *[ gameRenderWorld->NumAreas() ];
+		memset( locationEntities, 0, gameRenderWorld->NumAreas() * sizeof( *locationEntities ) );
 		for( i = 0; i < num; i++ ) {
 			savegame.ReadObject( reinterpret_cast<idClass *&>( locationEntities[ i ] ) );
 		}
@@ -1706,6 +1714,9 @@ bool idGameLocal::InitFromSaveGame( const char *mapName, idRenderWorld *renderWo
 
 	// free up any unused animations
 	animationLib.FlushUnusedAnims();
+
+	// d3weapons: hell portal entities the save lacks
+	D3W_HellPortalAfterLoad();
 
 	gamestate = GAMESTATE_ACTIVE;
 

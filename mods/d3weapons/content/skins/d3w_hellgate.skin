@@ -1,0 +1,8 @@
+// d3weapons: a hell portal's gates (content/def/d3w_hellportals.def): Prey's
+// glow portal in the red of its level-end portals.
+skin skins/d3w/hellgate
+{
+	models/mapobjects/portal/portal			models/mapobjects/portal/portal_red
+	models/mapobjects/portal/portal_fx		models/mapobjects/portal/portal_red_fx
+	models/mapobjects/portal/portal_back	models/mapobjects/portal/portal_red_back
+}

@@ -30,6 +30,7 @@ import import_maps  # noqa: E402
 import retarget  # noqa: E402
 import marine as mpmarine  # noqa: E402
 import monsters  # noqa: E402
+import hellportals  # noqa: E402
 CONTENT = HERE / "content"
 OUT = HERE / "build"
 
@@ -804,7 +805,7 @@ class Resolver:
         return final
 
     # -- templates --------------------------------------------------------------
-    PLACEHOLDER = re.compile(r"@(mtr|snd|prt|skin|model|file|gui|d3):([^@\s]+)@")
+    PLACEHOLDER = re.compile(r"@(mtr|snd|prt|skin|model|file|gui|fx|d3):([^@\s]+)@")
 
     def template(self, text):
         def sub(m):
@@ -823,6 +824,8 @@ class Resolver:
                 return self.file(arg)
             if kind == "gui":
                 return self.gui(arg)
+            if kind == "fx":
+                return self.fx(arg)
             if kind == "d3":
                 # @d3:entityDef.key@ -> a value straight from a Doom 3 def
                 ent, k = arg.split(".", 1)
@@ -900,6 +903,17 @@ def inject_into_decl(text, dtype, name, lines):
 
 def kv(k, v):
     return f'"{k}"\t\t"{v}"'
+
+
+def player_base_weapons(player_def):
+    """The weapons player_base's "weapon" key lists in Prey's def/player.def."""
+    for d in parse_decls(player_def, "entitydef", ""):
+        if d.type == "entitydef" and d.name.lower() == "player_base":
+            m = re.search(r'(?m)^[ \t]*"weapon"\s+"([^"]*)"', d.body)	# not a //-ed out one
+            if m is None:
+                raise SystemExit('player_base has no "weapon" key')
+            return [w.strip() for w in m.group(1).split(",") if w.strip()]
+    raise SystemExit("no entitydef player_base")
 
 
 # ----------------------------------------------------------------------------
@@ -1164,7 +1178,7 @@ def main():
     code_files = {}
     # 1. templated content
     for p in sorted(CONTENT.rglob("*")):
-        if p.is_dir() or p.name == "weapons.json" or p.name == "mod.json":
+        if p.is_dir() or p.name in ("weapons.json", "mod.json", "hellportals.json"):
             continue
         rel = p.relative_to(CONTENT).as_posix()
         data = p.read_bytes()
@@ -1288,6 +1302,13 @@ def main():
     player = inject_into_decl(player, "model", retarget.PREY_SP_MODEL, sp_lines)
     # Doom 3's armor limits: 125 in singleplayer, 200 in multiplayer
     player = inject_into_decl(player, "entitydef", "player_tommy", [kv("maxarmor", 125)])
+    # Doom 3's fists from the start of the campaign: idPlayer::RestorePersistantInfo
+    # gives the def's "weapon" list on every level, so they are never lost for
+    # long. The list player_tommy inherits from player_base goes on; player_tommy_mp
+    # has its own.
+    base_weapons = player_base_weapons(player)
+    player = inject_into_decl(player, "entitydef", "player_tommy",
+                              [kv("weapon", ",".join(base_weapons + ["weaponobj_d3_fists"]))])
     # Doom 3's powerups (the game module's d3w_powerups.cpp): the player's
     # sounds for them, the invisibility shimmer and the berserk view
     player = inject_into_decl(player, "entitydef", "player_tommy", [
@@ -1311,7 +1332,15 @@ def main():
     code_files.update(monster_code)
     code_files["script/prey_main.script"] = main_script.encode("latin-1")
 
-    # 6. Doom 3's deathmatch maps (their entityDefs go with the monsters')
+    # 6. hell portals: Doom 3's singleplayer maps as arenas (hellportals.py)
+    trip_files, trip_code, report = hellportals.import_hellportals(r, d3, mi, CONTENT / "hellportals.json")
+    r.files.update(trip_files)
+    code_files.update(trip_code)
+    for line in report:
+        print(line)
+
+    # 7. Doom 3's deathmatch maps (their entityDefs go with the monsters' and
+    # the hell portal maps')
     if not args.no_maps:
         map_files, map_code, report = import_maps.import_maps(r, d3, dkey, mi)
         r.files.update(map_files)
@@ -1324,7 +1353,7 @@ def main():
     # the items' respawning skins (needs every def and model in place)
     respawning_skins(r, code_files)
 
-    # 7. imported decls
+    # 8. imported decls
     asset_files = dict(r.files)
     asset_files.update(r.emit_decl_files())
 
@@ -1333,7 +1362,7 @@ def main():
         for m in sorted(set(r.missing)):
             print("  ", m)
 
-    # 8. write
+    # 9. write
     if OUT.exists():
         shutil.rmtree(OUT)
     mod = OUT / MOD_DIR_NAME
