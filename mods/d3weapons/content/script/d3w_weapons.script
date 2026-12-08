@@ -699,7 +699,8 @@ void d3w_chaingun::OnLowered() {
 void d3w_chaingun::Fire() {
 	float spinUpEnd;
 
-	StartSound( "snd_windup", SND_CHANNEL_BODY3, false );
+	// the windup and winddown anims start snd_windup and snd_winddown on
+	// BODY3 themselves (frame 1): starting them here too restarts the sound
 	PlayAnim( "windup" );
 	spinUpEnd = sys.getTime() + 0.4;
 	while ( sys.getTime() < spinUpEnd ) {
@@ -723,11 +724,13 @@ void d3w_chaingun::Fire() {
 		if ( sys.getTime() >= nextFire ) {
 			nextFire = sys.getTime() + fireRate;
 			FireShot();
+			// Doom 3 plays the chaingun's shot from its script, once a shot:
+			// its view model has no fire anim to play it
+			StartSound( "snd_fire", SND_CHANNEL_WEAPON, false );
 		}
 		Think();
 		waitFrame();
 	}
-	StartSound( "snd_winddown", SND_CHANNEL_BODY3, false );
 	PlayAnim( "winddown" );
 	while ( !animDone( ANIMCHANNEL_ALL, 4 ) ) {
 		if ( Interrupted( D3W_BLEND_LOWER ) ) {
