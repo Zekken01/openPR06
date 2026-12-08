@@ -1332,13 +1332,30 @@ def main():
     code_files.update(monster_code)
     code_files["script/prey_main.script"] = main_script.encode("latin-1")
 
-    # 6. hell portals: Doom 3's singleplayer maps as arenas (hellportals.py)
+    # 6. hell portals: arenas in Doom 3's hell (hellportals.py)
     # The arenas' gui scripts aren't included from prey_main.script: the game
     # module compiles a trip's when its host map loads, so the program every
     # save checks stays the same.
-    trip_files, trip_code, report = hellportals.import_hellportals(r, d3, mi, CONTENT / "hellportals.json")
+    bosses = monsters.import_bosses(r, mi, d3)
+    trip_files, trip_code, report = hellportals.import_hellportals(r, d3, mi, CONTENT / "hellportals.json", bosses)
+    # the AAS sizes a map may have: the Cyberdemon's too, which only the
+    # trip into hellhole bakes in (a map without that file loads quietly)
+    aas_def = prey.read("def/aas.def").decode("latin-1")
+    aas_types = parse_decls(aas_def, "entitydef", "")
+    used = next(d for d in aas_types if d.type == "entitydef" and d.name.lower() == "aas_types")
+    count = len(re.findall(r'"type\d+"', used.body))
+    code_files["def/aas.def"] = inject_into_decl(aas_def, "entitydef", "aas_types",
+                                                 [kv(f"type{count + 1 + i}", ext.lstrip("."))
+                                                  for i, ext in enumerate(hellportals.BOSS_AAS_EXTS)]).encode("latin-1")
     r.files.update(trip_files)
     code_files.update(trip_code)
+    # earlier builds' arenas were in other Doom 3 maps; saves made with them
+    # compile their gui scripts again on load, so those ship on unchanged
+    legacy = hellportals.legacy_gui_scripts([opr / MOD_DIR_NAME / "pak001_d3w_code.pk4",
+                                             OUT / MOD_DIR_NAME / "pak001_d3w_code.pk4"], code_files)
+    code_files.update(legacy)
+    if legacy:
+        report.append("hell portals: earlier builds' gui scripts kept for their saves: " + ", ".join(sorted(legacy)))
     for line in report:
         print(line)
 
@@ -1359,6 +1376,12 @@ def main():
     # 8. imported decls
     asset_files = dict(r.files)
     asset_files.update(r.emit_decl_files())
+    # and the guis of earlier builds' arenas, which saves made in them need
+    legacy = hellportals.legacy_assets([opr / MOD_DIR_NAME / "pak000_d3w_assets.pk4",
+                                        OUT / MOD_DIR_NAME / "pak000_d3w_assets.pk4"], asset_files, code_files)
+    asset_files.update(legacy)
+    if legacy:
+        print(f"hell portals: earlier builds' arena guis kept for their saves: {len(legacy)} files")
 
     if r.missing:
         print("\nWARNING: not found in Doom 3 data (left as-is):")

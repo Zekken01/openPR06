@@ -58,11 +58,83 @@ SCRIPTS = [
     "script/ai_monster_zombie_commando_tentacle.script",
     "script/ai_monster_zombie_security_pistol.script",
 ]
+# the bosses a hell portal's arena has (hellportals.py), with their scripts.
+# Those aren't included from prey_main.script, whose program every save checks:
+# the trip's own script holds them (import_bosses), and the game module
+# compiles it when the trip's host map loads.
+BOSSES = {
+    "monster_boss_cyberdemon": "script/ai_monster_boss_cyberdemon.script",
+}
 SCRIPT_DIR = "script/d3w"
 # names Prey took for script events (prey_events.script): monster_base's
 # "resurrect" flag and the gun zombies' "fire" flag get other names
 RENAMES = [(r'(?<![\w"])' + name + r'(?![\w"])(?!\s*\()', "d3w_" + name) for name in ("resurrect", "fire")]
 INCLUDE_ANCHOR = '#include "script/d3w_weapons.script"'
+
+
+# Prey's own scripts define some of the same constants, to the same values:
+# Doom 3's copies would only warn of redefinitions
+DEFINE_RE = re.compile(r"(?m)^[ \t]*#define[ \t]+(\w+)[ \t]+([^\r\n]*?)[ \t]*(?://[^\r\n]*)?\r?$")
+
+
+def script_defines(r):
+    """{name: value words} of the #defines in Prey's scripts."""
+    out = {}
+    for name in sorted(r.prey_files):
+        if name.startswith("script/") and name.endswith(".script"):
+            for n, v in DEFINE_RE.findall(r.prey.read(name).decode("latin-1")):
+                out.setdefault(n, v.split())
+    return out
+
+
+def port_script(r, mi, d3, path, prey_defines):
+    """A Doom 3 monster script for Prey, with the entityDefs it names by string imported."""
+    text = d3.read(path).decode("latin-1")
+    # the entityDefs a script spawns or attacks with by name
+    # ("archvile_flamewall"); the ones Prey has are its map classes
+    for name in sorted(set(re.findall(r'"(\w+)"', text))):
+        if not r.prey_has("entitydef", name) and mi.flatten(name) is not None:
+            mi.entitydef(name)
+    for pat, new in RENAMES:
+        text = re.sub(pat, new, text)
+    return DEFINE_RE.sub(lambda m: "// (Prey defines it too) " + m.group(0).lstrip()
+                         if prey_defines.get(m.group(1)) == m.group(2).split() else m.group(0), text)
+
+
+def import_bosses(r, mi, d3):
+    """Adds the bosses' entityDefs to mi; returns {boss: its script, ported}.
+
+    A boss script goes into the script of the trip whose arena has the boss,
+    whole, not included: a save lists every file its program compiled, and its
+    load compiles each again. Compiled on its own, it doesn't see the #defines
+    of the program's other scripts (Prey's, and the monsters' ported from Doom
+    3, which win, as they come later), so it gets copies of the ones it uses.
+    """
+    r.entitydef_hook = mi.entitydef
+    mi.keep_names = True
+    prey_defines = script_defines(r)
+    defines = dict(prey_defines)
+    for path in SCRIPTS:
+        defines.update((n, v.split()) for n, v in DEFINE_RE.findall(d3.read(path).decode("latin-1")))
+    out = {}
+    for name, path in BOSSES.items():
+        if mi.flatten(name) is None:
+            raise SystemExit(f"Doom 3 entityDef {name} not found")
+        mi.entitydef(name)
+        text = port_script(r, mi, d3, path, prey_defines)
+        own = {n for n, _ in DEFINE_RE.findall(text)}
+        used, todo = set(), set(re.findall(r"\b[A-Za-z_]\w*\b", text))
+        while todo:  # and the ones their values use
+            n = todo.pop()
+            if n in defines and n not in own and n not in used:
+                used.add(n)
+                todo.update(re.findall(r"\b[A-Za-z_]\w*\b", " ".join(defines[n])))
+        # some are the compiler's own (true, the anim channels): left as they are
+        head = "".join(f"#ifndef {n}\n#define {n} {' '.join(defines[n])}\n#endif\n" for n in sorted(used))
+        out[name] = head + text
+    mi.keep_names = False
+    r.entitydef_hook = None
+    return out
 
 
 def import_monsters(r, mi, d3, prey_main):
@@ -79,29 +151,12 @@ def import_monsters(r, mi, d3, prey_main):
         new = mi.entitydef(name)
         if keys.get("use_aas") == "aas96":
             mi.defs[new].append(("d3w_aas_fallback", "aas48"))
-    # Prey's own scripts define some of the same constants, to the same values:
-    # Doom 3's copies would only warn of redefinitions
-    define_re = re.compile(r"(?m)^[ \t]*#define[ \t]+(\w+)[ \t]+([^\r\n]*?)[ \t]*(?://[^\r\n]*)?\r?$")
-    prey_defines = {}
-    for name in sorted(r.prey_files):
-        if name.startswith("script/") and name.endswith(".script"):
-            for n, v in define_re.findall(r.prey.read(name).decode("latin-1")):
-                prey_defines.setdefault(n, v.split())
+    prey_defines = script_defines(r)
     code = {}
     includes = []
     for path in SCRIPTS:
         dst = SCRIPT_DIR + "/" + path.rsplit("/", 1)[-1]
-        text = d3.read(path).decode("latin-1")
-        # the entityDefs a script spawns or attacks with by name
-        # ("archvile_flamewall"); the ones Prey has are its map classes
-        for name in sorted(set(re.findall(r'"(\w+)"', text))):
-            if not r.prey_has("entitydef", name) and mi.flatten(name) is not None:
-                mi.entitydef(name)
-        for pat, new in RENAMES:
-            text = re.sub(pat, new, text)
-        text = define_re.sub(lambda m: "// (Prey defines it too) " + m.group(0).lstrip()
-                             if prey_defines.get(m.group(1)) == m.group(2).split() else m.group(0), text)
-        code[dst] = text.encode("latin-1")
+        code[dst] = port_script(r, mi, d3, path, prey_defines).encode("latin-1")
         includes.append(f'#include "{dst}"')
     mi.keep_names = False
     r.entitydef_hook = None

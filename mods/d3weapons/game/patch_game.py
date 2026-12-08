@@ -591,6 +591,7 @@ D3W_COMPATIBLE_SAVE_STAMPS = (
     ("c3005288a164a00cc9881614d9484edcc314853903a9ff834be27e660b93de6d", 397),	# before section 31
     ("0c282e335dd73a63f36cda2b279661a579310be5999adbb79dfcb7cd11e7d870", 397),	# before section 32
     ("6d377bdd2c75eb871d44f8a07360f8e1901cc9609697bbdb15a693c8b8f6d244", 398),	# before section 33
+    ("27bb5a689b24f25f705b0b7e49d7070e08a285bb0992d3eaa7cce70a4deaadbe", 398),	# before the arenas moved to hell
 )
 D3W_STAMP_LIST = ("\tstatic const char *d3wCompatibleStamps[] = {\n"
                   + "".join(f"\t\t\"{s}\",\n" for s, _ in D3W_COMPATIBLE_SAVE_STAMPS) +
@@ -1237,5 +1238,64 @@ edit("game/Entity.cpp",
      "\t\t\t\t\t\t// d3weapons: was an error, which stopped the game\n"
      "\t\t\t\t\t\tgameLocal.Warning( \"Can't find function '%s' for gui in entity '%s'\", token2.c_str(), entityGui->name.c_str() );\n"
      "\t\t\t\t\t} else {\n")
+
+# 34. Doom 3's Cyberdemon, in the last hell portal's arena (hellportals.py),
+#     takes damage from the soul cube alone, as in Doom 3: an actor with
+#     "finalBoss" ignores every inflictor but one whose spawnArgs have
+#     "d3w_final_boss_damage" (the cube's projectile). Prey kept the flag and
+#     commented out the check, which tested Doom 3's soul cube missile class.
+edit("game/Actor.cpp",
+     "/*\tHUMANHEAD pdm: not used\n"
+     "\tif ( finalBoss && !inflictor->IsType( idSoulCubeMissile::Type ) ) {\n"
+     "\t\treturn;\n"
+     "\t}\n"
+     "*/\n",
+     "\t// d3weapons: Doom 3's final boss takes damage from the soul cube alone\n"
+     "\tif ( finalBoss && !inflictor->spawnArgs.GetBool( \"d3w_final_boss_damage\" ) ) {\n"
+     "\t\treturn;\n"
+     "\t}\n")
+
+# 35. The soul cube's projectile (hhProjectileTracking) picks its target from
+#     Prey's own monsters (hhMonsterAI::allSimpleMonsters) only, so it never
+#     went for Doom 3's, which are plain idAI: not the imps, not the Cyberdemon
+#     that only it can hurt. A projectile with "d3w_track_ai" looks at every
+#     monster and takes the live one nearest its aim, in front of it.
+edit("Prey/prey_projectiletracking.cpp",
+     "\tint num = hhMonsterAI::allSimpleMonsters.Num();\n",
+     "\t// d3weapons: every monster, Doom 3's (idAI) too, the one nearest the aim\n"
+     "\tif ( spawnArgs.GetBool( \"d3w_track_ai\" ) ) {\n"
+     "\t\tidEntity *best = NULL;\n"
+     "\t\tfloat bestDot = idMath::ClampFloat( 0.0f, 1.0f, cachedFovCos );\n"
+     "\t\tfor ( idEntity *ent = gameLocal.spawnedEntities.Next(); ent != NULL; ent = ent->spawnNode.Next() ) {\n"
+     "\t\t\tif ( !ent->IsType( idAI::Type ) || !EnemyIsValid( ent ) ) {\n"
+     "\t\t\t\tcontinue;\n"
+     "\t\t\t}\n"
+     "\t\t\tidVec3 dir = DetermineEnemyPosition( ent ) - GetOrigin();\n"
+     "\t\t\tdir.Normalize();\n"
+     "\t\t\tconst float dot = dir * GetAxis()[0];\n"
+     "\t\t\tif ( dot > bestDot ) {\n"
+     "\t\t\t\tbestDot = dot;\n"
+     "\t\t\t\tbest = ent;\n"
+     "\t\t\t}\n"
+     "\t\t}\n"
+     "\t\treturn best;\n"
+     "\t}\n"
+     "\tint num = hhMonsterAI::allSimpleMonsters.Num();\n")
+
+# 36. A model with a "deform sprite" surface has infinite render bounds: the
+#     soul cube pickup's haze, in the last hell portal's arena. openPR06's
+#     restore refuses a render entity whose bounds aren't finite and under
+#     MAX_BOUND_SIZE, so a save made while the pickup lay there wouldn't load.
+#     Such bounds are saved as the biggest box the restore takes; the saved
+#     data's layout is unchanged.
+edit("game/gamesys/SaveGame.cpp",
+     "\tWriteBounds( renderEntity.bounds );\n",
+     "\t// d3weapons: infinite bounds (a \"deform sprite\" model) as the biggest box ReadRenderEntity takes\n"
+     "\tif ( SaveGame_IsValidRenderBounds( renderEntity.bounds ) ) {\n"
+     "\t\tWriteBounds( renderEntity.bounds );\n"
+     "\t} else {\n"
+     "\t\tconst float limit = MAX_BOUND_SIZE * 0.5f - 1.0f;\n"
+     "\t\tWriteBounds( idBounds( idVec3( -limit, -limit, -limit ), idVec3( limit, limit, limit ) ) );\n"
+     "\t}\n")
 
 print("done")

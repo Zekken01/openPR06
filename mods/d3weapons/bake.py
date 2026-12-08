@@ -354,6 +354,64 @@ class Aas:
             i += 1
 
 
+def write_aas(head, out):
+    """An AAS file's text: its head lines as they are, then its sections."""
+    text = list(head)
+    for name in AAS_SECTIONS:
+        entries = out[name]
+        text.append(f"{name} {len(entries)} {{")
+        if name == "areas":
+            for i, (nums, reach) in enumerate(entries):
+                text.append(f"\t{i} ( " + " ".join(str(x) for x in nums) + f" ) {sum(1 for l in reach if REACH_RE.match(l))} {{")
+                text += reach
+                text.append("\t}")
+        else:
+            text += [f"\t{i} ( " + " ".join(e) + " )" for i, e in enumerate(entries)]
+        text.append("}")
+    return "\n".join(text) + "\n"
+
+
+def offset_aas(prey_head_text, d3_text, off, split):
+    """A Doom 3 AAS file moved into a Prey map that has no AAS of its size (the Cyberdemon's).
+
+    prey_head_text: another AAS file of the Prey map, for the map's checksum,
+    which the game checks against the map's. Past the split is the Doom 3 tree;
+    on the Prey side there is no area.
+    """
+    d = Aas(d3_text)
+    D = d.sections
+    head = list(d.head)
+    head[2] = Aas(prey_head_text).head[2]
+    out = {k: [list(map(str, e)) if k != "areas" else e for e in v] for k, v in D.items()}
+    out["planes"] = [[nx, ny, nz, fmt(float(dist) + float(nx) * off)] for nx, ny, nz, dist in D["planes"]]
+    if len(out["planes"]) % 2:
+        out["planes"].append(["1", "0", "0", "0"])    # planes go in pairs, a plane then its flip
+    split_plane = len(out["planes"])
+    out["planes"] += [["1", "0", "0", fmt(split)], ["-1", "0", "0", fmt(-split)]]
+    out["vertices"] = [[fmt(float(x) + off), y, z] for x, y, z in D["vertices"]]
+    areas = [D["areas"][0]]
+    for nums, reach in D["areas"][1:]:
+        new_reach = []
+        for line in reach:
+            r = REACH_RE.match(line)
+            if not r:
+                new_reach.append(line)   # a special reachability's keys
+                continue
+            tt, to, sx, sy, sz, ex, ey, ez, en, tm = r.groups()
+            new_reach.append(f"\t\t{tt} {to} ({fmt(float(sx) + off)} {sy} {sz}) "
+                             f"({fmt(float(ex) + off)} {ey} {ez}) {en} {tm}")
+        areas.append((nums, new_reach))
+    out["areas"] = areas
+
+    # nodes: 0 the dummy, 1 the split, the Doom 3 tree from 2 on its front; behind it no area
+    def child(c):
+        c = int(c)
+        return str(c + 1) if c > 0 else str(c)
+
+    out["nodes"] = [D["nodes"][0], [str(split_plane), "2", "0"]] + [[pl, child(a), child(b)] for pl, a, b in D["nodes"][1:]]
+    return write_aas(head, out)
+
+
 def merge_aas(prey_text, d3_text, off, split):
     """A Prey AAS file with a Doom 3 one of the same size joined on."""
     p, d = Aas(prey_text), Aas(d3_text)
@@ -423,16 +481,4 @@ def merge_aas(prey_text, d3_text, off, split):
     for na, nr, first, num in D["clusters"][1:]:
         out["clusters"].append([na, nr, str(int(first) + pidx0), num])
 
-    text = list(p.head)
-    for name in AAS_SECTIONS:
-        entries = out[name]
-        text.append(f"{name} {len(entries)} {{")
-        if name == "areas":
-            for i, (nums, reach) in enumerate(entries):
-                text.append(f"\t{i} ( " + " ".join(str(x) for x in nums) + f" ) {sum(1 for l in reach if REACH_RE.match(l))} {{")
-                text += reach
-                text.append("\t}")
-        else:
-            text += [f"\t{i} ( " + " ".join(e) + " )" for i, e in enumerate(entries)]
-        text.append("}")
-    return "\n".join(text) + "\n"
+    return write_aas(p.head, out)

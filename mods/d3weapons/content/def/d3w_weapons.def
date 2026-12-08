@@ -1119,6 +1119,8 @@ entityDef d3w_projectile_soulcube {
 	"mins"						"-4 -4 -4"
 	"maxs"						"4 4 4"
 	"def_damage"				"d3w_damage_soulcube"
+	"d3w_final_boss_damage"		"1"				// the Cyberdemon ("finalBoss") takes damage from it alone (patch_game.py section 34)
+	"d3w_track_ai"				"1"				// goes for Doom 3's monsters too, the one nearest the aim (section 35)
 	"velocity"					"500 0 0"
 	"gravity"					"0"
 	"fuse"						"10"

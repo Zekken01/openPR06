@@ -89,7 +89,7 @@ The mod brings Doom 3's monsters into Prey's singleplayer maps, running on Doom 
 - Prey's campaign maps have 48-unit navigation. These also have 96-unit navigation, though only in parts of each map: `game/biolabsb`, `girlfriendx`, `harvestera`, `harvesterb`, `keeperfortress`, `salvage`, `salvageboss`, `spindlea` and `spindleb`.
   - A pinky or hell knight that spawns where its map has no 96-unit navigation walks on the 48-unit navigation instead. That navigation can lead it into a gap narrower than itself, where it gets stuck.
   - Doom 3's deathmatch maps have none, so monsters there stand where they spawned.
-- The bosses and the mancubus are left out: Prey's maps have no navigation for their size.
+- The bosses and the mancubus are left out: Prey's maps have no navigation for their size. The Cyberdemon is the exception, for the last hell portal, whose arena brings its own navigation. There, only the soul cube hurts it.
 - Prey's game code keeps Doom 3's monster code, and its scripts keep every script event Doom 3's monsters use. Two of Doom 3's script variables, `resurrect` and `fire`, are Prey script events, so the build renames them.
 - Gunmen and fireball throwers attack from range: Z-Secs, commandos, imps, revenants, hell knights and cacodemons. Prey had broken this for monsters outside its own class, in three places. The mod's game module fixes them:
   - Doom 3's monsters never saw their enemy, so they never chose a ranged attack.
@@ -101,34 +101,36 @@ The mod brings Doom 3's monsters into Prey's singleplayer maps, running on Doom 
 
 ## Hell portals
 
-In Prey's singleplayer campaign, hell portals lead into the Doom 3 places where each weapon is first found. Kill the demons that come out, step through, take the weapon, and come back through the exit.
+In Prey's singleplayer campaign, hell portals lead into Doom 3's hell, where demons guard each weapon. Kill the demons that come out, step through, fight your way to the weapon, and come back through the exit.
 
 - The Doom 3 fists are yours from the start of the campaign. The other weapons come from nine portals, in Doom 3's order:
 
-  | Prey map | Doom 3 map | Weapons |
-  |---|---|---|
-  | `game/feedingtowerc` | `mc_underground` | pistol, flashlight |
-  | `game/feedingtowerd` | `mars_city2` | machine gun |
-  | `game/salvage` | `admin` | shotgun, hand grenades |
-  | `game/biolabsa` | `alphalabs2` | chaingun |
-  | `game/biolabsb` | `alphalabs3` | plasma gun |
-  | `game/harvestera` | `commoutside` | chainsaw |
-  | `game/harvesterb` | `recycling1` | rocket launcher |
-  | `game/spindlea` | `delta2a` | BFG |
-  | `game/keeperfortress` | `hell1` | soul cube |
+  | Prey map | Hell | Weapons | Guards |
+  |---|---|---|---|
+  | `game/feedingtowerc` | `hell1` | pistol, flashlight | imps, a lost soul |
+  | `game/feedingtowerd` | `hell1` | machine gun | imps, a maggot, a lost soul |
+  | `game/salvage` | `hell1` | shotgun, hand grenades | imps, maggots, a lost soul |
+  | `game/biolabsa` | `hell1` | chaingun | a pinky, imps, a wraith |
+  | `game/biolabsb` | `hell1` | plasma gun | a cacodemon, a pinky, a wraith, imps |
+  | `game/harvestera` | `hell1` | chainsaw | a revenant, a cacodemon, a pinky, a wraith |
+  | `game/harvesterb` | `hell1` | rocket launcher | a hell knight, a revenant, a cacodemon, imps |
+  | `game/spindlea` | `hell1` | BFG | an archvile, hell knights, a revenant, a cacodemon |
+  | `game/keeperfortress` | `hellhole` | soul cube | the Cyberdemon, imps, a lost soul |
 
-- A portal tears open, red, when you come near its spot and see it. Demons from its Doom 3 map come out with Doom 3's teleport effect. Nothing passes through until they are dead.
-- The portal shows the Doom 3 map live, as Prey's portals do, and you walk through it. It closes behind you.
-- On the other side is the part of the Doom 3 map around the weapon, with its rooms, lights, monsters and items. Doors out of it are locked, and invisible walls close its other ways out. Doom 3's scripts, characters, PDAs and level changes are left out. So the doors inside it open when you walk up to them, and its items can be taken straight away, without the scripts and triggers that held them back. In `alphalabs3` only a script opens the way to the plasma gun's ledge, so the gun lies on the floor below it.
-- Panels that run a function of the Doom 3 map's script still work, such as the crane in `mc_underground`. The build keeps those functions, and what the map's start-up does to their entities, in a script for each portal (`script/d3w_hellportals/<portal>.script`). The game module compiles it when the portal's Prey map loads, so saves from before it still load. A panel whose function needs what the arena leaves out does nothing.
-- Taking the weapon opens the way back: a red portal near it, into the Prey map where you went in. You keep everything you picked up.
+- A portal tears open, red, when you come near its spot and see it. Demons of hell come out with Doom 3's teleport effect. Nothing passes through until they are dead.
+- The portal shows hell live, as Prey's portals do, and you walk through it. It closes behind you.
+- The first eight portals each open onto a different region of Doom 3's `hell1`, with its rock, fire, lights, demons and items. The weapons lie in the open, each under a red light, where the build placed them, with their guards around them. The guards get tougher with each portal. Doors out of the region are locked, and invisible walls close its other ways out. Doom 3's scripts, cinematics and level changes are left out, and so is `hell1`'s own chainsaw.
+- The last portal opens onto `hellhole`, where the Cyberdemon guards the soul cube. You come out on the rock floor of its cavern, where Doom 3 brings you in, facing the cube. Only the soul cube hurts it, and four hits kill it. While it lives, waves of lesser demons teleport in, so the cube can charge on their deaths. Its death opens the way back.
+- Taking the weapon (in `hellhole`, killing the Cyberdemon) opens the way back: a red portal near it, into the Prey map where you went in. You keep everything you picked up.
 - Each portal opens once.
 - Saves work on both sides of a portal. A save of one of these maps from before the portals loads too, and its portal is there.
-- The build bakes each Doom 3 map into its Prey map's compiled files, past the Prey map's far side (`bake.py`, `hellportals.py`, `content/hellportals.json`):
-  - the Doom 3 entities go into the .map;
+- A save from an earlier version of the mod, whose portals led into the Doom 3 places where each weapon is first found, loads with the new arena in place of the old. If you were inside the old arena, you are back at the portal in the Prey map, and it is open. The mod keeps those versions' portal scripts (`script/d3w_hellportals/<portal>.script`), which such saves name, so they still load.
+- The build bakes each hell region into its Prey map's compiled files, past the Prey map's far side (`bake.py`, `hellportals.py`, `content/hellportals.json`):
+  - the Doom 3 entities go into the .map, with the placed weapons, their lights and their guards;
   - its surfaces go into the .proc, as one more area;
-  - its collision goes into the .cm, and its navigation into the .aas48 and .aas96.
-  - The nine maps add about 920 MB of assets (uncompressed).
+  - its collision goes into the .cm, and its navigation into the .aas48 and .aas96;
+  - for `hellhole`, the Cyberdemon's own navigation goes into a .aas_cyberdemon, a size Prey's maps lack. The mod adds it to Prey's navigation sizes.
+  - The build fails if a weapon or the exit can't be walked to from the arrival on the region's navigation.
 - The portals are Prey's own glow portals, in the red of its level-end portals. The game module runs each trip (`game/src/d3w_hellportal.cpp`).
 
 ## Building

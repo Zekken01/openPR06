@@ -1,67 +1,88 @@
 {
-  "_comment": "Hell portals (hellportals.py): each trip is an arena about its pickups in a Doom 3 singleplayer map, baked into a Prey map (bake.py). hops: how many visportals out from the pickups the arena reaches (3); start, exit: {origin, angle} to override the ones worked out; moved: {pickup: origin} for a pickup only a left-out script lets you reach (alphalabs3's plasma gun is on a ledge a scripted vent leads to: it lies on the floor below); prey: where its portal opens in Prey's campaign (origin: the portal's middle, 40 above the floor; angle: the way its face looks) and the demons that come through it first.",
+  "_comment": "Hell portals (hellportals.py): each trip is an arena in a Doom 3 hell map about the weapons the build places there, baked into a Prey map (bake.py). weapons: the pickups ({classname, origin: on the floor, in the Doom 3 map's space}); the first opens the exit. guards: the monsters placed about them. bosses: monsters.py's bosses the arena keeps (their scripts go in the trip's script); opener: a hell map entity whose death (or trigger) opens the exit instead of the pickups; keys: {entity: {key: value, or null to remove it}} for the hell map's entities; waves: while boss lives, the monsters that come in at spots placed about the pickups, a wave at a time. hops: how many visportals out from the pickups the arena reaches (3); start, exit: {origin, angle} to override the ones worked out; drop: names of the hell map's entities to leave out; prey: where its portal opens in Prey's campaign (origin: the portal's middle, 40 above the floor; angle: the way its face looks) and the demons that come through it first.",
   "trips": [
     {
       "name": "underground",
-      "d3_map": "mc_underground",
-      "pickups": ["weapon_pistol_1", "weapon_flashlight_1"],
+      "d3_map": "hell1",
+      "weapons": [{"classname": "weapon_pistol", "origin": [-2496, 4864, -188]},
+                  {"classname": "weapon_flashlight", "origin": [-2456, 4864, -188]}],
+      "guards": ["monster_demon_imp", "monster_demon_imp", "monster_flying_lostsoul"],
       "prey": {"map": "game/feedingtowerc", "origin": [1044, 2036, 465], "angle": -151,
-               "demons": ["monster_zombie_maint_bald", "monster_demon_imp"]}
+               "demons": ["monster_demon_imp", "monster_demon_imp"]}
     },
     {
       "name": "marscity",
-      "d3_map": "mars_city2",
-      "pickups": ["weapon_machinegun_7"],
+      "d3_map": "hell1",
+      "weapons": [{"classname": "weapon_machinegun", "origin": [-2084, 1212, -192]}],
+      "guards": ["monster_demon_imp", "monster_demon_imp", "monster_demon_maggot", "monster_flying_lostsoul"],
       "prey": {"map": "game/feedingtowerd", "origin": [5568, 4560, -744], "angle": 63,
-               "demons": ["monster_zsec_machinegun", "monster_zsec_pistol"]}
+               "demons": ["monster_demon_imp", "monster_demon_maggot", "monster_flying_lostsoul"]}
     },
     {
       "name": "admin",
-      "d3_map": "admin",
-      "pickups": ["weapon_shotgun_1", "weapon_handgrenade_1"],
+      "d3_map": "hell1",
+      "weapons": [{"classname": "weapon_shotgun", "origin": [-1144, -1228, -256]},
+                  {"classname": "weapon_handgrenade", "origin": [-1104, -1228, -256]}],
+      "guards": ["monster_demon_imp", "monster_demon_imp", "monster_demon_maggot", "monster_demon_maggot",
+                 "monster_flying_lostsoul"],
       "prey": {"map": "game/salvage", "origin": [480, -7784, -664], "angle": 180,
-               "demons": ["monster_demon_imp", "monster_zombie_maint"]}
+               "demons": ["monster_demon_imp", "monster_demon_maggot", "monster_demon_maggot"]}
     },
     {
       "name": "alphalabs2",
-      "d3_map": "alphalabs2",
-      "pickups": ["weapon_chaingun_1"],
+      "d3_map": "hell1",
+      "weapons": [{"classname": "weapon_chaingun", "origin": [-668, 60, -2816]}],
+      "guards": ["monster_demon_pinky", "monster_demon_imp", "monster_demon_imp", "monster_demon_wraith"],
       "prey": {"map": "game/biolabsa", "origin": [-3780, -1524, 40], "angle": -71,
                "demons": ["monster_demon_imp", "monster_demon_trite", "monster_demon_trite"]}
     },
     {
       "name": "alphalabs3",
-      "d3_map": "alphalabs3",
-      "pickups": ["weapon_plasmagun_2"],
-      "moved": {"weapon_plasmagun_2": [2680, -836, -220]},
+      "d3_map": "hell1",
+      "weapons": [{"classname": "weapon_plasmagun", "origin": [4004, 3867, -2176]}],
+      "guards": ["monster_flying_cacodemon", "monster_demon_pinky", "monster_demon_wraith", "monster_demon_imp",
+                 "monster_demon_imp"],
       "prey": {"map": "game/biolabsb", "origin": [-1044, 1532, 0], "angle": -137,
-               "demons": ["monster_demon_pinky", "monster_zsec_shotgun"]}
+               "demons": ["monster_demon_pinky", "monster_demon_imp"]}
     },
     {
       "name": "commoutside",
-      "d3_map": "commoutside",
-      "pickups": ["weapon_chainsaw_1"],
+      "d3_map": "hell1",
+      "weapons": [{"classname": "weapon_chainsaw", "origin": [4504, 5596, -2128]}],
+      "guards": ["monster_demon_revenant", "monster_flying_cacodemon", "monster_demon_pinky", "monster_demon_wraith"],
       "prey": {"map": "game/harvestera", "origin": [13148, -8952, -984], "angle": 3,
                "demons": ["monster_flying_cacodemon", "monster_demon_wraith", "monster_demon_imp"]}
     },
     {
       "name": "recycling",
-      "d3_map": "recycling1",
-      "pickups": ["weapon_rocketlauncher_2"],
+      "d3_map": "hell1",
+      "weapons": [{"classname": "weapon_rocketlauncher", "origin": [2314, 1676, -2304]}],
+      "guards": ["monster_demon_hellknight", "monster_demon_revenant", "monster_flying_cacodemon",
+                 "monster_demon_imp", "monster_demon_imp"],
       "prey": {"map": "game/harvesterb", "origin": [13000, -412, 3496], "angle": -179,
                "demons": ["monster_demon_revenant", "monster_demon_imp"]}
     },
     {
       "name": "delta",
-      "d3_map": "delta2a",
-      "pickups": ["weapon_bfg_1"],
+      "d3_map": "hell1",
+      "weapons": [{"classname": "weapon_bfg", "origin": [2360, -3840, 2]}],
+      "guards": ["monster_demon_archvile", "monster_demon_hellknight", "monster_demon_hellknight",
+                 "monster_demon_revenant", "monster_flying_cacodemon"],
       "prey": {"map": "game/spindlea", "origin": [-8460, -3866, -31000], "angle": 179,
-               "demons": ["monster_zombie_commando", "monster_demon_revenant", "monster_demon_imp"]}
+               "demons": ["monster_demon_hellknight", "monster_demon_revenant", "monster_demon_imp"]}
     },
     {
       "name": "hell",
-      "d3_map": "hell1",
-      "pickups": ["weapon_soulcube_1"],
+      "d3_map": "hellhole",
+      "weapons": [{"classname": "weapon_soulcube", "origin": [-38, 6982, -1384]}],
+      "start": {"origin": [440, 6696, -1344], "angle": 149},
+      "guards": ["monster_demon_imp", "monster_demon_imp", "monster_flying_lostsoul"],
+      "bosses": ["monster_boss_cyberdemon"],
+      "opener": "monster_boss_cyberdemon_1",
+      "keys": {"monster_boss_cyberdemon_1": {"hide": null, "anim": null, "target": null, "finalBoss": "1"}},
+      "waves": {"boss": "monster_boss_cyberdemon_1", "spots": 5,
+                "monsters": ["monster_demon_imp", "monster_demon_imp", "monster_demon_maggot",
+                             "monster_flying_lostsoul", "monster_demon_imp"]},
       "prey": {"map": "game/keeperfortress", "origin": [504, -56, 18], "angle": -82,
                "demons": ["monster_demon_hellknight", "monster_flying_lostsoul", "monster_flying_lostsoul"]}
     }
