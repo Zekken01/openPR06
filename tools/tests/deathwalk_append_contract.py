@@ -90,10 +90,21 @@ def check_session(failures: list[str]) -> None:
         require(failures, load < min(keys) and max(keys) < min(game_init),
                 "ExecuteMapChange sets the deathwalk keys after the game reads serverinfo")
 
-    # a save made during a deathwalk loads, but the return from it is lost
+    # a save made during a deathwalk loads, but the return from it is lost:
+    # PREY's SaveGame refused it with the dead player's message, and the
+    # session's other saves skip it as they skip a dead player
     save = body(session, "bool idSessionLocal::SaveGame(")
-    require(failures, save is not None and "game->PlayerIsDeathwalking()" in save,
-            "SaveGame does not refuse a save while the player deathwalks")
+    require(failures, save is not None and re.search(
+                r'GetInt\(\s*"health"\s*\)\s*<=\s*0\s*\|\|\s*game->PlayerIsDeathwalking\(\)', save) is not None,
+            "SaveGame does not refuse a deathwalking player as it does a dead one")
+    for name in ("bool idSessionLocal::CanSaveForRendererRestart(", "bool idSessionLocal::SaveForSuspension("):
+        guard = body(session, name)
+        require(failures, guard is not None and "game->PlayerIsDeathwalking()" in guard,
+                f"{name.split('::')[1].rstrip('(')} does not skip a deathwalking player")
+    menu = strip_comments(read("src/framework/Session_menu.cpp"))
+    page = body(menu, "bool idSessionLocal::RetainedSaveGame(")
+    require(failures, page is not None and "game->PlayerIsDeathwalking()" in page,
+            "the retained Save Game page does not refuse a deathwalking player")
 
 
 def check_renderer(failures: list[str]) -> None:

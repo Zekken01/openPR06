@@ -9817,7 +9817,7 @@ bool idSessionLocal::SaveForSuspension( void ) {
 		return false;
 	}
 	if ( PreyGame_InCinematic() || objectiveFailed || game->GetPersistentPlayerInfo( 0 ).GetInt( "health" ) <= 0
-			|| Sys_GetDriveFreeSpace( cvarSystem->GetCVarString( "fs_savepath" ) ) < 25 ) {
+			|| game->PlayerIsDeathwalking() || Sys_GetDriveFreeSpace( cvarSystem->GetCVarString( "fs_savepath" ) ) < 25 ) {
 		common->Printf( "Not saving for the background: the game cannot be saved now\n" );
 		return false;
 	}
@@ -9856,7 +9856,8 @@ bool idSessionLocal::CanSaveForRendererRestart( void ) const {
 			|| com_editorActive || game == NULL || idAsyncNetwork::IsActive() ) {
 		return false;
 	}
-	return !PreyGame_InCinematic() && !objectiveFailed && game->GetPersistentPlayerInfo( 0 ).GetInt( "health" ) > 0;
+	return !PreyGame_InCinematic() && !objectiveFailed && game->GetPersistentPlayerInfo( 0 ).GetInt( "health" ) > 0
+		&& !game->PlayerIsDeathwalking();
 #endif
 }
 
@@ -9938,18 +9939,12 @@ bool idSessionLocal::SaveGame( const char *saveName, saveType_t saveType ) {
 		return false;
 	}
 
-	if ( game->GetPersistentPlayerInfo( 0 ).GetInt( "health" ) <= 0 ) {
+	// PREY's SaveGame refused a deathwalking player as it did a dead one
+	// (idGame::PlayerIsDeathwalking, the game's hook for this): a save made
+	// then loads, but the player's return from the deathwalk is lost.
+	if ( game->GetPersistentPlayerInfo( 0 ).GetInt( "health" ) <= 0 || game->PlayerIsDeathwalking() ) {
 		MessageBox( MSG_OK, common->GetLanguageDict()->GetString ( "#str_04311" ), common->GetLanguageDict()->GetString ( "#str_04312" ), true );
 		common->Printf( "You must be alive to save the game\n" );
-		return false;
-	}
-
-	// The game has this for the engine to refuse a save while the player
-	// deathwalks (idGame::PlayerIsDeathwalking): a save made then loads, but
-	// the player's return from the deathwalk is lost.
-	if ( game->PlayerIsDeathwalking() ) {
-		MessageBox( MSG_OK, common->GetLanguageDict()->GetString ( "#str_04311" ), common->GetLanguageDict()->GetString ( "#str_04312" ), true );
-		common->Printf( "Can't save during a deathwalk.\n" );
 		return false;
 	}
 

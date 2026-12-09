@@ -10532,7 +10532,7 @@ bool idSessionLocal::RetainedSaveGame( idUserInterface *gui, const char *name ) 
 	const char *refusal = NULL;
 	if ( !mapSpawned || IsMultiplayer() || PreyGame_InCinematic() ) {
 		refusal = "#str_231110";
-	} else if ( game->GetPersistentPlayerInfo( 0 ).GetInt( "health" ) <= 0 ) {
+	} else if ( game->GetPersistentPlayerInfo( 0 ).GetInt( "health" ) <= 0 || game->PlayerIsDeathwalking() ) {
 		refusal = "#str_231111";
 	} else if ( Sys_GetDriveFreeSpace( cvarSystem->GetCVarString( "fs_savepath" ) ) < 25 ) {
 		refusal = "#str_231112";
