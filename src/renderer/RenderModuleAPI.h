@@ -133,7 +133,9 @@
 // 41 - renderWindowServices_t gains QueryDisplayHDRState at its end: the HDR
 //      state, SDR white level and headroom of the window's display, for HDR
 //      display output (VK-08). Upstream openQ4 numbers this 40.
-#define RENDER_API_VERSION			41
+// 42 - idRenderWorld gains InitFromMapAppending and AppendedMapName at its
+//      end: a map loads with the deathwalk level PREY appends to it.
+#define RENDER_API_VERSION			42
 #define RENDER_API_ENTRY_POINT		"GetRenderAPI"
 
 class idSys;

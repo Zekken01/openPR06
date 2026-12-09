@@ -134,6 +134,8 @@ idRenderWorldLocal::idRenderWorldLocal() {
 	mapTimeStamp = FILE_NOT_FOUND_TIMESTAMP;
 	worldFromGeneratedCache = false;
 	mapFileCRC = 0u;
+	appendedMapName.Clear();
+	appendedMapTimeStamp = FILE_NOT_FOUND_TIMESTAMP;
 
 	generateAllInteractionsCalled = false;
 

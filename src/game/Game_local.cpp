@@ -1635,13 +1635,23 @@ bool idGameLocal::InitFromSaveGame( const char *mapName, idRenderWorld *renderWo
 
 	savegame.ReadInt( num );
 	if ( num ) {
-		if ( num != gameRenderWorld->NumAreas() ) {
+		// OPENPR06: a save made before the engine appended the map's deathwalk
+		// level (DeathwalkMapLoaded false) has one area fewer than the world:
+		// that last area is the level's, and has no location.
+		const int numAreas = gameRenderWorld->NumAreas();
+		const char *appendedMap = gameRenderWorld->AppendedMapName();
+		const bool savedWithoutAppendedArea = !DeathwalkMapLoaded() && num == numAreas - 1
+			&& appendedMap != NULL && appendedMap[0] != '\0';
+		if ( num != numAreas && !savedWithoutAppendedArea ) {
 			savegame.Error( "idGameLocal::InitFromSaveGame: number of areas in map differs from save game." );
 		}
 
-		locationEntities = new idLocationEntity *[ num ];
+		locationEntities = new idLocationEntity *[ numAreas ];
 		for( i = 0; i < num; i++ ) {
 			savegame.ReadObject( reinterpret_cast<idClass *&>( locationEntities[ i ] ) );
+		}
+		for( ; i < numAreas; i++ ) {
+			locationEntities[ i ] = NULL;
 		}
 	}
 

@@ -1603,6 +1603,8 @@ void idRenderWorldLocal::FreeWorld() {
 	mapTimeStamp = FILE_NOT_FOUND_TIMESTAMP;
 	mapFileCRC = 0u;
 	worldFromGeneratedCache = false;
+	appendedMapName.Clear();
+	appendedMapTimeStamp = FILE_NOT_FOUND_TIMESTAMP;
 	anyLightGridAvailable = false;
 	lightGridAvailabilityFrame = -1;
 }
@@ -1625,7 +1627,7 @@ void idRenderWorldLocal::TouchWorldModels( void ) {
 idRenderWorldLocal::ParseModel
 ================
 */
-idRenderModel *idRenderWorldLocal::ParseModel( Lexer *src ) {
+idRenderModel *idRenderWorldLocal::ParseModel( Lexer *src, int appendAreaNum ) {
 	idRenderModel	*model;
 	idToken			token;
 	int				i, j;
@@ -1634,8 +1636,12 @@ idRenderModel *idRenderWorldLocal::ParseModel( Lexer *src ) {
 
 	src->ExpectTokenString( "{" );
 
-	// parse the name
+	// parse the name: an appended level's area model takes the number of
+	// the area it is appended as (AppendProcArea)
 	src->ExpectAnyToken( &token );
+	if ( appendAreaNum >= 0 && idStr::Icmpn( token.c_str(), "_area", 5 ) == 0 ) {
+		token = va( "_area%i", appendAreaNum );
+	}
 
 	model = renderModelManager->AllocModel();
 	model->InitEmpty( token );
@@ -2338,6 +2344,20 @@ is still useful for displaying a bare model
 =================
 */
 bool idRenderWorldLocal::InitFromMap( const char *name ) {
+	return InitFromMapAppending( name, NULL );
+}
+
+/*
+=================
+idRenderWorldLocal::InitFromMapAppending
+
+InitFromMap, and then the level appendMapName names appended after the map's
+areas (AppendProcArea): PREY's engine appended each single-player map's
+deathwalk level. A world appended to is cached and retained apart from the
+map's own.
+=================
+*/
+bool idRenderWorldLocal::InitFromMapAppending( const char *name, const char *appendMapName ) {
 	R_RenderThread_Sync( "world" );
 	Lexer *			src;
 	idToken			token;
@@ -2378,6 +2398,24 @@ bool idRenderWorldLocal::InitFromMap( const char *name ) {
 			filename.c_str() );
 	}
 
+	// the level to append after the map's areas, if its .proc is there
+	idStr appendName = appendMapName != NULL ? appendMapName : "";
+	appendName.BackSlashesToSlashes();
+	appendName.StripFileExtension();
+	ID_TIME_T appendTimeStamp = FILE_NOT_FOUND_TIMESTAMP;
+	if ( appendName.Length() > 0 ) {
+		idStr appendProcFilename = appendName;
+		appendProcFilename.SetFileExtension( PROC_FILE_EXT );
+		appendTimeStamp = R_RenderWorld_ReadBinaryAwareTimestamp( appendProcFilename );
+		if ( appendTimeStamp == FILE_NOT_FOUND_TIMESTAMP ) {
+			common->Warning( "idRenderWorldLocal::InitFromMap: '%s' not found: '%s' loads without it",
+				appendProcFilename.c_str(), name );
+			appendName.Clear();
+		}
+	}
+	const bool appendedLevelMatches = appendedMapName.Icmp( appendName ) == 0
+		&& ( appendName.IsEmpty() || appendTimeStamp == appendedMapTimeStamp );
+
 	// if we are reloading the same map, check the timestamp
 	// and try to skip all the work
 	const ID_TIME_T currentTimeStamp = hasMD5RProcCompanion ? md5rProcTimeStamp : procTimeStamp;
@@ -2392,7 +2430,11 @@ bool idRenderWorldLocal::InitFromMap( const char *name ) {
 		common->Printf( "idRenderWorldLocal::InitFromMap: reloading a world decoded from the generated cache: generated-cache reads are refused\n" );
 	}
 
-	if ( name == mapName && !retainedWorldRefused ) {
+	if ( name == mapName && !retainedWorldRefused && !appendedLevelMatches ) {
+		common->Printf( "idRenderWorldLocal::InitFromMap: the appended level changed, reloading.\n" );
+	}
+
+	if ( name == mapName && !retainedWorldRefused && appendedLevelMatches ) {
 		if ( currentTimeStamp != FILE_NOT_FOUND_TIMESTAMP && currentTimeStamp == mapTimeStamp ) {
 			common->Printf( "idRenderWorldLocal::InitFromMap: retaining existing map\n" );
 			FreeDefs();
@@ -2451,7 +2493,12 @@ bool idRenderWorldLocal::InitFromMap( const char *name ) {
 
 	const char *procCacheSource = procSourceFilename.Length() > 0
 		? procSourceFilename.c_str() : filename.c_str();
-	const idStr cacheSettingsKey = R_RenderWorldCacheBuildSettingsKey();
+	// a world with an appended level is cached apart from the map's own
+	idStr cacheSettingsKey = R_RenderWorldCacheBuildSettingsKey();
+	if ( appendName.Length() > 0 ) {
+		cacheSettingsKey += va( "-append:%s@%llx", appendName.c_str(),
+			static_cast<unsigned long long>( static_cast<int64_t>( appendTimeStamp ) ) );
+	}
 	// Proc-to-MD5R conversion selects a shared packed representation that this
 	// world codec intentionally refuses to flatten.  In that mode source parsing
 	// remains authoritative and no unusable cache is probed or generated.
@@ -2466,6 +2513,11 @@ bool idRenderWorldLocal::InitFromMap( const char *name ) {
 			fileSystem->CloseFile( cacheFile );
 			if ( loadedFromCache ) {
 				worldFromGeneratedCache = true;
+				// only a world the level was appended to is cached under this key
+				if ( appendName.Length() > 0 ) {
+					appendedMapName = appendName;
+					appendedMapTimeStamp = appendTimeStamp;
+				}
 				fileSystem->RecordLevelLoadResource(
 					LEVEL_LOAD_RESOURCE_WORLD,
 					procCacheSource,
@@ -2594,6 +2646,17 @@ bool idRenderWorldLocal::InitFromMap( const char *name ) {
 
 	delete src;
 
+	// the level appended after the map's areas
+	bool appendFailed = false;
+	if ( appendName.Length() > 0 ) {
+		if ( AppendProcArea( appendName.c_str() ) ) {
+			appendedMapName = appendName;
+			appendedMapTimeStamp = appendTimeStamp;
+		} else {
+			appendFailed = true;
+		}
+	}
+
 	// the whole file parsed: this world may be retained for the same file
 	mapTimeStamp = procTimeStamp;
 
@@ -2609,7 +2672,9 @@ bool idRenderWorldLocal::InitFromMap( const char *name ) {
 		0u,
 		3u );
 
-	if ( !r_convertProcToMD5R.GetBool()
+	// a world the level failed to append to isn't cached under the key of
+	// the world with it
+	if ( !r_convertProcToMD5R.GetBool() && !appendFailed
 		&& fileSystem->GeneratedCacheWritesEnabled( GENERATED_CACHE_RENDER_WORLD ) ) {
 		idRenderWorldCacheMemoryFileOwner cachePayloadOwner;
 		idFile *cachePayload = cachePayloadOwner.Get();
@@ -2628,6 +2693,189 @@ bool idRenderWorldLocal::InitFromMap( const char *name ) {
 	}
 
 	// done!
+	return true;
+}
+
+/*
+=================
+idRenderWorldLocal::AppendProcArea
+
+Appends a level compiled to be appended to others, as PREY's engine appended
+a deathwalk level (maps/game/deathwalkN) to each single-player map: a .proc
+whose one area model encloses the level, with no portals or area nodes, far
+from the maps it joins. Its models join the world's and its area model becomes
+the area after the map's last. Six nodes in front of the map's area tree send
+the points inside that area's bounds to it, and every other point on to the
+map's own tree. A file of another shape, or an area the map's own areas reach
+into, appends nothing and leaves the world as it was. Runs before the world
+is finalized, while the areas' reference lists are still empty.
+=================
+*/
+bool idRenderWorldLocal::AppendProcArea( const char *appendName ) {
+	static const int APPEND_BOX_NODES = 6;
+	idStr filename = appendName;
+	filename.SetFileExtension( PROC_FILE_EXT );
+
+	if ( areaNodes == NULL || numAreaNodes <= 0 || portalAreas == NULL || numPortalAreas <= 0 ) {
+		common->Warning( "idRenderWorldLocal::AppendProcArea: '%s' has no area tree to append '%s' to",
+			mapName.c_str(), filename.c_str() );
+		return false;
+	}
+	if ( numPortalAreas >= RENDER_WORLD_CACHE_MAX_AREAS || numAreaNodes > RENDER_WORLD_CACHE_MAX_NODES - APPEND_BOX_NODES ) {
+		common->Warning( "idRenderWorldLocal::AppendProcArea: '%s' has too many areas or nodes to append '%s'",
+			mapName.c_str(), filename.c_str() );
+		return false;
+	}
+
+	Lexer *src = LexerFactory::MakeLexer( filename.c_str(), LEXFL_NOSTRINGCONCAT | LEXFL_NODOLLARPRECOMPILE, false );
+	idToken token;
+	bool goodHeader = src->IsLoaded() && src->ReadToken( &token );
+	if ( goodHeader && token.Icmp( PROC_FILE_ID ) == 0 ) {
+		// version, then the CRC stamp
+		goodHeader = src->ReadToken( &token ) && token.Icmp( PROC_FILEVERSION ) == 0 && src->ReadToken( &token );
+	} else if ( goodHeader ) {
+		goodHeader = token.Icmp( "mapProcFile003" ) == 0;
+	}
+	if ( !goodHeader ) {
+		delete src;
+		common->Warning( "idRenderWorldLocal::AppendProcArea: '%s' is not a proc file '%s' can append", filename.c_str(), mapName.c_str() );
+		return false;
+	}
+
+	const int appendArea = numPortalAreas;
+	const idStr areaModelName = va( "_area%i", appendArea );
+	idList<idRenderModel *> appendModels;
+	idRenderModel *areaModel = NULL;
+	int numAreaModels = 0;
+	idStr badToken;
+	while ( src->ReadToken( &token ) ) {
+		common->LoadingCheckpoint();
+		if ( token == "model" ) {
+			idRenderModel *model = ParseModel( src, appendArea );
+			appendModels.Append( model );
+			if ( idStr::Icmp( model->Name(), areaModelName.c_str() ) == 0 ) {
+				areaModel = model;
+				numAreaModels++;
+			}
+			continue;
+		}
+		if ( token == "shadowModel" ) {
+			appendModels.Append( ParseShadowModel( src ) );
+			continue;
+		}
+		// the level's own portals and nodes join nothing: the box nodes place its area
+		if ( token == "interAreaPortals" || token == "nodes" ) {
+			src->SkipBracedSection( true );
+			continue;
+		}
+		badToken = token;
+		break;
+	}
+	delete src;
+
+	idBounds mapBounds;
+	mapBounds.Clear();
+	for ( int i = 0; i < localModels.Num(); i++ ) {
+		if ( idStr::Icmpn( localModels[i]->Name(), "_area", 5 ) == 0 ) {
+			mapBounds.AddBounds( localModels[i]->Bounds() );
+		}
+	}
+	idBounds appendBounds;
+	appendBounds.Clear();
+	if ( areaModel != NULL ) {
+		appendBounds = areaModel->Bounds();
+	}
+
+	idStr failure;
+	if ( badToken.Length() > 0 ) {
+		failure = va( "bad token \"%s\"", badToken.c_str() );
+	} else if ( numAreaModels != 1 ) {
+		failure = va( "it has %i area models, not one", numAreaModels );
+	} else if ( appendBounds.IsCleared() ) {
+		failure = "its area is empty";
+	} else if ( !mapBounds.IsCleared() && mapBounds.IntersectsBounds( appendBounds ) ) {
+		failure = "its area overlaps the map's";
+	}
+
+	areaNode_t *newNodes = NULL;
+	if ( failure.IsEmpty() ) {
+		// node i < 6 keeps a point inside one side of the area's bounds: its
+		// front goes on to node i + 1, the last's to the area; its back goes to
+		// the map's tree, whose nodes follow, numbered on by 6
+		const int newNumNodes = numAreaNodes + APPEND_BOX_NODES;
+		newNodes = (areaNode_t *)R_ClearedStaticAlloc( newNumNodes * sizeof( newNodes[0] ) );
+		for ( int i = 0; i < numAreaNodes; i++ ) {
+			areaNode_t &node = newNodes[ i + APPEND_BOX_NODES ];
+			node = areaNodes[ i ];
+			for ( int side = 0; side < 2; side++ ) {
+				if ( node.children[ side ] > 0 ) {
+					node.children[ side ] += APPEND_BOX_NODES;
+				}
+			}
+		}
+		for ( int i = 0; i < APPEND_BOX_NODES; i++ ) {
+			const int axis = i % 3;
+			idVec3 normal = vec3_origin;
+			areaNode_t &node = newNodes[ i ];
+			if ( i < 3 ) {
+				normal[ axis ] = 1.0f;
+				node.plane = idPlane( normal, appendBounds[0][ axis ] );
+			} else {
+				normal[ axis ] = -1.0f;
+				node.plane = idPlane( normal, -appendBounds[1][ axis ] );
+			}
+			node.children[0] = i + 1 < APPEND_BOX_NODES ? i + 1 : -1 - appendArea;
+			node.children[1] = APPEND_BOX_NODES;
+			node.commonChildrenArea = CHILDREN_HAVE_MULTIPLE_AREAS;
+		}
+		if ( !R_RenderWorldCacheValidateNodeGraph( newNodes, newNumNodes, numPortalAreas + 1 ) ) {
+			failure = "the area tree with it is invalid";
+			R_StaticFree( newNodes );
+			newNodes = NULL;
+		}
+	}
+
+	if ( failure.Length() > 0 ) {
+		for ( int i = 0; i < appendModels.Num(); i++ ) {
+			delete appendModels[i];
+		}
+		common->Warning( "idRenderWorldLocal::AppendProcArea: '%s' not appended to '%s': %s",
+			filename.c_str(), mapName.c_str(), failure.c_str() );
+		return false;
+	}
+
+	// one more area. An area isn't copied whole: its reference lists point
+	// into the array, and its light grid's strings into themselves. Only its
+	// portals and connection numbers are kept; SetupAreaRefs sets up the rest,
+	// as it did after the portals were parsed.
+	portalArea_t *newAreas = (portalArea_t *)R_ClearedStaticAlloc( ( numPortalAreas + 1 ) * sizeof( newAreas[0] ) );
+	idScreenRect *newScreenRects = (idScreenRect *)R_ClearedStaticAlloc( ( numPortalAreas + 1 ) * sizeof( newScreenRects[0] ) );
+	for ( int i = 0; i < numPortalAreas; i++ ) {
+		newAreas[i].portals = portalAreas[i].portals;
+		memcpy( newAreas[i].connectedAreaNum, portalAreas[i].connectedAreaNum, sizeof( newAreas[i].connectedAreaNum ) );
+		portalAreas[i].lightGrid.Clear();
+	}
+	if ( areaScreenRect != NULL ) {
+		memcpy( static_cast<void *>( newScreenRects ), areaScreenRect, numPortalAreas * sizeof( newScreenRects[0] ) );
+		R_StaticFree( areaScreenRect );
+	}
+	R_StaticFree( portalAreas );
+	portalAreas = newAreas;
+	areaScreenRect = newScreenRects;
+	numPortalAreas++;
+	SetupAreaRefs();
+
+	R_StaticFree( areaNodes );
+	areaNodes = newNodes;
+	numAreaNodes += APPEND_BOX_NODES;
+
+	for ( int i = 0; i < appendModels.Num(); i++ ) {
+		renderModelManager->AddModel( appendModels[i] );
+		localModels.Append( appendModels[i] );
+	}
+
+	common->Printf( "idRenderWorldLocal::AppendProcArea: appended '%s' to '%s' as area %i\n",
+		filename.c_str(), mapName.c_str(), appendArea );
 	return true;
 }
 

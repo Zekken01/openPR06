@@ -386,6 +386,8 @@ public:
 	// frees all the collision models
 	void			FreeMap(const char* mapName);
 	void			FreeMap( void ) { FreeMap( mapName.c_str() ); }
+	// PREY's level appending: a deathwalk level's collision joins the map's
+	virtual void	AppendMap( const idMapFile *mapFile );
 
 	// get clip handle for model
 	virtual idCollisionModel *LoadModel(const char* mapName, const char *modelName, const bool precache = false );
@@ -513,6 +515,7 @@ private:			// CollisionMap_load.cpp
 	void			Clear( void );
 	void			EnsureModelTable( void );
 	void			AddToMapModelReferenceCounts( const char *mapName, int add );
+	void			ReleaseAppendedMap( void );
 	void			FreeProcClipModels( void );
 	int				PurgeGeneratedCacheModels( void );
 	void			FreeTrmModelStructure( void );
@@ -646,6 +649,7 @@ private:			// CollisionMap_debug
 private:			// collision map data
 	idStr			mapName;
 	ID_TIME_T			mapFileTime;
+	idStr			appendedMapName;	// level AppendMap appended to mapName, or empty
 	int				loaded;
 					// for multi-check avoidance
 	int				checkCount;

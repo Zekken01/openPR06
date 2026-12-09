@@ -251,6 +251,8 @@ public:
 	ID_TIME_T					mapTimeStamp;			// for fast reloads of the same level
 	bool					worldFromGeneratedCache;	// decoded from the generated cache: not retained once those reads are refused
 	unsigned int			mapFileCRC;				// retail PROC / MD5RProc header CRC token
+	idStr					appendedMapName;		// level appended after the map's areas (InitFromMapAppending), or empty
+	ID_TIME_T				appendedMapTimeStamp;	// its .proc's timestamp, for fast reloads
 
 	areaNode_t *			areaNodes;
 	int						numAreaNodes;
@@ -356,7 +358,7 @@ public:
 	//-----------------------
 	// RenderWorld_load.cpp
 
-	idRenderModel *			ParseModel( Lexer *src );
+	idRenderModel *			ParseModel( Lexer *src, int appendAreaNum = -1 );
 	idRenderModel *			ParseShadowModel( Lexer *src );
 	void					SetupAreaRefs();
 	void					ParseInterAreaPortals( Lexer *src );
@@ -370,6 +372,9 @@ public:
 	void					ConvertProcToMD5R();
 	void					ClearPortalStates();
 	virtual	bool			InitFromMap( const char *mapName );
+	virtual	bool			InitFromMapAppending( const char *mapName, const char *appendMapName );
+	virtual const char *	AppendedMapName( void ) const { return appendedMapName.c_str(); }
+	bool					AppendProcArea( const char *appendName );
 	bool					WriteLevelLoadCachePayload( idFile &file ) const;
 	bool					ReadLevelLoadCachePayload( idFile &file, const char *expectedMapName, ID_TIME_T sourceTimestamp );
 	bool					WriteMD5R( bool compressed );

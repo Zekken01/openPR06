@@ -228,7 +228,7 @@ def front_end() -> None:
           "MD3 frames must stay inside the surface's frames")
 
     world = read("src/renderer/RenderWorld_load.cpp")
-    init = function_body(world, "bool idRenderWorldLocal::InitFromMap( const char *name )")
+    init = function_body(world, "bool idRenderWorldLocal::InitFromMapAppending( const char *name, const char *appendMapName )")
     pending = init.find("mapTimeStamp = FILE_NOT_FOUND_TIMESTAMP;")
     header_check = init.find("token.Icmp( PROC_FILE_ID )")
     parsed = init.find("mapTimeStamp = procTimeStamp;")

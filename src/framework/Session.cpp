@@ -2224,6 +2224,62 @@ static bool Session_GetMapDeclDict( const char *mapPath, const char *entityFilte
 
 /*
 ===============
+Session_DeathwalkMapForMap
+
+The deathwalk level a single-player map appends, as PREY's engine did: the
+mapDef's "deathwalkmap" (def/maps.def), or defaultMap's for a map without a
+mapDef. "none", multiplayer, the deathwalk level itself and a level whose
+.proc, .cm or .map is missing give none. The render world appends it
+(InitFromMapAppending), and the game spawns its entities and appends its
+collision when serverinfo "shouldappendlevel" says the world holds it.
+===============
+*/
+static idStr Session_DeathwalkMapForMap( const char *mapPath, const char *entityFilter, const char *gameType ) {
+	idStr deathwalkMap;
+	if ( mapPath == NULL || mapPath[0] == '\0' || Session_IsMultiplayerGameType( gameType ) || idAsyncNetwork::IsActive() ) {
+		return deathwalkMap;
+	}
+
+	idDict mapDecl;
+	if ( Session_GetMapDeclDict( mapPath, entityFilter, mapDecl ) ) {
+		deathwalkMap = mapDecl.GetString( "deathwalkmap", "" );
+	} else {
+		const idDeclEntityDef *defaultMap = static_cast<const idDeclEntityDef *>(
+			declManager->FindType( DECL_MAPDEF, "defaultMap", false ) );
+		if ( defaultMap != NULL ) {
+			deathwalkMap = defaultMap->dict.GetString( "deathwalkmap", "" );
+		}
+	}
+	deathwalkMap.BackSlashesToSlashes();
+	deathwalkMap.StripFileExtension();
+	if ( deathwalkMap.IsEmpty() || deathwalkMap.Icmp( "none" ) == 0 ) {
+		return idStr();
+	}
+
+	idStr mapBase = mapPath;
+	mapBase.BackSlashesToSlashes();
+	mapBase.StripFileExtension();
+	const char *mapLeaf = idStr::Icmpn( mapBase.c_str(), "maps/", 5 ) == 0 ? mapBase.c_str() + 5 : mapBase.c_str();
+	const char *deathwalkLeaf = idStr::Icmpn( deathwalkMap.c_str(), "maps/", 5 ) == 0 ? deathwalkMap.c_str() + 5 : deathwalkMap.c_str();
+	if ( idStr::Icmp( mapLeaf, deathwalkLeaf ) == 0 ) {
+		return idStr();
+	}
+
+	static const char *const deathwalkFiles[] = { "proc", "cm", "map" };
+	for ( int i = 0; i < 3; i++ ) {
+		idStr fileName = deathwalkMap;
+		fileName.SetFileExtension( deathwalkFiles[ i ] );
+		if ( fileSystem->ReadFile( fileName.c_str(), NULL, NULL ) <= 0 ) {
+			common->Warning( "map '%s' names deathwalk level '%s', but '%s' is missing: no deathwalk",
+				mapBase.c_str(), deathwalkMap.c_str(), fileName.c_str() );
+			return idStr();
+		}
+	}
+	return deathwalkMap;
+}
+
+/*
+===============
 Session_LevelDisplayName
 ===============
 */
@@ -8869,10 +8925,27 @@ void idSessionLocal::ExecuteMapChange( bool noFadeWipe ) {
 	common->Printf( "--------- Map Initialization ---------\n" );
 	common->Printf( "Map: %s\n", mapString.c_str() );
 
-	// let the renderSystem load all the geometry
+	// let the renderSystem load all the geometry, with the deathwalk level
+	// the map appends
 	SetRetainedLoadingPhase( RETAINED_LOAD_MAP );
-	if ( !rw->InitFromMap( fullMapName ) ) {
+	const idStr deathwalkMap = Session_DeathwalkMapForMap(
+		mapSpawnData.serverInfo.GetString( "si_map" ),
+		mapSpawnData.serverInfo.GetString( "si_entityFilter", "" ),
+		mapSpawnData.serverInfo.GetString( "si_gameType", cvarSystem->GetCVarString( "si_gameType" ) ) );
+	if ( !rw->InitFromMapAppending( fullMapName, deathwalkMap.c_str() ) ) {
 		common->Error( "couldn't load %s", fullMapName.c_str() );
+	}
+
+	// The game appends the deathwalk level's entities and collision, and
+	// lets a dead player deathwalk, when these say the render world holds it
+	// (idGameLocal::DeathwalkMapLoaded). A save keeps its own answer.
+	const char *appendedMap = rw->AppendedMapName();
+	if ( appendedMap != NULL && appendedMap[0] != '\0' ) {
+		mapSpawnData.serverInfo.SetBool( "shouldappendlevel", true );
+		mapSpawnData.serverInfo.Set( "deathwalkmap", appendedMap );
+	} else {
+		mapSpawnData.serverInfo.Delete( "shouldappendlevel" );
+		mapSpawnData.serverInfo.Delete( "deathwalkmap" );
 	}
 	renderWorldMsec = Sys_Milliseconds() - phaseStart;
 	phaseStart = Sys_Milliseconds();
@@ -9868,6 +9941,15 @@ bool idSessionLocal::SaveGame( const char *saveName, saveType_t saveType ) {
 	if ( game->GetPersistentPlayerInfo( 0 ).GetInt( "health" ) <= 0 ) {
 		MessageBox( MSG_OK, common->GetLanguageDict()->GetString ( "#str_04311" ), common->GetLanguageDict()->GetString ( "#str_04312" ), true );
 		common->Printf( "You must be alive to save the game\n" );
+		return false;
+	}
+
+	// The game has this for the engine to refuse a save while the player
+	// deathwalks (idGame::PlayerIsDeathwalking): a save made then loads, but
+	// the player's return from the deathwalk is lost.
+	if ( game->PlayerIsDeathwalking() ) {
+		MessageBox( MSG_OK, common->GetLanguageDict()->GetString ( "#str_04311" ), common->GetLanguageDict()->GetString ( "#str_04312" ), true );
+		common->Printf( "Can't save during a deathwalk.\n" );
 		return false;
 	}
 

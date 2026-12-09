@@ -446,6 +446,7 @@ idCollisionModelManagerLocal::Clear
 */
 void idCollisionModelManagerLocal::Clear( void ) {
 	mapName.Clear();
+	appendedMapName.Clear();
 	mapFileTime = 0;
 	loaded = 0;
 	checkCount = 0;
@@ -899,6 +900,7 @@ void idCollisionModelManagerLocal::FreeMap(const char* freeMapName) {
 		normalizedFree.StripFileExtension();
 		normalizedLoaded.StripFileExtension();
 		if ( normalizedLoaded.IcmpPath( normalizedFree ) == 0 ) {
+			ReleaseAppendedMap();
 			FreeProcClipModels();
 			loaded = false;
 			mapName.Clear();
@@ -4033,6 +4035,16 @@ static bool CM_IsWorldModelAlias( const char *leafName ) {
 		idStr::Icmp( leafName, "dw_worldMap" ) == 0;
 }
 
+static bool CM_IsSameMapName( const char *a, const char *b ) {
+	idStr nameA = a != NULL ? a : "";
+	idStr nameB = b != NULL ? b : "";
+	nameA.BackSlashesToSlashes();
+	nameB.BackSlashesToSlashes();
+	nameA.StripFileExtension();
+	nameB.StripFileExtension();
+	return nameA.Length() > 0 && nameA.IcmpPath( nameB ) == 0;
+}
+
 static bool CM_CanReuseModelSlot( const idCollisionModelLocal *model, bool allowProcClipSlotReuse ) {
 	if ( model == NULL ) {
 		return true;
@@ -4232,11 +4244,14 @@ idCollisionModelManagerLocal::GetFullModelName
 */
 const char *idCollisionModelManagerLocal::GetFullModelName( const char *mapName, const char *modelName, idStr &fullName ) const {
 	idStr canonicalModelName = modelName != NULL ? modelName : "";
+	bool appendedLevelModel = false;
 
 	canonicalModelName.BackSlashesToSlashes();
 	if ( canonicalModelName.Length() > 0 ) {
 		const int lastSlash = canonicalModelName.Last( '/' );
 		const char *leafName = lastSlash >= 0 ? canonicalModelName.c_str() + lastSlash + 1 : canonicalModelName.c_str();
+		// the appended deathwalk level's models are all "dw_" (AppendMap)
+		appendedLevelModel = lastSlash < 0 && idStr::Icmpn( leafName, "dw_", 3 ) == 0;
 		if ( CM_IsWorldModelAlias( leafName ) ) {
 			if ( lastSlash >= 0 ) {
 				canonicalModelName = canonicalModelName.Left( lastSlash + 1 );
@@ -4264,6 +4279,19 @@ const char *idCollisionModelManagerLocal::GetFullModelName( const char *mapName,
 	}
 	if ( idStr::IcmpnPath( resolvedModelName, "maps/", 5 ) == 0 ) {
 		return fullName.c_str();
+	}
+
+	// The current map's "dw_" models are those of the level appended to it,
+	// named after that level as its .cm loaded them: the game's
+	// LoadModel( "dw_worldMap" ) is maps/game/deathwalkN/worldMap.
+	if ( appendedLevelModel && appendedMapName.Length() > 0 && CM_IsSameMapName( mapName, this->mapName.c_str() ) ) {
+		idStr appendedModelName = appendedMapName;
+		appendedModelName += "/";
+		appendedModelName += resolvedModelName;
+		if ( FindModelIndex( appendedModelName.c_str() ) >= 0 ) {
+			fullName = appendedModelName;
+			return fullName.c_str();
+		}
 	}
 
 	fullName = mapName;
@@ -4666,6 +4694,9 @@ void idCollisionModelManagerLocal::LoadMap( const idMapFile *mapFile, bool force
 		}
 	}
 
+	// a level appended to the map before is the next AppendMap's to take up
+	ReleaseAppendedMap();
+
 	worldModel = static_cast<idCollisionModelLocal *>( FindModel( GetFullModelName( mapFile->GetName(), WORLD_MODEL_NAME, worldModelName ) ) );
 	if ( worldModel == NULL || worldModel->fileTime == static_cast<ID_TIME_T>( -1 ) || forceCreateMap ) {
 		FreeProcClipModels();
@@ -4678,6 +4709,60 @@ void idCollisionModelManagerLocal::LoadMap( const idMapFile *mapFile, bool force
 	mapFileTime = mapFile->GetFileTime();
 	loaded = true;
 	AddToMapModelReferenceCounts( mapFile->GetName(), 1 );
+}
+
+/*
+================
+idCollisionModelManagerLocal::AppendMap
+
+PREY's level appending (DEATHWALK_AUTOLOAD): after LoadMap, the game appends
+the deathwalk level the session appended to the render world. Its models
+keep the names its .cm loads them under (maps/game/deathwalkN/worldMap,
+.../dw_centerClip), in free slots, and GetFullModelName finds the map's "dw_"
+names there. The level is referenced until the map is freed or another loads.
+================
+*/
+void idCollisionModelManagerLocal::AppendMap( const idMapFile *mapFile ) {
+	if ( mapFile == NULL ) {
+		return;
+	}
+	idStr appendName = mapFile->GetName();
+	appendName.BackSlashesToSlashes();
+	appendName.StripFileExtension();
+	if ( appendName.IsEmpty() || CM_IsSameMapName( appendName.c_str(), mapName.c_str() ) ) {
+		return;
+	}
+
+	ReleaseAppendedMap();
+	EnsureModelTable();
+
+	idStr worldModelName;
+	idCollisionModelLocal *worldModel = static_cast<idCollisionModelLocal *>(
+		FindModel( GetFullModelName( appendName.c_str(), WORLD_MODEL_NAME, worldModelName ) ) );
+	if ( worldModel == NULL || worldModel->fileTime == static_cast<ID_TIME_T>( -1 ) ) {
+		if ( !LoadCollisionModelFile( mapFile->GetName(), mapFile->GetGeometryCRC() ) ) {
+			common->Warning( "idCollisionModelManagerLocal::AppendMap: no collision data for '%s' to append to '%s'",
+				appendName.c_str(), mapName.c_str() );
+			return;
+		}
+	}
+
+	appendedMapName = appendName;
+	AddToMapModelReferenceCounts( appendedMapName.c_str(), 1 );
+	common->Printf( "collision: appended '%s' to '%s'\n", appendedMapName.c_str(), mapName.c_str() );
+}
+
+/*
+================
+idCollisionModelManagerLocal::ReleaseAppendedMap
+================
+*/
+void idCollisionModelManagerLocal::ReleaseAppendedMap( void ) {
+	if ( appendedMapName.IsEmpty() ) {
+		return;
+	}
+	AddToMapModelReferenceCounts( appendedMapName.c_str(), -1 );
+	appendedMapName.Clear();
 }
 
 /*

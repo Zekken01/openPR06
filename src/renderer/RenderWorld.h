@@ -857,6 +857,14 @@ public:
 	// load, every definition playback holds at this point. Last, so the
 	// interface's other entries stay where they are.
 	virtual void			WriteDemoKeyframe( bool definitions ) = 0;
+
+	// Render API 42. InitFromMap, and then a level compiled to be appended to
+	// others (PREY's deathwalk levels, maps/game/deathwalkN): its one area
+	// joins the world after the map's own. NULL or "" appends nothing. A level
+	// that can't be appended leaves the map loaded without it.
+	virtual bool			InitFromMapAppending( const char *mapName, const char *appendMapName ) = 0;
+	// The level the world holds after its own map, or "".
+	virtual const char *	AppendedMapName( void ) const = 0;
 };
 
 #endif /* !__RENDERWORLD_H__ */
