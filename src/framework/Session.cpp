@@ -97,6 +97,8 @@ idCVar	idSessionLocal::com_aviDemoTics( "com_aviDemoTics", "2", CVAR_SYSTEM | CV
 idCVar	idSessionLocal::com_wipeSeconds( "com_wipeSeconds", "1", CVAR_SYSTEM, "" );
 idCVar	idSessionLocal::com_guid( "com_guid", "", CVAR_SYSTEM | CVAR_ARCHIVE | CVAR_ROM, "" );
 idCVar	idSessionLocal::com_lastQuicksave( "com_lastQuicksave", "Quicksave0", CVAR_SYSTEM | CVAR_ARCHIVE, "last quicksave slot" );
+// PREY's engine cvar: off, no map appends its deathwalk level
+static idCVar g_deathwalk( "g_deathwalk", "1", CVAR_SYSTEM | CVAR_BOOL, "append each single-player map's deathwalk level, so a dying player deathwalks" );
 idCVar	com_loadingContinueAutoAdvance( "com_loadingContinueAutoAdvance", "0", CVAR_SYSTEM | CVAR_INTEGER, "auto-accept the single-player loading-screen continue gate after N msec (testing), 0 = off", 0, 60000, idCmdSystem::ArgCompletion_Integer<0,60000> );
 idCVar	com_skipLoadingContinue( "com_skipLoadingContinue", "1", CVAR_SYSTEM | CVAR_BOOL, "skip the single-player loading-screen continue gate (Prey default)" );
 static idCVar com_captureLoadingScreen( "com_captureLoadingScreen", "0", CVAR_SYSTEM | CVAR_BOOL | CVAR_NOCHEAT, "diagnostic: capture each map's finished loading screen with the engine screenshot command, as screenshots/loading_<n>.tga" );
@@ -2228,15 +2230,16 @@ Session_DeathwalkMapForMap
 
 The deathwalk level a single-player map appends, as PREY's engine did: the
 mapDef's "deathwalkmap" (def/maps.def), or defaultMap's for a map without a
-mapDef. "none", multiplayer, the deathwalk level itself and a level whose
-.proc, .cm or .map is missing give none. The render world appends it
+mapDef. "none", g_deathwalk 0, multiplayer, the deathwalk level itself and a
+level whose .proc, .cm or .map is missing give none. The render world appends it
 (InitFromMapAppending), and the game spawns its entities and appends its
 collision when serverinfo "shouldappendlevel" says the world holds it.
 ===============
 */
 static idStr Session_DeathwalkMapForMap( const char *mapPath, const char *entityFilter, const char *gameType ) {
 	idStr deathwalkMap;
-	if ( mapPath == NULL || mapPath[0] == '\0' || Session_IsMultiplayerGameType( gameType ) || idAsyncNetwork::IsActive() ) {
+	if ( mapPath == NULL || mapPath[0] == '\0' || !g_deathwalk.GetBool()
+		|| Session_IsMultiplayerGameType( gameType ) || idAsyncNetwork::IsActive() ) {
 		return deathwalkMap;
 	}
 

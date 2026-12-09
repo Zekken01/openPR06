@@ -11,12 +11,12 @@ neither, and its collision AppendMap was an empty stub, so every death went to
 the death menu.
 
 - Session: Session_DeathwalkMapForMap picks the level (the mapDef's, or
-  defaultMap's; "none", multiplayer and missing files give none), the render
-  world loads with it (InitFromMapAppending), and both serverinfo keys say
-  what the world holds before the game reads them.
+  defaultMap's; "none", g_deathwalk 0, multiplayer and missing files give
+  none), the render world loads with it (InitFromMapAppending), and both
+  serverinfo keys say what the world holds before the game reads them.
 - Renderer (render API 42): AppendProcArea makes the level's one area model
-  the area after the map's last and puts six nodes, a box around that area,
-  in front of the map's area tree.
+  the area after the map's last and, as PREY's renderer did, puts one node in
+  front of the map's area tree: the plane z = 100000, the area above it.
 - Collision: AppendMap loads the level's .cm under its own name, and the
   current map's "dw_" model names find its models.
 - Game: a save from before has one area fewer and still loads.
@@ -72,8 +72,11 @@ def check_session(failures: list[str]) -> None:
             ('"none"', "treats \"none\" as no level"),
             ("Session_IsMultiplayerGameType", "appends nothing in multiplayer"),
             ("ReadFile(", "checks the level's files exist"),
+            ("g_deathwalk.GetBool()", "lets g_deathwalk 0 turn appending off"),
         ):
             require(failures, needle in pick, f"Session_DeathwalkMapForMap no longer {why}")
+    require(failures, re.search(r'idCVar\s+g_deathwalk\(\s*"g_deathwalk",\s*"1",\s*CVAR_SYSTEM \| CVAR_BOOL', session)
+            is not None, "PREY's g_deathwalk cvar (system, bool, on) is gone")
 
     change = body(session, "void idSessionLocal::ExecuteMapChange(")
     require(failures, change is not None, "Session.cpp has no idSessionLocal::ExecuteMapChange")
@@ -141,12 +144,19 @@ def check_renderer(failures: list[str]) -> None:
     area = body(load, "bool idRenderWorldLocal::AppendProcArea(")
     require(failures, area is not None, "RenderWorld_load.cpp has no AppendProcArea")
     if area is not None:
+        # PREY's R_ParseNodes put one node in front of the tree when the
+        # session appended a level: plane (0 0 1 -100000), front the last
+        # area, back node 1 (the old root), every other node numbered on by one
         for needle, why in (
-            ("APPEND_BOX_NODES = 6", "puts six box nodes in front of the tree"),
-            ("-1 - appendArea", "sends the box's inside to the appended area"),
-            ("+= APPEND_BOX_NODES", "renumbers the map's own nodes"),
+            ("APPEND_SPLIT_Z = 100000.0f", "splits the world at PREY's z = 100000"),
+            ("idPlane( idVec3( 0.0f, 0.0f, 1.0f ), APPEND_SPLIT_Z )", "puts the split node in front of the tree"),
+            ("newNodes[0].children[0] = -1 - appendArea", "sends the points above the split to the appended area"),
+            ("newNodes[0].children[1] = 1", "sends the points below the split to the map's own tree"),
+            ("newNodes[ i + 1 ]", "renumbers the map's own nodes by one"),
+            ("ClearWorld()", "gives a map without areas PREY's single area below the split"),
             ("SetupAreaRefs()", "sets the area lists up again after the areas move"),
-            ("IntersectsBounds(", "refuses an area the map's own reach into"),
+            ("appendBounds[0][2] <= APPEND_SPLIT_Z", "refuses an area reaching below the split"),
+            ("mapBounds[1][2] >= APPEND_SPLIT_Z", "refuses a map reaching above the split"),
             ("R_RenderWorldCacheValidateNodeGraph(", "validates the new area tree"),
             ("SkipBracedSection(", "skips the level's own portals and nodes"),
         ):

@@ -2496,7 +2496,7 @@ bool idRenderWorldLocal::InitFromMapAppending( const char *name, const char *app
 	// a world with an appended level is cached apart from the map's own
 	idStr cacheSettingsKey = R_RenderWorldCacheBuildSettingsKey();
 	if ( appendName.Length() > 0 ) {
-		cacheSettingsKey += va( "-append:%s@%llx", appendName.c_str(),
+		cacheSettingsKey += va( "-append:%s@%llx-splitz", appendName.c_str(),
 			static_cast<unsigned long long>( static_cast<int64_t>( appendTimeStamp ) ) );
 	}
 	// Proc-to-MD5R conversion selects a shared packed representation that this
@@ -2702,26 +2702,32 @@ idRenderWorldLocal::AppendProcArea
 
 Appends a level compiled to be appended to others, as PREY's engine appended
 a deathwalk level (maps/game/deathwalkN) to each single-player map: a .proc
-whose one area model encloses the level, with no portals or area nodes, far
-from the maps it joins. Its models join the world's and its area model becomes
-the area after the map's last. Six nodes in front of the map's area tree send
-the points inside that area's bounds to it, and every other point on to the
-map's own tree. A file of another shape, or an area the map's own areas reach
-into, appends nothing and leaves the world as it was. Runs before the world
-is finalized, while the areas' reference lists are still empty.
+whose one area model encloses the level, with no portals or area nodes, above
+the maps it joins. Its models join the world's and its area model becomes the
+area after the map's last. As in PREY's renderer, one node in front of the
+map's area tree splits the world at z = 100000: every point above it is in
+that area, and every point below goes on to the map's own tree. A map without
+areas gets PREY's single area below the split. A file of another shape, an
+area reaching below the split or a map reaching above it appends nothing and
+leaves the world as it was. Runs before the world is finalized, while the
+areas' reference lists are still empty.
 =================
 */
 bool idRenderWorldLocal::AppendProcArea( const char *appendName ) {
-	static const int APPEND_BOX_NODES = 6;
+	static const float APPEND_SPLIT_Z = 100000.0f;
 	idStr filename = appendName;
 	filename.SetFileExtension( PROC_FILE_EXT );
 
+	// the single area R_RenderWorld_FinalizeLoadedWorld would give the map
+	if ( areaNodes == NULL && numInterAreaPortals == 0 ) {
+		ClearWorld();
+	}
 	if ( areaNodes == NULL || numAreaNodes <= 0 || portalAreas == NULL || numPortalAreas <= 0 ) {
 		common->Warning( "idRenderWorldLocal::AppendProcArea: '%s' has no area tree to append '%s' to",
 			mapName.c_str(), filename.c_str() );
 		return false;
 	}
-	if ( numPortalAreas >= RENDER_WORLD_CACHE_MAX_AREAS || numAreaNodes > RENDER_WORLD_CACHE_MAX_NODES - APPEND_BOX_NODES ) {
+	if ( numPortalAreas >= RENDER_WORLD_CACHE_MAX_AREAS || numAreaNodes >= RENDER_WORLD_CACHE_MAX_NODES ) {
 		common->Warning( "idRenderWorldLocal::AppendProcArea: '%s' has too many areas or nodes to append '%s'",
 			mapName.c_str(), filename.c_str() );
 		return false;
@@ -2763,7 +2769,7 @@ bool idRenderWorldLocal::AppendProcArea( const char *appendName ) {
 			appendModels.Append( ParseShadowModel( src ) );
 			continue;
 		}
-		// the level's own portals and nodes join nothing: the box nodes place its area
+		// the level's own portals and nodes join nothing: the split node places its area
 		if ( token == "interAreaPortals" || token == "nodes" ) {
 			src->SkipBracedSection( true );
 			continue;
@@ -2793,41 +2799,31 @@ bool idRenderWorldLocal::AppendProcArea( const char *appendName ) {
 		failure = va( "it has %i area models, not one", numAreaModels );
 	} else if ( appendBounds.IsCleared() ) {
 		failure = "its area is empty";
-	} else if ( !mapBounds.IsCleared() && mapBounds.IntersectsBounds( appendBounds ) ) {
-		failure = "its area overlaps the map's";
+	} else if ( appendBounds[0][2] <= APPEND_SPLIT_Z ) {
+		failure = va( "its area reaches below z = %g", APPEND_SPLIT_Z );
+	} else if ( !mapBounds.IsCleared() && mapBounds[1][2] >= APPEND_SPLIT_Z ) {
+		failure = va( "the map reaches above z = %g", APPEND_SPLIT_Z );
 	}
 
 	areaNode_t *newNodes = NULL;
 	if ( failure.IsEmpty() ) {
-		// node i < 6 keeps a point inside one side of the area's bounds: its
-		// front goes on to node i + 1, the last's to the area; its back goes to
-		// the map's tree, whose nodes follow, numbered on by 6
-		const int newNumNodes = numAreaNodes + APPEND_BOX_NODES;
+		// node 0 is the split: its front, above it, is the area; its back is
+		// the map's tree, whose nodes follow, numbered on by one
+		const int newNumNodes = numAreaNodes + 1;
 		newNodes = (areaNode_t *)R_ClearedStaticAlloc( newNumNodes * sizeof( newNodes[0] ) );
 		for ( int i = 0; i < numAreaNodes; i++ ) {
-			areaNode_t &node = newNodes[ i + APPEND_BOX_NODES ];
+			areaNode_t &node = newNodes[ i + 1 ];
 			node = areaNodes[ i ];
 			for ( int side = 0; side < 2; side++ ) {
 				if ( node.children[ side ] > 0 ) {
-					node.children[ side ] += APPEND_BOX_NODES;
+					node.children[ side ] += 1;
 				}
 			}
 		}
-		for ( int i = 0; i < APPEND_BOX_NODES; i++ ) {
-			const int axis = i % 3;
-			idVec3 normal = vec3_origin;
-			areaNode_t &node = newNodes[ i ];
-			if ( i < 3 ) {
-				normal[ axis ] = 1.0f;
-				node.plane = idPlane( normal, appendBounds[0][ axis ] );
-			} else {
-				normal[ axis ] = -1.0f;
-				node.plane = idPlane( normal, -appendBounds[1][ axis ] );
-			}
-			node.children[0] = i + 1 < APPEND_BOX_NODES ? i + 1 : -1 - appendArea;
-			node.children[1] = APPEND_BOX_NODES;
-			node.commonChildrenArea = CHILDREN_HAVE_MULTIPLE_AREAS;
-		}
+		newNodes[0].plane = idPlane( idVec3( 0.0f, 0.0f, 1.0f ), APPEND_SPLIT_Z );
+		newNodes[0].children[0] = -1 - appendArea;
+		newNodes[0].children[1] = 1;
+		newNodes[0].commonChildrenArea = CHILDREN_HAVE_MULTIPLE_AREAS;
 		if ( !R_RenderWorldCacheValidateNodeGraph( newNodes, newNumNodes, numPortalAreas + 1 ) ) {
 			failure = "the area tree with it is invalid";
 			R_StaticFree( newNodes );
@@ -2867,7 +2863,7 @@ bool idRenderWorldLocal::AppendProcArea( const char *appendName ) {
 
 	R_StaticFree( areaNodes );
 	areaNodes = newNodes;
-	numAreaNodes += APPEND_BOX_NODES;
+	numAreaNodes += 1;
 
 	for ( int i = 0; i < appendModels.Num(); i++ ) {
 		renderModelManager->AddModel( appendModels[i] );
