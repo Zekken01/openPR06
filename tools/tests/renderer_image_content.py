@@ -55,6 +55,7 @@ struct idFileLocal{idFile*file;idFileLocal(idFile*f):file(f){}~idFileLocal(){if(
  s+='\n'+'\n'.join(method(binary,x) for x in ['static bool R_BinaryImageFormatIsBlockCompressed(', 'static int R_BinaryImageMinimumDataSize(', 'void idBinaryImage::Clear(', 'void idBinaryImage::Load2DFromOwnedCompressedData(', 'bool idBinaryImage::GetContentIdentity(', 'void idBinaryImage::SwapContent(', 'bool idBinaryImage::LoadFromGeneratedFile( idFile *', 'bool idBinaryImage::LoadFromFile(', 'bool idBinaryImage::LoadExactContentFile(', 'ID_TIME_T idBinaryImage::LoadFromGeneratedFileUnchecked(', 'ID_TIME_T idBinaryImage::LoadFromCompactGeneratedFileUnchecked('])
  s+='\n'+files[files.index('static ID_INLINE uint32 R_ReadLittleUInt32('):files.index('static bool R_ReadDDSFileInfoUncached(')]
  s+='\n'+re.search(r'typedef bool \(\*imageDDSPrefetchTake_t\)\([^;]*;',image)[0]
+ s+='\n'+method(files,'static void R_DXTBlackenGreenTintedBlack(')
  s+='\n'+files[files.index('static imageDDSPrefetchTake_t ddsPrefetchTake'):files.index('/*\n=============\nR_LoadPrecompressedDDS')]
  s+='\n'+method(files,'bool R_LoadPrecompressedDDS(')
  # Actual CPU reconstruction TU; remove only engine includes for the counted boundary.
