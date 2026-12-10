@@ -3289,7 +3289,8 @@ static void RB_ShadowMapApplyCasterCull( const idMaterial *shader,
 		R_ShadowMapCasterFaces( R_ShadowMapCasterCullingMode(),
 			backEnd.vLight, g_shadowMapCasterWindingMirrored,
 			casterGeo != NULL,
-			casterGeo != NULL && casterGeo->perfectHull, modelMatrix,
+			casterGeo != NULL && casterGeo->perfectHull,
+			casterGeo != NULL && casterGeo->deformedSurface, modelMatrix,
 			casterGeo != NULL ? casterGeo->bounds[0].ToFloatPtr() : NULL,
 			casterGeo != NULL ? casterGeo->bounds[1].ToFloatPtr() : NULL,
 			materialCull ) );
@@ -15599,7 +15600,7 @@ static void RB_SharedWorldInteractionGLApplyMapCasterCull(
 	const int desired = RB_ShadowMapCasterFacesCullFace(
 		R_ShadowMapCasterFaces( pass.casterCullMode, pass.legacyViewLight,
 			pass.casterWindingMirrored, true, caster.perfectHull,
-			caster.modelMatrix, caster.boundsMin, caster.boundsMax,
+			caster.deformedSurface, caster.modelMatrix, caster.boundsMin, caster.boundsMax,
 			materialCull ) );
 	if ( desired == 0 ) {
 		glDisable( GL_CULL_FACE );

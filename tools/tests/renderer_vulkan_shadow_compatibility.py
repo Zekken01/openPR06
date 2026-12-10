@@ -3581,6 +3581,8 @@ def validate_shadow_contact_and_gl_robustness_contract() -> None:
         winding: int = 1,
         mirrored: bool = False,
         geometry: bool = True,
+        deformed: bool = False,
+        far_shell_light: bool = False,
     ) -> str:
         """R_ShadowMapCasterFaces, in the rasterizer faces a caster keeps."""
         if mode == 0:
@@ -3592,11 +3594,13 @@ def validate_shadow_contact_and_gl_robustness_contract() -> None:
             return near
         if not geometry or winding == 0:
             return "both"
-        if mode in (2, 4) and perfect_hull:
+        if (mode == 4 or (mode == 2 and not far_shell_light)) and perfect_hull:
             if winding < 0 or light_inside_bounds:
                 return "both"
             return near
         if mode == 4:
+            return "both"
+        if mode == 2 and deformed and not far_shell_light:
             return "both"
         return "near" if (winding < 0) != mirrored else "far"
 
@@ -3632,6 +3636,18 @@ def validate_shadow_contact_and_gl_robustness_contract() -> None:
         raise AssertionError("A transform with no usable winding must store both sides")
     if expected_faces(4, "front", False, False) != "both" or expected_faces(4, "front", True, False) != "near":
         raise AssertionError("Mode 4 must keep the earlier automatic rule")
+    # A deforming body that is not sealed (Tommy: 53 open edges) stores both
+    # sides, so a shoe's top keeps the contact shadow its sole loses to the
+    # receiver bias; a far-shell light keeps the far shell for it.
+    for material in ("front", "back", "two"):
+        if expected_faces(2, material, False, False, deformed=True) != "both":
+            raise AssertionError("AUTO must store both sides of an open deforming caster")
+        if expected_faces(2, material, False, False, deformed=True, far_shell_light=True) != "far":
+            raise AssertionError("A far-shell light keeps the far shell of an open deforming caster")
+        if expected_faces(3, material, False, False, deformed=True) != "far":
+            raise AssertionError("Mode 3 applies the stencil rule to deforming casters too")
+    if expected_faces(2, "front", True, False, deformed=True) != "near":
+        raise AssertionError("A sealed deforming hull keeps its near shell")
 
     require(
         classification_h,
@@ -3661,6 +3677,8 @@ def validate_shadow_contact_and_gl_robustness_contract() -> None:
             "winding < 0 || R_ShadowMapLightOriginInsideCasterBounds( vLight,",
             "return nearShell;",
             "if ( mode == 4 )",
+            "if ( mode == 2 && deformedSurface && !R_ShadowMapLightStoresFarShell( vLight ) ) {",
+            "return SHADOWMAP_CASTER_FACES_BOTH;",
             "const bool swapped = ( winding < 0 ) != windingMirrored;",
             "return swapped ? SHADOWMAP_CASTER_FACES_NEAR",
             ": SHADOWMAP_CASTER_FACES_FAR;",
@@ -3782,7 +3800,8 @@ def validate_shadow_contact_and_gl_robustness_contract() -> None:
             "RB_ShadowMapCasterFacesCullFace(",
             "R_ShadowMapCasterFaces( R_ShadowMapCasterCullingMode(),",
             "backEnd.vLight, g_shadowMapCasterWindingMirrored,",
-            "casterGeo != NULL && casterGeo->perfectHull, modelMatrix,",
+            "casterGeo != NULL && casterGeo->perfectHull,",
+            "casterGeo != NULL && casterGeo->deformedSurface, modelMatrix,",
             "materialCull ) );",
         ),
         "direct OpenGL culling asks the shared policy",
@@ -3812,6 +3831,7 @@ def validate_shadow_contact_and_gl_robustness_contract() -> None:
             "caster.cull == RENDERER_CULL_NONE ? CT_TWO_SIDED",
             "R_ShadowMapCasterFaces( pass.casterCullMode, pass.legacyViewLight,",
             "pass.casterWindingMirrored, true, caster.perfectHull,",
+            "caster.deformedSurface, caster.modelMatrix,",
         ),
         "shared OpenGL culling asks the shared policy",
     )
@@ -3844,6 +3864,7 @@ def validate_shadow_contact_and_gl_robustness_contract() -> None:
             "R_ShadowMapCasterFaces( R_ShadowMapCasterCullingMode(), vLight,",
             "windingMirrored,",
             "haveGeometry && casterGeo->perfectHull,",
+            "haveGeometry && casterGeo->deformedSurface,",
         ),
         "direct Vulkan culling asks the shared policy",
     )
@@ -3873,9 +3894,14 @@ def validate_shadow_contact_and_gl_robustness_contract() -> None:
             "R_ShadowMapCasterFaces( pass.casterCullMode, pass.legacyViewLight,",
             "pass.casterWindingMirrored, true,",
             "casterPlan.caster->perfectHull,",
+            "casterPlan.caster->deformedSurface,",
         ),
         "shared Vulkan culling asks the shared policy",
     )
+    domain_cpp = read("src/renderer/ClassicInteractionDomain.cpp")
+    if domain_cpp.count("caster.perfectHull = ") != domain_cpp.count("caster.deformedSurface = "):
+        raise AssertionError("Every packed shadow caster must carry deformedSurface beside perfectHull")
+    require(domain_cpp, "HashBool( hash, caster.deformedSurface );", "the caster hash covers deformedSurface")
     # the policy lives in one place: no site decides a face from the mode itself
     for body, label in (
         (gl_cull, "direct OpenGL"),

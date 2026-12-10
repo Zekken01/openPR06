@@ -236,6 +236,8 @@ typedef struct classicInteractionDomainShadowCaster_s {
 	bool			ambientGeometry;
 	// Topology classification sealed from the actual caster geometry.
 	bool			perfectHull;
+	// A skinned or otherwise deformed surface (srfTriangles_t::deformedSurface).
+	bool			deformedSurface;
 	bool			dynamicCaster;
 	bool			translucentCaster;
 	classicDeformRole_t	deformRole;

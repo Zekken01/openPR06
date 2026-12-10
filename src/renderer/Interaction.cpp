@@ -778,6 +778,7 @@ static void R_RecordShadowMapCaster( viewLight_t *vLight,
 		// Include them in the physical cache identity so model/decl reloads or
 		// topology changes cannot reuse depth rendered under another policy.
 		hash = R_ShadowMapHashInt( hash, casterTris->perfectHull ? 1 : 0 );
+		hash = R_ShadowMapHashInt( hash, casterTris->deformedSurface ? 1 : 0 );
 		hash = R_ShadowMapHashInt( hash, casterTris->numVerts );
 		hash = R_ShadowMapHashInt( hash, casterTris->numIndexes );
 		for ( int corner = 0; corner < 2; ++corner ) {

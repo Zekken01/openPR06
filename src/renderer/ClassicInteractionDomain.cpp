@@ -345,6 +345,7 @@ static void InitShadowCaster(
 	caster.cull = RENDERER_CULL_FRONT;
 	caster.firstAlphaStage = -1;
 	caster.perfectHull = false;
+	caster.deformedSurface = false;
 }
 
 static void InitShadowMapPass(
@@ -1015,6 +1016,7 @@ static std::uint64_t HashShadowCaster(
 	HashBool( hash, caster.preload );
 	HashBool( hash, caster.ambientGeometry );
 	HashBool( hash, caster.perfectHull );
+	HashBool( hash, caster.deformedSurface );
 	HashBool( hash, caster.dynamicCaster );
 	HashBool( hash, caster.translucentCaster );
 	HashInt( hash, caster.deformRole );
@@ -1572,6 +1574,7 @@ static bool PrepareStencilShadowChain(
 		caster.legacyViewLight = light.legacyViewLight;
 		caster.legacyCasterGeometry = drawSurf->geo;
 		caster.perfectHull = drawSurf->geo->perfectHull;
+		caster.deformedSurface = drawSurf->geo->deformedSurface;
 		caster.drawPacketIndex = packetCursor;
 		caster.lightIndex = static_cast<int>( &light - domain.lights );
 		caster.sourceOrdinal = sourceOrdinal;
@@ -1718,6 +1721,7 @@ static bool AppendEmptyMappedDeformCaster(
 	caster.legacyViewLight = light.legacyViewLight;
 	caster.legacyCasterGeometry = drawSurf->geo;
 	caster.perfectHull = drawSurf->geo->perfectHull;
+	caster.deformedSurface = drawSurf->geo->deformedSurface;
 	caster.lightIndex = static_cast<int>( &light - domain.lights );
 	caster.sourceOrdinal = sourceOrdinal;
 	caster.chainOrdinal = chainOrdinal;
@@ -1883,6 +1887,7 @@ static bool PrepareMappedShadowChain(
 		caster.legacyViewLight = light.legacyViewLight;
 		caster.legacyCasterGeometry = casterGeometry;
 		caster.perfectHull = casterGeometry->perfectHull;
+		caster.deformedSurface = casterGeometry->deformedSurface;
 		caster.drawPacketIndex = packetCursor;
 		caster.lightIndex = static_cast<int>( &light - domain.lights );
 		caster.sourceOrdinal = sourceOrdinal;

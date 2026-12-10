@@ -133,7 +133,8 @@ enum shadowMapCasterFaces_t {
 //   0  both sides of every caster
 //   1  the near shell of every caster, in the material's authored orientation
 //   2  automatic: the near shell of a sealed hull the light is outside of,
-//      and for every other caster the triangles that face away from the light
+//      both sides of a deforming model that is not sealed, and for every
+//      other caster the triangles that face away from the light
 //   3  the triangles that face away from the light, for every caster
 //   4  the automatic mode before this rule: the near shell of a sealed hull,
 //      both sides of every other caster. Kept for comparison.
@@ -149,6 +150,20 @@ enum shadowMapCasterFaces_t {
 // far shell gives up; open geometry has no such choice and follows the
 // stencil rule.
 //
+// Except a deforming model (an md5 character, deformedSurface) that is not
+// sealed. A body is a closed shape with a few holes where its parts meet:
+// Tommy's is one surface of 1,463 triangles with 53 open edges, at the neck
+// and the hands. Its far shell is the underside of the body, and where the
+// body stands on the floor that is the soles of its shoes, at the floor's
+// own depth. The receiver bias then lit the floor under each shoe, leaving
+// only the outline of the shoe's sides in the shadow. A stencil volume has
+// no bias and loses only the part of a sole that dips below the floor. The
+// stencil rule exists for the one-sided level surfaces a lamp shines
+// through, which never deform, so a deforming open caster stores both
+// sides, as mode 4 did. A light that stores the far shell of every caster
+// keeps it for these too: its receivers have almost none of the bias that
+// a near shell needs.
+//
 // Which face the rasterizer reports for a triangle depends on more than the
 // triangle. A mirrored model transform swaps the faces, and so does a
 // mirrored projection (windingMirrored, from
@@ -159,7 +174,7 @@ static const int SHADOWMAP_CASTER_CULLING_MAX = 4;
 int R_ShadowMapCasterCullingMode( void );
 shadowMapCasterFaces_t R_ShadowMapCasterFaces( int cullingMode,
 	const viewLight_t *vLight, bool windingMirrored, bool haveGeometry,
-	bool perfectHull, const float modelMatrix[ 16 ],
+	bool perfectHull, bool deformedSurface, const float modelMatrix[ 16 ],
 	const float boundsMin[ 3 ], const float boundsMax[ 3 ],
 	int materialCull );
 // A sealed hull is only safe for one-sided near-shell rendering when its

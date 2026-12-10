@@ -4367,6 +4367,7 @@ static VkCullModeFlags VK_ShadowMap_CasterCullMode(
 		R_ShadowMapCasterFaces( R_ShadowMapCasterCullingMode(), vLight,
 			windingMirrored,
 			haveGeometry, haveGeometry && casterGeo->perfectHull,
+			haveGeometry && casterGeo->deformedSurface,
 			haveGeometry ? surf->space->modelMatrix : NULL,
 			haveGeometry ? casterGeo->bounds[0].ToFloatPtr() : NULL,
 			haveGeometry ? casterGeo->bounds[1].ToFloatPtr() : NULL,
@@ -5557,6 +5558,7 @@ static VkCullModeFlags VK_ClassicShadow_EffectiveCull(
 		R_ShadowMapCasterFaces( pass.casterCullMode, pass.legacyViewLight,
 			pass.casterWindingMirrored, true,
 			casterPlan.caster->perfectHull,
+			casterPlan.caster->deformedSurface,
 			casterPlan.caster->modelMatrix, casterPlan.caster->boundsMin,
 			casterPlan.caster->boundsMax, materialCull ) );
 }

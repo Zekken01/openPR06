@@ -939,6 +939,7 @@ bool R_ShadowMapLightStoresFarShell( const viewLight_t *vLight ) {
 shadowMapCasterFaces_t R_ShadowMapCasterFaces( const int cullingMode,
 		const viewLight_t *vLight, const bool windingMirrored,
 		const bool haveGeometry, const bool perfectHull,
+		const bool deformedSurface,
 		const float modelMatrix[ 16 ], const float boundsMin[ 3 ],
 		const float boundsMax[ 3 ], const int materialCull ) {
 	const int mode = idMath::ClampInt( 0, SHADOWMAP_CASTER_CULLING_MAX,
@@ -986,6 +987,10 @@ shadowMapCasterFaces_t R_ShadowMapCasterFaces( const int cullingMode,
 	}
 	if ( mode == 4 ) {
 		// the earlier automatic mode drew open geometry two-sided
+		return SHADOWMAP_CASTER_FACES_BOTH;
+	}
+	// A deforming body keeps its contact shadow (see the header).
+	if ( mode == 2 && deformedSurface && !R_ShadowMapLightStoresFarShell( vLight ) ) {
 		return SHADOWMAP_CASTER_FACES_BOTH;
 	}
 	// The stencil rule looks at the triangle, never at the material: the side

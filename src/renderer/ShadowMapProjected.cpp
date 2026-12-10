@@ -2180,41 +2180,50 @@ bool R_ShadowMapCasterFacesSelfTest( void ) {
 	struct faceCase_t {
 		int mode; bool mirrored; bool sealed; const float *matrix; bool enclosing; int cull;
 		shadowMapCasterFaces_t expected;
+		bool deformed;
 	};
 	const faceCase_t cases[] = {
-		{ 0, false, true, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_BOTH },
-		{ 1, false, false, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_NEAR },
-		{ 1, false, false, identity, false, CT_BACK_SIDED, SHADOWMAP_CASTER_FACES_FAR },
-		{ 1, true, false, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_FAR },
+		{ 0, false, true, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_BOTH, false },
+		{ 1, false, false, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_NEAR, false },
+		{ 1, false, false, identity, false, CT_BACK_SIDED, SHADOWMAP_CASTER_FACES_FAR, false },
+		{ 1, true, false, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_FAR, false },
 		// a reflected model is wound the other way round on screen
-		{ 1, false, false, mirror, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_FAR },
-		{ 1, true, false, mirror, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_NEAR },
-		{ 1, false, false, mirror, false, CT_TWO_SIDED, SHADOWMAP_CASTER_FACES_BOTH },
+		{ 1, false, false, mirror, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_FAR, false },
+		{ 1, true, false, mirror, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_NEAR, false },
+		{ 1, false, false, mirror, false, CT_TWO_SIDED, SHADOWMAP_CASTER_FACES_BOTH, false },
 		// a sealed hull keeps its near shell, on either kind of projection
-		{ 2, false, true, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_NEAR },
-		{ 2, true, true, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_FAR },
-		{ 2, false, true, identity, true, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_BOTH },
-		{ 2, false, true, mirror, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_BOTH },
-		{ 2, false, true, identity, false, CT_TWO_SIDED, SHADOWMAP_CASTER_FACES_BOTH },
+		{ 2, false, true, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_NEAR, false },
+		{ 2, true, true, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_FAR, false },
+		{ 2, false, true, identity, true, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_BOTH, false },
+		{ 2, false, true, mirror, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_BOTH, false },
+		{ 2, false, true, identity, false, CT_TWO_SIDED, SHADOWMAP_CASTER_FACES_BOTH, false },
 		// open geometry: the stencil rule, whatever the material shows
-		{ 2, false, false, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_FAR },
-		{ 2, false, false, identity, false, CT_BACK_SIDED, SHADOWMAP_CASTER_FACES_FAR },
-		{ 2, false, false, identity, false, CT_TWO_SIDED, SHADOWMAP_CASTER_FACES_FAR },
-		{ 2, true, false, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_NEAR },
-		{ 2, false, false, mirror, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_NEAR },
-		{ 2, true, false, mirror, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_FAR },
-		{ 2, false, false, collapsed, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_BOTH },
-		{ 3, false, true, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_FAR },
-		{ 3, true, true, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_NEAR },
+		{ 2, false, false, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_FAR, false },
+		{ 2, false, false, identity, false, CT_BACK_SIDED, SHADOWMAP_CASTER_FACES_FAR, false },
+		{ 2, false, false, identity, false, CT_TWO_SIDED, SHADOWMAP_CASTER_FACES_FAR, false },
+		{ 2, true, false, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_NEAR, false },
+		{ 2, false, false, mirror, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_NEAR, false },
+		{ 2, true, false, mirror, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_FAR, false },
+		{ 2, false, false, collapsed, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_BOTH, false },
+		{ 3, false, true, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_FAR, false },
+		{ 3, true, true, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_NEAR, false },
 		// the earlier automatic mode
-		{ 4, false, false, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_BOTH },
-		{ 4, false, true, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_NEAR },
+		{ 4, false, false, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_BOTH, false },
+		{ 4, false, true, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_NEAR, false },
+		// a deforming body that is not sealed stores both sides, so its feet keep
+		// their contact shadow; mirrored or not, whatever the material shows
+		{ 2, false, false, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_BOTH, true },
+		{ 2, true, false, mirror, false, CT_BACK_SIDED, SHADOWMAP_CASTER_FACES_BOTH, true },
+		// a sealed one still keeps its near shell
+		{ 2, false, true, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_NEAR, true },
+		// mode 3 is the stencil rule for every caster, deforming or not
+		{ 3, false, false, identity, false, CT_FRONT_SIDED, SHADOWMAP_CASTER_FACES_FAR, true },
 	};
 	const int caseCount = sizeof( cases ) / sizeof( cases[0] );
 	for ( int i = 0; i < caseCount; ++i ) {
 		const faceCase_t &c = cases[i];
 		const shadowMapCasterFaces_t faces = R_ShadowMapCasterFaces( c.mode,
-			&light, c.mirrored, true, c.sealed, c.matrix,
+			&light, c.mirrored, true, c.sealed, c.deformed, c.matrix,
 			c.enclosing ? around : mins, c.enclosing ? aroundMax : maxs, c.cull );
 		if ( faces != c.expected ) {
 			common->Printf( "Caster face self-test FAILED: case %d\n", i );
@@ -2226,9 +2235,12 @@ bool R_ShadowMapCasterFacesSelfTest( void ) {
 	parms.parallel = true;
 	light.parallel = true;
 	const bool farShell = R_ShadowMapLightStoresFarShell( &light );
-	if ( R_ShadowMapCasterFaces( 2, &light, false, true, true, identity, mins, maxs, CT_FRONT_SIDED )
+	if ( R_ShadowMapCasterFaces( 2, &light, false, true, true, false, identity, mins, maxs, CT_FRONT_SIDED )
 			!= ( farShell ? SHADOWMAP_CASTER_FACES_FAR : SHADOWMAP_CASTER_FACES_NEAR )
-			|| R_ShadowMapCasterFaces( 2, &light, false, true, false, identity, mins, maxs, CT_FRONT_SIDED )
+			|| R_ShadowMapCasterFaces( 2, &light, false, true, false, false, identity, mins, maxs, CT_FRONT_SIDED )
+			!= SHADOWMAP_CASTER_FACES_FAR
+			// a deforming body under such a light keeps the far shell as well
+			|| R_ShadowMapCasterFaces( 2, &light, false, true, false, true, identity, mins, maxs, CT_FRONT_SIDED )
 			!= SHADOWMAP_CASTER_FACES_FAR ) {
 		common->Printf( "Caster face self-test FAILED: far-shell light\n" );
 		return false;
@@ -2236,7 +2248,7 @@ bool R_ShadowMapCasterFacesSelfTest( void ) {
 	parms.parallel = false;
 	light.parallel = false;
 	// no geometry to judge: both sides, except under the forced near shell
-	if ( R_ShadowMapCasterFaces( 2, &light, false, false, false, NULL, NULL, NULL, CT_FRONT_SIDED )
+	if ( R_ShadowMapCasterFaces( 2, &light, false, false, false, false, NULL, NULL, NULL, CT_FRONT_SIDED )
 				!= SHADOWMAP_CASTER_FACES_BOTH
 			|| R_ShadowMapCasterTransformWinding( identity ) != 1
 			|| R_ShadowMapCasterTransformWinding( mirror ) != -1
