@@ -2050,13 +2050,16 @@ void idDeviceContext::Init() {
 	cursorImages[CURSOR_ARROW] = declManager->FindMaterial("guis/assets/guicursor_arrow.tga");
 	cursorImages[CURSOR_HAND] = declManager->FindMaterial("guis/assets/guicursor_hand.tga");
 	cursorImages[CURSOR_MENU] = declManager->FindMaterial("guis/assets/guicursor_menu.tga");
-	scrollBarImages[SCROLLBAR_HBACK] = declManager->FindMaterial("gfx/guis/scrollbarh");
-	scrollBarImages[SCROLLBAR_VBACK] = declManager->FindMaterial("gfx/guis/scrollbarv");
-	scrollBarImages[SCROLLBAR_THUMB] = declManager->FindMaterial("gfx/guis/scrollbar_thumb");
-	scrollBarImages[SCROLLBAR_RIGHT] = declManager->FindMaterial("gfx/guis/scrollbar_right");
-	scrollBarImages[SCROLLBAR_LEFT] = declManager->FindMaterial("gfx/guis/scrollbar_left");
-	scrollBarImages[SCROLLBAR_UP] = declManager->FindMaterial("gfx/guis/scrollbar_up");
-	scrollBarImages[SCROLLBAR_DOWN] = declManager->FindMaterial("gfx/guis/scrollbar_down");
+	// Nothing draws these (PREY.exe loads none). They name the list and edit
+	// scrollers' art (idListWindow::InitScroller); PREY has no arrow art, so the
+	// arrows take the cap its GUIs put at each end of a scroll bar.
+	scrollBarImages[SCROLLBAR_HBACK] = declManager->FindMaterial("guis/assets/scrollbarh.tga");
+	scrollBarImages[SCROLLBAR_VBACK] = declManager->FindMaterial("guis/assets/scrollbarv.tga");
+	scrollBarImages[SCROLLBAR_THUMB] = declManager->FindMaterial("guis/assets/scrollbar_thumb.tga");
+	scrollBarImages[SCROLLBAR_RIGHT] = declManager->FindMaterial("guis/assets/scrollbarv_cap.tga");
+	scrollBarImages[SCROLLBAR_LEFT] = declManager->FindMaterial("guis/assets/scrollbarv_cap.tga");
+	scrollBarImages[SCROLLBAR_UP] = declManager->FindMaterial("guis/assets/scrollbarv_cap.tga");
+	scrollBarImages[SCROLLBAR_DOWN] = declManager->FindMaterial("guis/assets/scrollbarv_cap.tga");
 	for ( int i = 0; i < CURSOR_COUNT; i++ ) {
 		if ( cursorImages[i] != NULL ) {
 			cursorImages[i]->SetSort( SS_GUI );

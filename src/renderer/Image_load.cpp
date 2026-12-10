@@ -76,6 +76,8 @@ static const preyRetailImageAlias_t PREY_RETAIL_IMAGE_ALIASES[] = {
 // guessing a neighboring numbered texture would silently substitute different
 // art.  Unknown missing images remain warnings.
 static const char * const PREY_RETAIL_KNOWN_MISSING_IMAGES[] = {
+	// PREY.exe's horizontal list and edit scroll bar (idListWindow::InitScroller)
+	"guis/assets/scrollbarh",
 	"textures/organic_floor/bio_organicfloor_350sw_d",
 	"textures/organic_floor/bio_organicfloor_350sw_s",
 	"textures/organic_floor/circwall1_floora_d",

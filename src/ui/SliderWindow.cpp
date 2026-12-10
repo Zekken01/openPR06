@@ -35,6 +35,10 @@ If you have questions concerning this license or the applicable additional terms
 #include "SliderWindow.h"
 
 static const float SLIDER_SCROLLBAR_THUMB_RANGE_DIVISOR = 15.0f;
+// PREY.exe still draws a slider with an empty range when it stands at least
+// this tall (in GUI units): a list that fits keeps its rail, and the thumb
+// fills it (UpdateThumbMetrics).
+static const float SLIDER_EMPTY_RANGE_MIN_HEIGHT = 50.0f;
 
 static float SliderVolumeToDB( float value ) {
 	return value <= 0.0f ? -60.0f : ( value >= 1.0f ? 0.0f : idMath::Log( value ) * ( 6.0f / 0.693147181f ) );
@@ -347,11 +351,11 @@ void idSliderWindow::Draw(int time, float x, float y) {
 
 	float range = high - low;
 
-	if ( range <= 0.0f ) {
+	if ( range <= 0.0f && drawRect.h < SLIDER_EMPTY_RANGE_MIN_HEIGHT ) {
 		return;
 	}
 
-	float thumbPos = (range) ? (value - low) / range : 0.0;
+	float thumbPos = ( range > 0.0f ) ? (value - low) / range : 0.0f;
 	if (vertical) {
 		if ( verticalFlip ) {
 			thumbPos = 1.f - thumbPos;
@@ -391,7 +395,7 @@ void idSliderWindow::DrawBackground(const idRectangle &_drawRect) {
 		return;
 	}
 
-	if ( high - low <= 0.0f ) {
+	if ( high - low <= 0.0f && drawRect.h < SLIDER_EMPTY_RANGE_MIN_HEIGHT ) {
 		return;
 	}
 	UpdateThumbMetrics( _drawRect );
