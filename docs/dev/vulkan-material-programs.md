@@ -255,7 +255,7 @@ level, counting pixels that differ by more than 24 levels:
 | same, left wall | 33 of 640,800 | |
 | Feeding Tower B, a creature and the corridor | 468 of 2,590,720 | |
 | Feeding Tower C, stencil shadows on both | 148 of 2,590,720 | |
-| Feeding Tower C, shadow maps on both | 48,952 of 2,590,720 | OpenGL's visibility pass darkens a fleshy wall that its own level-0 path and both stencil paths light |
+| Feeding Tower C, shadow maps on both, frame by frame | 65 of 647,680 | 20-frame bursts at 1280x506: the light on the round wall changes brightness over time, so single shots can catch different moments |
 
 The native `openq4-arb-translator` test covers the interaction environment, the
 normal attribute and the rejections either way, and with `--arb-dir` compiles
