@@ -307,19 +307,17 @@ static int					r_shaderLevelCheckedKey = -1;
 R_EffectiveShaderLevel
 
 The stages a shader level adds are mostly Prey's custom ARB interaction
-programs (skin, cloth, masked interactions). The Vulkan module cannot run those
-yet and draws nothing for them (vk_Interactions.cpp), which left such surfaces
-black at any level above the fallbacks. Until it can, it parses every material
-at level 0, the fallback stages it draws correctly.
+programs (skin, cloth, masked interactions). Both renderers run them: OpenGL
+directly, Vulkan through its ARB translation (VK_DrawPreyInteractionProgramStage).
 =============
 */
 static int R_EffectiveShaderLevel( void ) {
-#if defined( OPENQ4_RENDERER_VK_MODULE )
-	return 0;
-#else
 	return idMath::ClampInt( 0, 3, r_shaderLevel.GetInteger() );
-#endif
 }
+
+#ifdef OPENQ4_RENDERER_VK_MODULE
+void VK_MaterialPrograms_InvalidateStencilVerdicts( void );
+#endif
 
 static int R_ShaderLevelKey( void ) {
 	return R_EffectiveShaderLevel() * 2 + ( r_skipNewAmbient.GetBool() ? 1 : 0 );
@@ -365,6 +363,11 @@ void R_CheckShaderLevelCvars( void ) {
 	}
 	if ( reparsed > 0 ) {
 		common->Printf( "Shader detail changed, reparsed %d materials\n", reparsed );
+#ifdef OPENQ4_RENDERER_VK_MODULE
+		// A reparsed material may have gained or lost per-light program
+		// stages, which decide whether Vulkan keeps a light's stencil volumes.
+		VK_MaterialPrograms_InvalidateStencilVerdicts();
+#endif
 	}
 }
 

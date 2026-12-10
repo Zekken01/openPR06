@@ -1516,8 +1516,8 @@ bool R_ARBProgramUsesInteractionInputs( unsigned int target, const char *program
 		if ( record.interactionProgram ) {
 			// Vulkan has no native executor for retail Prey ARB interaction
 			// programs. Mark the record unsupported even if its filename happens
-			// to alias a stock program family, and let the interaction pass fail
-			// closed below.
+			// to alias a stock program family; the interaction pass translates
+			// it per light instead (VK_DrawPreyInteractionProgramStage).
 			record.supported = false;
 		}
 	}
@@ -1849,13 +1849,16 @@ void R_ReportShaderPrograms_f( const idCmdArgs &args ) {
 			VK_MAX_MATERIAL_PROGRAMS, cvarSystem->GetCVarInteger( "r_vkARBTranslation" ) );
 	VK_MaterialPrograms_Report( detailed );
 	if ( !detailed ) { return; }
-	// "translatable" means the program translates on its own; whether its
-	// pair compiles and draws is in the version list above.
+	// "translatable" means the program translates on its own; "per-light" is
+	// a Prey interaction program, translated with the interaction
+	// environment. Whether a pair compiles and draws is in the version list
+	// above.
 	for ( int i = 0; i < vkNumMaterialPrograms; i++ ) {
 		const vkMaterialProgramRecord_t &record = vkMaterialPrograms[ i ];
 		common->Printf( "  %3d  %s  %s  %s\n", i + 1,
 				record.target == GL_VERTEX_PROGRAM_ARB ? "vertex  " : "fragment",
 				record.supported ? "native      "
+					: record.interactionProgram ? "per-light   "
 					: VK_MaterialPrograms_ARBTranslatable( record.target, record.fileName ) ? "translatable"
 					: "unsupported ",
 				record.name );

@@ -28,6 +28,10 @@ struct ARBTranslateRequest {
     // An empty source selects the fixed-function stage it replaces.
     std::string vertexSource;
     std::string fragmentSource;
+    // A Prey per-light interaction stage ("blend shader"). Its programs see
+    // the interaction environment and attributes draw_arb2.cpp gives them
+    // (RB_ARB2_DrawShaderInteraction), not the material stage ones.
+    bool interaction = false;
 };
 
 struct ARBTranslation {
@@ -54,6 +58,10 @@ bool TranslateARB(const ARBTranslateRequest &request, ARBTranslation &result);
 // these sets have no defined value for a material stage.
 bool ARBVertexEnvironmentDefined(int index);
 bool ARBFragmentEnvironmentDefined(int index);
+
+// The environment of a per-light interaction stage.
+bool ARBInteractionVertexEnvironmentDefined(int index);
+bool ARBInteractionFragmentEnvironmentDefined(int index);
 
 } // namespace oq4material
 #endif

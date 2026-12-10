@@ -1577,11 +1577,10 @@ static void SetMainMenuQualityGuiVars( idUserInterface *gui ) {
 	gui->SetStateInt( "r_interactionsBypassed", rendererConfig.disableARB2Interactions ? 1 : 0 );
 	gui->SetStateInt( "r_postAAAvailable", ( rendererConfig.GLSLProgramAvailable && rendererConfig.GLSL130Available ) ? 1 : 0 );
 	// OPENPR06: Prey's Shader Detail row is greyed while shader programs are off
-	// (the stock script reads this state) and on Vulkan, which draws the
-	// fallback stages only (R_EffectiveShaderLevel in Material.cpp).
+	// (the stock script reads this state). Both renderers run the shader
+	// levels now, so the row is never otherwise unavailable.
 	gui->SetStateInt( "r_skipNewAmbient", cvarSystem->GetCVarBool( "r_skipNewAmbient" ) ? 1 : 0 );
-	gui->SetStateInt( "r_shaderLevelUnavailable",
-		idStr::Icmp( cvarSystem->GetCVarString( "r_actualRenderApi" ), "vulkan" ) == 0 ? 1 : 0 );
+	gui->SetStateInt( "r_shaderLevelUnavailable", 0 );
 }
 
 static void SyncMainMenuAspectVisibility( idUserInterface *gui ) {

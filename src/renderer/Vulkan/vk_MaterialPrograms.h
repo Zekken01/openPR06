@@ -25,6 +25,20 @@ const std::vector<oq4material::ARBParameter> *VK_MaterialPrograms_ARBParameters(
     const char *vertexFile, const char *fragmentFile );
 bool VK_MaterialPrograms_BindARB( const char *vertexFile, const char *fragmentFile,
     const newShaderStage_t *stage, const oq4material::UniformBlock &uniforms, int stateBits, bool separateColor );
+// A Prey per-light interaction stage ("blend shader", newShaderStage_t::
+// interactionProgram), translated against the interaction environment that
+// RB_ARB2_DrawShaderInteraction gives it. The vertex file is the stage's own
+// or the stock interaction program.
+const char *VK_MaterialPrograms_InteractionVertexFile( const newShaderStage_t *stage );
+// RB_ARB2_DrawShaderInteraction's environment for such a stage (vk_GuiExecutor.cpp).
+bool VK_Exec_BuildInteractionARBUniforms( const viewDef_t *viewDef, const drawInteraction_t *din,
+    const shaderStage_t *stage, const float *regs, const float lightColor[ 4 ],
+    const std::vector<oq4material::ARBParameter> &parameters, oq4material::UniformBlock &block );
+const std::vector<oq4material::ARBParameter> *VK_MaterialPrograms_InteractionARBParameters(
+    const char *vertexFile, const char *fragmentFile );
+bool VK_MaterialPrograms_BindInteractionARB( const char *vertexFile, const char *fragmentFile,
+    const newShaderStage_t *stage, const drawInteraction_t *interaction,
+    const oq4material::UniformBlock &uniforms, int stateBits );
 // The declared glprogs file name of a registered ARB program (vk_Backend.cpp).
 const char *VK_MaterialProgramFileName( unsigned int target, unsigned int handle );
 // Whether one ARB program, on its own, translates for this backend.

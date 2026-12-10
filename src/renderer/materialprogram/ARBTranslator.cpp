@@ -182,6 +182,7 @@ struct Translator {
     std::string body;           // statements inside main()
     std::set<std::string> helpers;
     bool positionInvariant = false;
+    bool interaction = false;   // ARBTranslateRequest::interaction
     bool usesTangent = false;
     bool usesBitangent = false;
     // Outputs written; the epilogue copies them to the GLSL built-ins.
@@ -270,11 +271,16 @@ struct Translator {
                 ? MaxEnvParameters : MaxLocalParameters)) {
             return Fail("program parameter index " + std::to_string(index) + " is out of range");
         }
-        if (space == ARBParameterSpace::VertexEnv && !ARBVertexEnvironmentDefined(index)) {
-            return Fail("program.env[" + std::to_string(index) + "] has no value for vertex programs in material stages");
+        const char *stageKind = interaction ? "interaction" : "material";
+        if (space == ARBParameterSpace::VertexEnv && !(interaction ? ARBInteractionVertexEnvironmentDefined(index)
+                : ARBVertexEnvironmentDefined(index))) {
+            return Fail("program.env[" + std::to_string(index) + "] has no value for vertex programs in "
+                + stageKind + " stages");
         }
-        if (space == ARBParameterSpace::FragmentEnv && !ARBFragmentEnvironmentDefined(index)) {
-            return Fail("program.env[" + std::to_string(index) + "] has no value for fragment programs in material stages");
+        if (space == ARBParameterSpace::FragmentEnv && !(interaction ? ARBInteractionFragmentEnvironmentDefined(index)
+                : ARBFragmentEnvironmentDefined(index))) {
+            return Fail("program.env[" + std::to_string(index) + "] has no value for fragment programs in "
+                + stageKind + " stages");
         }
         const auto key = std::make_pair(static_cast<int>(space), index);
         auto found = parameterNames->find(key);
@@ -461,6 +467,10 @@ struct Translator {
             case 8: return texCoord(0);
             case 9: usesTangent = true; out = "vec4(attr_Tangent, 1.0)"; return true;
             case 10: usesBitangent = true; out = "vec4(attr_Bitangent, 1.0)"; return true;
+            // The interaction path also enables 11, the normal.
+            case 11:
+                if (interaction) { out = "vec4(gl_Normal, 1.0)"; return true; }
+                return Fail("vertex.attrib[11] is not supplied to material stages");
             default: return Fail("vertex.attrib[" + std::to_string(index) + "] is not supplied to material stages");
             }
         }
@@ -1224,6 +1234,19 @@ bool ARBFragmentEnvironmentDefined(int index) {
     return index == 0 || index == 1;
 }
 
+bool ARBInteractionVertexEnvironmentDefined(int index) {
+    // RB_ARB2_DrawShaderInteraction: 4 local light origin, 5 local view
+    // origin, 6-8 light projection S/T/Q, 9 light falloff S, 10-15 the bump,
+    // diffuse and specular texture matrices, 16 packed vertex color
+    // modulate/add, 17 zero.
+    return index >= 4 && index <= 17;
+}
+
+bool ARBInteractionFragmentEnvironmentDefined(int index) {
+    // 0 and 1 both hold the stage color times the light color.
+    return index == 0 || index == 1;
+}
+
 bool TranslateARB(const ARBTranslateRequest &request, ARBTranslation &result) {
     result = ARBTranslation();
     if (request.vertexSource.empty() && request.fragmentSource.empty()) {
@@ -1242,6 +1265,7 @@ bool TranslateARB(const ARBTranslateRequest &request, ARBTranslation &result) {
     for (Translator *translator : {&vertex, &fragment}) {
         translator->parameters = &result.parameters;
         translator->parameterNames = &parameterNames;
+        translator->interaction = request.interaction;
     }
     const bool hasVertex = !request.vertexSource.empty();
     const bool hasFragment = !request.fragmentSource.empty();

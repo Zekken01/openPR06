@@ -4081,6 +4081,58 @@ static void VK_DrawCustomLightingStage( const shaderStage_t *surfaceStage,
 
 /*
 ====================
+VK_DrawPreyInteractionProgramStage
+
+A Prey per-light stage ("blend shader": the retail skin, cloth, hair,
+parallax, masked and other glprogs programs that shaderLevelN stages name).
+RB_ARB2_DrawShaderInteraction runs the stage's ARB program pair with the
+interaction's environment; here the same pair is translated to GLSL and
+drawn with the stage's additive blend. These programs cannot sample a shadow
+map, so a mapped light draws such surfaces in its stencil pass instead
+(VK_MaterialPrograms_NeedsStencil), as for authored GLSL lighting.
+====================
+*/
+static void VK_DrawPreyInteractionProgramStage( const drawInteraction_t *din,
+		const shaderStage_t *surfaceStage, const float *surfaceRegs, const float lightColor[ 4 ] ) {
+	const newShaderStage_t *newStage = surfaceStage != NULL ? surfaceStage->newStage : NULL;
+	if ( din == NULL || din->surf == NULL || din->surf->geo == NULL || newStage == NULL
+			|| !newStage->interactionProgram || newStage->fragmentProgram == 0 ) {
+		return;
+	}
+	const char *fragmentFile = VK_MaterialProgramFileName( GL_FRAGMENT_PROGRAM_ARB, newStage->fragmentProgram );
+	const char *vertexFile = VK_MaterialPrograms_InteractionVertexFile( newStage );
+	if ( fragmentFile == NULL || vertexFile == NULL ) {
+		return;
+	}
+	const std::vector<oq4material::ARBParameter> *parameters =
+		VK_MaterialPrograms_InteractionARBParameters( vertexFile, fragmentFile );
+	if ( parameters == NULL ) {
+		return;
+	}
+	// The authored pipeline keeps the pass's depth, culling, bias and
+	// stencil state and changes only the program and its descriptors.
+	oq4material::UniformBlock uniforms = {};
+	if ( !VK_Exec_BuildInteractionARBUniforms( interPass.viewDef, din, surfaceStage, surfaceRegs,
+			lightColor, *parameters, uniforms )
+			|| !VK_MaterialPrograms_BindInteractionARB( vertexFile, fragmentFile, newStage, din, uniforms,
+				surfaceStage->drawStateBits | GLS_DEPTHMASK ) ) {
+		return;
+	}
+	const srfTriangles_t *geo = din->surf->geo;
+	VK_Device_CountDrawIndexed( geo->numIndexes, geo->numVerts );
+	vkCmdDrawIndexed( interPass.cmd, VK_Device_DrawIndexCount( geo->numIndexes ), 1, 0, 0, 0 );
+	++interPass.drawCount;
+	// Restore the stock interaction pipeline for the stages that follow, and
+	// rebind its image sets, which the authored descriptors replaced.
+	interPass.imageSetsValid = false;
+	vkCmdBindPipeline( interPass.cmd, VK_PIPELINE_BIND_POINT_GRAPHICS,
+		interPass.shadowMode == 3 ? interPass.pipelineRTShadowed
+		: interPass.shadowMode == 2 ? interPass.pipelinePointShadowed
+		: interPass.shadowMode == 1 ? interPass.pipelineShadowed : interPass.pipelineUnshadowed );
+}
+
+/*
+====================
 VK_Inter_WriteShadowSlice
 
 Per-space shadow block. Projected lights use a shadow-only 512B slice and the
@@ -5164,6 +5216,14 @@ static void VK_CreateSingleDrawInteractions( const drawSurf_t *surf ) {
 	inter.surf = surf;
 	inter.lightFalloffImage = vLight->falloffImage;
 	inter.vertexColor = SVC_IGNORE;
+	// A Prey interaction program stage that runs the stock interaction
+	// vertex program reads the texture matrices even when no bump, diffuse
+	// or specular stage came before it; give it identity, not stack garbage.
+	for ( int row = 0; row < 2; row++ ) {
+		inter.bumpMatrix[ row ].Set( row == 0 ? 1.0f : 0.0f, row == 1 ? 1.0f : 0.0f, 0.0f, 0.0f );
+		inter.diffuseMatrix[ row ] = inter.bumpMatrix[ row ];
+		inter.specularMatrix[ row ] = inter.bumpMatrix[ row ];
+	}
 
 	// Cache localized light/view origins and light projection planes across
 	// consecutive surfaces sharing the same (frame, view, light, entity space).
@@ -5327,12 +5387,23 @@ static void VK_CreateSingleDrawInteractions( const drawSurf_t *surf ) {
 					break;
 				}
 				case SL_INTERACTION: {
-					if ( surfaceRegs[ surfaceStage->conditionRegister ] != 0.0f ) {
-						static bool warnedUnsupportedPreyInteraction = false;
-						if ( !warnedUnsupportedPreyInteraction ) {
-							common->Warning( "Vulkan: custom Prey ARB interaction stages are unsupported; use renderer-gl" );
-							warnedUnsupportedPreyInteraction = true;
-						}
+					// tr_render.cpp: draw what the earlier stages collected,
+					// start the next interaction empty, then run the stage's
+					// own programs.
+					if ( surfaceRegs[ surfaceStage->conditionRegister ] == 0.0f ) {
+						break;
+					}
+					VK_SubmitInteraction( &inter, pbrOwnerEligible );
+					inter.bumpImage = NULL;
+					inter.diffuseImage = NULL;
+					inter.specularImage = NULL;
+					inter.alphaTestThreshold = -1.0f;
+					inter.diffuseColor.Zero();
+					inter.specularColor.Zero();
+					inter.flatDiffuseParams.Zero();
+					R_ResetInteractionSpecular( &inter );
+					if ( !preparing ) {
+						VK_DrawPreyInteractionProgramStage( &inter, surfaceStage, surfaceRegs, lightColor );
 					}
 					break;
 				}

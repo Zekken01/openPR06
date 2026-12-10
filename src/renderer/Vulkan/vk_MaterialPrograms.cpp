@@ -365,13 +365,16 @@ bool ReadARBSource( const char *file, std::string &source ) {
     return true;
 }
 
-Program *FindARB( const char *vertexFile, const char *fragmentFile ) {
+// interaction: a Prey per-light stage, translated against the interaction
+// environment (ARBTranslateRequest::interaction). It is a separate version
+// from the same pair drawn as a material stage.
+Program *FindARB( const char *vertexFile, const char *fragmentFile, bool interaction = false ) {
     const char *vertexCStr = vertexFile != NULL ? vertexFile : "";
     const char *fragmentCStr = fragmentFile != NULL ? fragmentFile : "";
     if ( vertexCStr[0] == '\0' && fragmentCStr[0] == '\0' ) { return NULL; }
     thread_local std::string key;
     key.clear();
-    key.append( "arb|" );
+    key.append( interaction ? "arbi|" : "arb|" );
     key.append( vertexCStr );
     key.push_back( '|' );
     key.append( fragmentCStr );
@@ -381,6 +384,7 @@ Program *FindARB( const char *vertexFile, const char *fragmentFile ) {
     const std::string vertexName( vertexCStr );
     const std::string fragmentName( fragmentCStr );
     oq4material::ARBTranslateRequest request;
+    request.interaction = interaction;
     request.vertexName = vertexName.empty() ? "" : "glprogs/" + vertexName;
     request.fragmentName = fragmentName.empty() ? "" : "glprogs/" + fragmentName;
     const bool vertexRead = ReadARBSource( vertexFile, request.vertexSource );
@@ -397,8 +401,9 @@ Program *FindARB( const char *vertexFile, const char *fragmentFile ) {
             return &old;
         }
     }
-    const std::string name = vertexName.empty() ? fragmentName
+    const std::string pairName = vertexName.empty() ? fragmentName
         : fragmentName.empty() || vertexName == fragmentName ? vertexName : vertexName + " + " + fragmentName;
+    const std::string name = interaction ? pairName + " (interaction)" : pairName;
     const int slot = AcquireSlot();
     if ( slot < 0 ) { Reject( key, "ARB", name ); return NULL; }
     auto program = std::make_unique<Program>();
@@ -563,7 +568,11 @@ bool VK_MaterialPrograms_Validate( const newShaderStage_t *stage ) {
 }
 
 bool VK_MaterialPrograms_NeedsStencil( const idMaterial *material, const float *registers ) {
-    if ( material == NULL || !material->HasActiveCustomGLSLLighting( registers ) ) { return false; }
+    if ( material == NULL ) { return false; }
+    // Prey's per-light ARB programs (VK_DrawPreyInteractionProgramStage)
+    // cannot sample a shadow map either.
+    if ( material->HasActiveInteractionProgramStage( registers ) ) { return true; }
+    if ( !material->HasActiveCustomGLSLLighting( registers ) ) { return false; }
     for ( int i = 0; i < material->GetNumStages(); ++i ) {
         const shaderStage_t *stage = material->GetStage( i );
         const newShaderStage_t *program = stage->newStage;
@@ -578,6 +587,13 @@ bool VK_MaterialPrograms_NeedsStencil( const idMaterial *material, const float *
 int VK_MaterialPrograms_NeedsStencilGeneration() {
     std::lock_guard<std::mutex> lock( nativeFamilyMutex );
     return nativeFamilyGeneration;
+}
+
+// R_CheckShaderLevelCvars: a reparsed material may have gained or lost
+// per-light program stages, so every cached NeedsStencil verdict is stale.
+void VK_MaterialPrograms_InvalidateStencilVerdicts() {
+    std::lock_guard<std::mutex> lock( nativeFamilyMutex );
+    ++nativeFamilyGeneration;
 }
 
 bool VK_MaterialPrograms_ReportOnce( const char *subject, const char *reason ) {
@@ -837,6 +853,56 @@ bool VK_MaterialPrograms_BindARB( const char *vertexFile, const char *fragmentFi
     return BindProgram( program, images, uniforms, stateBits, separateColor, NULL );
 }
 
+const char *VK_MaterialPrograms_InteractionVertexFile( const newShaderStage_t *stage ) {
+    if ( stage == NULL ) { return NULL; }
+    // RB_ARB2_DrawShaderInteraction: a stage without its own vertex program
+    // runs the stock interaction one (VPROG_INTERACTION).
+    return stage->vertexProgram != 0 ? VK_MaterialProgramFileName( GL_VERTEX_PROGRAM_ARB, stage->vertexProgram )
+        : "interaction.vfp";
+}
+
+const std::vector<oq4material::ARBParameter> *VK_MaterialPrograms_InteractionARBParameters(
+        const char *vertexFile, const char *fragmentFile ) {
+    Program *program = FindARB( vertexFile, fragmentFile, true );
+    return program != NULL && program->valid ? &program->arbParameters : NULL;
+}
+
+bool VK_MaterialPrograms_BindInteractionARB( const char *vertexFile, const char *fragmentFile,
+        const newShaderStage_t *stage, const drawInteraction_t *interaction,
+        const oq4material::UniformBlock &uniforms, int stateBits ) {
+    Program *program = FindARB( vertexFile, fragmentFile, true );
+    if ( program == NULL || !program->valid || stage == NULL || interaction == NULL ) { return false; }
+    // The units RB_ARB2_DrawShaderInteraction binds: 0 the normalization
+    // cube (the ambient one for ambient lights), 1 fragmentMap 1 or a flat
+    // normal, 2 the light falloff, 3 the light image, 4, 5 and 7 black and 6
+    // the specular table; fragmentMap 4 and up replace any of those.
+    idImage *images[oq4material::MaxTextures] = {};
+    for ( int unit = 0; unit < oq4material::MaxTextures; ++unit ) {
+        if ( (program->compiled.textureMask & (1u << unit)) == 0 ) { continue; }
+        idImage *image = NULL;
+        if ( unit >= 4 && unit < stage->numFragmentProgramImages ) {
+            image = stage->fragmentProgramImages[unit];
+        }
+        if ( image == NULL ) {
+            switch ( unit ) {
+            case 0: image = interaction->ambientLight ? globalImages->ambientNormalMap : globalImages->normalCubeMapImage; break;
+            case 1: image = stage->numFragmentProgramImages > 1 && stage->fragmentProgramImages[1] != NULL
+                ? stage->fragmentProgramImages[1] : globalImages->flatNormalMap; break;
+            case 2: image = interaction->lightFalloffImage; break;
+            case 3: image = interaction->lightImage; break;
+            case 6: image = globalImages->specularTableImage; break;
+            default: image = globalImages->blackImage; break;
+            }
+        }
+        if ( image == NULL ) {
+            program->lastUseFrame = frameSerial;
+            return Fail( *program, "interaction stage has no image for a texture unit its program samples" );
+        }
+        images[unit] = image;
+    }
+    return BindProgram( program, images, uniforms, stateBits, false, interaction );
+}
+
 bool VK_MaterialPrograms_ARBTranslatable( unsigned int target, const char *file ) {
     if ( file == NULL || file[0] == '\0' ) { return false; }
     thread_local std::string key;
@@ -877,6 +943,16 @@ int VK_MaterialPrograms_Precache( const idMaterial *material ) {
             if ( family > VK_GLSL_PROGRAM_FAMILY_UNKNOWN && family < VK_GLSL_PROGRAM_FAMILY_COUNT ) { continue; }
             if ( !R_ValidateGLSLProgram( newStage ) ) { continue; }
             const Program *program = Find( newStage );
+            programsReady += program != NULL && program->valid ? 1 : 0;
+            continue;
+        }
+        if ( newStage->interactionProgram ) {
+            // A Prey per-light stage always translates (VK_DrawPreyInteractionProgramStage).
+            if ( translation < 1 || newStage->fragmentProgram == 0 ) { continue; }
+            const char *fragmentFile = VK_MaterialProgramFileName( GL_FRAGMENT_PROGRAM_ARB, newStage->fragmentProgram );
+            const char *vertexFile = VK_MaterialPrograms_InteractionVertexFile( newStage );
+            if ( vertexFile == NULL || fragmentFile == NULL ) { continue; }
+            const Program *program = FindARB( vertexFile, fragmentFile, true );
             programsReady += program != NULL && program->valid ? 1 : 0;
             continue;
         }

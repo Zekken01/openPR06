@@ -21,8 +21,10 @@ static void Require(bool value, const std::string &description) {
 
 static bool Contains(const std::string &text, const std::string &part) { return text.find(part) != std::string::npos; }
 
-static material::ARBTranslation Accept(const char *label, const std::string &vertex, const std::string &fragment) {
+static material::ARBTranslation Accept(const char *label, const std::string &vertex, const std::string &fragment,
+        bool interaction = false) {
     material::ARBTranslateRequest request;
+    request.interaction = interaction;
     request.vertexName = std::string("glprogs/") + label + ".vp";
     request.fragmentName = std::string("glprogs/") + label + ".fp";
     request.vertexSource = vertex;
@@ -50,8 +52,10 @@ static material::ARBTranslation Accept(const char *label, const std::string &ver
     return translation;
 }
 
-static void Reject(const char *label, const std::string &vertex, const std::string &fragment, const char *expected) {
+static void Reject(const char *label, const std::string &vertex, const std::string &fragment, const char *expected,
+        bool interaction = false) {
     material::ARBTranslateRequest request;
+    request.interaction = interaction;
     request.vertexName = "glprogs/reject.vp";
     request.fragmentName = "glprogs/reject.fp";
     request.vertexSource = vertex;
@@ -65,6 +69,64 @@ static void Reject(const char *label, const std::string &vertex, const std::stri
         std::string(label) + ": a failed translation published partial output");
     ++passed;
 }
+
+// A per-light bump/specular interaction in the style of Prey's "blend
+// shader" stages, written for this test: tangent-space light and view
+// vectors, projected light and falloff, a power specular and the packed
+// vertex color.
+static const char *InteractionVertex = R"(!!ARBvp1.0
+OPTION ARB_position_invariant;
+TEMP toLight, toView;
+PARAM defaultCoord = { 0, 0.5, 0, 1 };
+SUB toLight, program.env[4], vertex.position;
+DP3 result.texcoord[0].x, vertex.attrib[9], toLight;
+DP3 result.texcoord[0].y, vertex.attrib[10], toLight;
+DP3 result.texcoord[0].z, vertex.attrib[11], toLight;
+MOV result.texcoord[1], vertex.attrib[8];
+MOV result.texcoord[2], defaultCoord;
+DP4 result.texcoord[2].x, vertex.position, program.env[9];
+DP4 result.texcoord[3].x, vertex.position, program.env[6];
+DP4 result.texcoord[3].y, vertex.position, program.env[7];
+DP4 result.texcoord[3].w, vertex.position, program.env[8];
+SUB toView, program.env[5], vertex.position;
+DP3 result.texcoord[6].x, vertex.attrib[9], toView;
+DP3 result.texcoord[6].y, vertex.attrib[10], toView;
+DP3 result.texcoord[6].z, vertex.attrib[11], toView;
+MAD result.color, vertex.color, program.env[16].x, program.env[16].y;
+END
+)";
+
+static const char *InteractionFragment = R"(!!ARBfp1.0
+OPTION ARB_precision_hint_fastest;
+TEMP toLight, toView, half, normal, light, falloff, color;
+PARAM two = { 2, 2, 2, 2 };
+PARAM minusOne = { -1, -1, -1, -1 };
+DP3 toLight.w, fragment.texcoord[0], fragment.texcoord[0];
+RSQ toLight.w, toLight.w;
+MUL toLight.xyz, fragment.texcoord[0], toLight.w;
+DP3 toView.w, fragment.texcoord[6], fragment.texcoord[6];
+RSQ toView.w, toView.w;
+MUL toView.xyz, fragment.texcoord[6], toView.w;
+TEX normal, fragment.texcoord[1], texture[1], 2D;
+MAD normal.xyz, normal, two, minusOne;
+DP3_SAT light.w, toLight, normal;
+TXP light.xyz, fragment.texcoord[3], texture[3], 2D;
+TXP falloff, fragment.texcoord[2], texture[2], 2D;
+MUL light.xyz, light, falloff;
+ADD half.xyz, toLight, toView;
+DP3 half.w, half, half;
+RSQ half.w, half.w;
+MUL half.xyz, half, half.w;
+DP3_SAT half.w, half, normal;
+POW half.w, half.w, program.local[0].x;
+TEX color, fragment.texcoord[1], texture[4], 2D;
+MAD color, half.w, program.local[1], color;
+MUL color, color, light;
+MUL color, color, light.w;
+MUL color, color, program.env[0];
+MUL result.color.xyz, color, fragment.color;
+END
+)";
 
 // A scrolling, distance-scaled refraction in the style of the stock heat
 // effects, written for this test.
@@ -253,6 +315,32 @@ int main(int argc, char **argv) {
     Require(vertexOnly.textureMask == 0 && Contains(vertexOnly.request.fragmentSource, "gl_FragColor = gl_Color"),
         "vertex_only: fixed-function fragment stage");
 
+    // A per-light stage sees the interaction environment (env 4-17 in the
+    // vertex program, env 0-1 in the fragment program) and the normal in
+    // attrib 11; a material stage has none of those.
+    auto interaction = Accept("interaction", InteractionVertex, InteractionFragment, true);
+    Require(interaction.positionInvariant && interaction.textureMask == 0x1E && interaction.cubeTextureMask == 0,
+        "interaction: invariant position and units 1-4");
+    Require(Contains(interaction.request.vertexSource, "gl_Normal"), "interaction: attrib 11 must read the normal");
+    {
+        unsigned vertexEnv = 0, fragmentEnv = 0, fragmentLocal = 0;
+        for (const material::ARBParameter &parameter : interaction.parameters) {
+            if (parameter.space == material::ARBParameterSpace::VertexEnv) { vertexEnv |= 1u << parameter.index; }
+            if (parameter.space == material::ARBParameterSpace::FragmentEnv) { fragmentEnv |= 1u << parameter.index; }
+            if (parameter.space == material::ARBParameterSpace::FragmentLocal) { fragmentLocal |= 1u << parameter.index; }
+        }
+        Require(vertexEnv == ((1u << 4) | (1u << 5) | (1u << 6) | (1u << 7) | (1u << 8) | (1u << 9) | (1u << 16)),
+            "interaction: vertex environment parameters");
+        Require(fragmentEnv == 1u && fragmentLocal == 3u, "interaction: fragment parameters");
+    }
+    Reject("interaction-env-in-material", InteractionVertex, InteractionFragment, "program.env[4]");
+    Reject("normal-attrib-in-material", "!!ARBvp1.0\nOPTION ARB_position_invariant;\nMOV result.texcoord[0], vertex.attrib[11];\nEND\n",
+        "", "vertex.attrib[11]");
+    Reject("interaction-undefined-env", "!!ARBvp1.0\nOPTION ARB_position_invariant;\nMOV result.texcoord[0], program.env[18];\nEND\n",
+        "", "program.env[18]", true);
+    Reject("interaction-undefined-fragment-env", "", "!!ARBfp1.0\nMOV result.color, program.env[2];\nEND\n",
+        "program.env[2]", true);
+
     // A comment or identifier containing END truncates the program, as it
     // does in R_LoadARBProgram, so the truncated program must be rejected.
     Reject("end-in-comment", "", "!!ARBfp1.0\n# BLEND the result\nMOV result.color, fragment.color;\nEND\n", "END");
@@ -304,9 +392,13 @@ int main(int argc, char **argv) {
     }
 
     int stock = 0;
+    int stockInteraction = 0;
     if (!arbDir.empty()) {
         // Every program file with both stages is translated and compiled in
         // place; the generated GLSL is written only when --output is given.
+        // A program a material stage cannot run is tried again as a per-light
+        // interaction stage, which is how Prey's skin, cloth, hair, parallax
+        // and masked programs are drawn.
         for (const auto &entry : std::filesystem::directory_iterator(arbDir)) {
             const std::filesystem::path path = entry.path();
             const std::string ext = path.extension().string();
@@ -317,9 +409,16 @@ int main(int argc, char **argv) {
             request.vertexName = request.fragmentName = path.filename().string();
             request.vertexSource = request.fragmentSource = text;
             material::ARBTranslation translation;
+            bool asInteraction = false;
             if (!material::TranslateARB(request, translation)) {
-                std::printf("ARBTranslatorTest: %s not translated: %s\n", path.filename().string().c_str(), translation.diagnostic.c_str());
-                continue;
+                const std::string materialDiagnostic = translation.diagnostic;
+                request.interaction = true;
+                if (!material::TranslateARB(request, translation)) {
+                    std::printf("ARBTranslatorTest: %s not translated: %s; as an interaction stage: %s\n",
+                        path.filename().string().c_str(), materialDiagnostic.c_str(), translation.diagnostic.c_str());
+                    continue;
+                }
+                asInteraction = true;
             }
             material::CompileResult compiled;
             Require(material::CompileGLSL(translation.request, compiled),
@@ -328,11 +427,14 @@ int main(int argc, char **argv) {
                 std::ofstream(output / (path.stem().string() + ".vert.glsl")) << translation.request.vertexSource;
                 std::ofstream(output / (path.stem().string() + ".frag.glsl")) << translation.request.fragmentSource;
             }
-            std::printf("ARBTranslatorTest: compiled %s\n", path.filename().string().c_str());
+            std::printf("ARBTranslatorTest: compiled %s%s\n", path.filename().string().c_str(),
+                asInteraction ? " (interaction)" : "");
             ++stock;
+            stockInteraction += asInteraction ? 1 : 0;
         }
     }
     std::printf("ARBTranslatorTest: %d cases passed%s\n", passed,
-        arbDir.empty() ? "" : (", " + std::to_string(stock) + " installed programs compiled").c_str());
+        arbDir.empty() ? "" : (", " + std::to_string(stock) + " installed programs compiled ("
+            + std::to_string(stockInteraction) + " as interaction stages)").c_str());
     return 0;
 }

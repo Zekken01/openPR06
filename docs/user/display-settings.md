@@ -51,9 +51,8 @@ with the same cvars and behaviour.
   organic-wall shaders. It applies immediately; retail asked for a restart.
   Presets set it: Highest from Performance up, High for Low, Medium for Low
   Power and Low for Minimum, which also turn off glow overlays, high quality
-  specular and bumpmap sharpening and use fast skinning. The Vulkan backend
-  cannot run these shaders yet and always draws the Low versions; the row is
-  greyed there.
+  specular and bumpmap sharpening and use fast skinning. Both rendering APIs
+  run these shaders.
 - High Particle Detail is not offered: nothing in the engine reads
   `r_lowParticleDetail` yet.
 

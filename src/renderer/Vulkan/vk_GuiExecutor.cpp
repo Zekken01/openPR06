@@ -15252,6 +15252,114 @@ static bool VK_Exec_BuildARBMaterialUniforms( const viewDef_t *viewDef, const dr
 	return true;
 }
 
+/*
+====================
+VK_Exec_BuildInteractionARBUniforms
+
+The program state RB_ARB2_DrawShaderInteraction gives a Prey per-light stage:
+vertex env 4-15 from the interaction, env 16 the packed vertex color
+modulate/add (ICM_PACKED, the form Prey's programs read) and env 17 zero;
+fragment env 0 and 1 the stage color times the light color; vertexParm and
+fragmentParm as the two programs' locals. Unlike a material stage, the
+fragment locals never fall back to vertexParm.
+====================
+*/
+bool VK_Exec_BuildInteractionARBUniforms( const viewDef_t *viewDef, const drawInteraction_t *din,
+		const shaderStage_t *stage, const float *regs, const float lightColor[ 4 ],
+		const std::vector<oq4material::ARBParameter> &parameters, oq4material::UniformBlock &block ) {
+	if ( r_vkARBTranslation.GetInteger() < 1 || din == NULL || stage == NULL || stage->newStage == NULL
+			|| regs == NULL || din->surf == NULL || din->surf->space == NULL ) {
+		return false;
+	}
+	const newShaderStage_t *newStage = stage->newStage;
+	const drawSurf_t *drawSurf = din->surf;
+	block = {};
+	float interactionColor[ 4 ];
+	for ( int component = 0; component < 4; component++ ) {
+		const float stageColor = idMath::ClampFloat( 0.0f, 1.0f, regs[ stage->color.registers[ component ] ] );
+		interactionColor[ component ] = stageColor * lightColor[ component ];
+	}
+	float modulate = 0.0f;
+	float add = 1.0f;
+	if ( stage->vertexColor == SVC_MODULATE ) {
+		modulate = 1.0f;
+		add = 0.0f;
+	} else if ( stage->vertexColor == SVC_INVERSE_MODULATE ) {
+		modulate = -1.0f;
+	}
+	for ( size_t i = 0; i < parameters.size() && i < (size_t)oq4material::MaxParameters; i++ ) {
+		const oq4material::ARBParameter &parameter = parameters[ i ];
+		float *value = block.parameters[ i ].data();
+		const int index = parameter.index;
+		const int ( *source )[ 4 ] = NULL;
+		const float *vector = NULL;
+		switch ( parameter.space ) {
+			case oq4material::ARBParameterSpace::VertexLocal:
+				if ( index < newStage->numVertexParms ) {
+					source = &newStage->vertexParms[ index ];
+				}
+				break;
+			case oq4material::ARBParameterSpace::FragmentLocal:
+				if ( index < newStage->numFragmentParms ) {
+					source = &newStage->fragmentParms[ index ];
+				}
+				break;
+			case oq4material::ARBParameterSpace::VertexEnv:
+				switch ( index ) {
+					case 4: vector = din->localLightOrigin.ToFloatPtr(); break;
+					case 5: vector = din->localViewOrigin.ToFloatPtr(); break;
+					case 6: case 7: case 8: case 9: vector = din->lightProjection[ index - 6 ].ToFloatPtr(); break;
+					case 10: case 11: vector = din->bumpMatrix[ index - 10 ].ToFloatPtr(); break;
+					case 12: case 13: vector = din->diffuseMatrix[ index - 12 ].ToFloatPtr(); break;
+					case 14: case 15: vector = din->specularMatrix[ index - 14 ].ToFloatPtr(); break;
+					case 16:
+						value[ 0 ] = modulate;
+						value[ 1 ] = add;
+						break;
+					case 17:
+						break;
+					default:
+						// The translator rejects every other environment index.
+						return false;
+				}
+				break;
+			case oq4material::ARBParameterSpace::FragmentEnv:
+				if ( index != 0 && index != 1 ) {
+					return false;
+				}
+				vector = interactionColor;
+				break;
+		}
+		if ( vector != NULL ) {
+			for ( int j = 0; j < 4; j++ ) {
+				value[ j ] = vector[ j ];
+			}
+		}
+		if ( source != NULL ) {
+			for ( int j = 0; j < 4; j++ ) {
+				value[ j ] = regs[ ( *source )[ j ] ];
+			}
+		}
+	}
+	memcpy( block.modelView.data(), drawSurf->space->modelViewMatrix, sizeof( float ) * 16 );
+	R_GetDepthHackProjectionMatrix( viewDef, drawSurf->space->weaponDepthHack,
+		drawSurf->space->modelDepthHack, block.projection.data() );
+	myGlMultMatrix( block.modelView.data(), block.projection.data(), block.modelViewProjection.data() );
+	VK_FixupClipSpaceZ( block.modelViewProjectionVulkan.data(), block.modelViewProjection.data() );
+	for ( int i = 0; i < oq4material::MaxTextureMatrices; i++ ) {
+		for ( int j = 0; j < 4; j++ ) {
+			block.textureMatrix[ i ][ j * 5 ] = 1.0f;
+		}
+	}
+	for ( int i = 0; i < 4; i++ ) {
+		block.stageColor[ i ] = interactionColor[ i ];
+	}
+	// The interaction pass always enables the color array.
+	block.controls[ 0 ] = 1.0f;
+	block.controls[ 3 ] = static_cast<float>( VK_Exec_ActiveFramebufferHeight() );
+	return true;
+}
+
 // Draws an authored ARB vertex/fragment program pair through the GLSL
 // translation (ARBTranslator.cpp). Either side may be the fixed-function
 // stage it replaces.

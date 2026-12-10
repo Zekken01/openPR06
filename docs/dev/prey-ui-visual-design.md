@@ -1424,7 +1424,7 @@ vocabulary rather than replace it:
     `prey.list.wash`, either side of an "x") centred in the value column.
   - *Advanced 1* gains Shadow Maps; Vertical Sync moved to Video and
     Antialiasing to Post FX. Shader Detail is drawn at 0.40 while shader
-    programs are off or the Vulkan backend is active, where it has no effect.
+    programs are off, where it has no effect.
   - *Advanced 2* drops High Particle Detail until the engine reads
     `r_lowParticleDetail`.
   - *Post FX* and *Advanced FX* add multisampling (to 16x), post-process
@@ -2358,7 +2358,7 @@ remastered-HUD settings, which no Prey HUD document reads yet, and HRTF
     the API the process started with, the stock dialog's line shows at the
     foot of the Display page's first column.
   - *Shader Detail* is drawn at 0.40 and takes no input while shader programs
-    are off or the Vulkan backend is active (section 12.1).
+    are off (section 12.1).
   - *Soft Particles* offers Automatic, Off and On (`r_softParticles` -1, 0
     and 1). Automatic, the default, draws them from the Performance preset up
     and leaves them off on Minimum, Low Power and Low.
