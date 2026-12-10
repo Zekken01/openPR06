@@ -403,7 +403,13 @@ void idGameEdit::ParseSpawnArgsToRefSound( const idDict *args, refSound_t *refSo
 
 	refSound->parms.minDistance = args->GetFloat( "s_mindistance" );
 	refSound->parms.maxDistance = args->GetFloat( "s_maxdistance" );
-	refSound->parms.volume = args->GetFloat( "s_volume" );
+	// openPR06: PREY authors s_volume in dB, 0 meaning the shader's own volume, and
+	// PREY's engine took it that way. This engine keeps a linear gain in
+	// parms.volume (the shader's volume token and the game's volume modifier are
+	// converted the same way), so convert here: passed raw, -6 dB became a
+	// negative gain and the speaker played silent.
+	const float volumeDB = args->GetFloat( "s_volume" );
+	refSound->parms.volume = volumeDB != 0.0f ? idMath::dBToScale( volumeDB ) : 0.0f;
 	refSound->parms.shakes = args->GetFloat( "s_shakes" );
 
 	args->GetVector( "origin", "0 0 0", refSound->origin );
