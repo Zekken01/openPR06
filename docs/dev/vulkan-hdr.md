@@ -25,6 +25,17 @@ direct/scaled scene target follows the same HDR request. A live HDR request
 change rebuilds game targets; backend target format changes retire old image
 storage behind the existing fences.
 
+An RGBA16F scene does not saturate destination alpha at one, as PREY's 8-bit
+back buffer did: additive passes pile it up (to about seven behind the alarm
+hologram in Feeding Tower A), and a stage weighted by it, such as that
+hologram's `blend gl_dst_alpha, gl_one` static, comes out that many times too
+bright. Before any stage whose blend reads destination alpha,
+`VK_Exec_DrawAmbientStages` draws the surface once more through an alpha-only
+pipeline whose alpha blend op is `VK_BLEND_OP_MIN` (`GLS_ALPHA_MIN`) against a
+source alpha of one, so the alpha under the surface is at most one. OpenGL
+does the same with a `GL_MIN` blend equation
+(`tools/tests/dst_alpha_clamp_contract.py`).
+
 The authored SMAA programs use GL-style texture coordinates. Images record
 their stored row order, including uploaded lookup textures, rendered images
 and explicit `CopyRender` images. Canonical offscreen views now retain GL row

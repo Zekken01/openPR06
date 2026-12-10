@@ -2177,6 +2177,11 @@ static VkPipeline VK_Exec_CreatePipeline( VkShaderModule vertModule, VkShaderMod
 			blendAttachment.dstAlphaBlendFactor = over ? VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA : VK_BLEND_FACTOR_ONE;
 		}
 	}
+	if ( blendBits & GLS_ALPHA_MIN ) {
+		// alpha = min( source, destination ); a MIN op ignores the factors
+		blendAttachment.blendEnable = VK_TRUE;
+		blendAttachment.alphaBlendOp = VK_BLEND_OP_MIN;
+	}
 
 	VkPipelineColorBlendStateCreateInfo blendState;
 	memset( &blendState, 0, sizeof( blendState ) );
@@ -2284,7 +2289,7 @@ static bool VK_Exec_UseAlphaToCoverage( const idMaterial *shader ) {
 }
 
 static VkPipeline VK_GuiExecutor_GetPipeline( int stateBits, bool separateColor = false ) {
-	const int pipelineBits = stateBits & ( GLS_ALPHA_COVERAGE | GLS_SRCBLEND_BITS | GLS_DSTBLEND_BITS
+	const int pipelineBits = stateBits & ( GLS_ALPHA_COVERAGE | GLS_ALPHA_MIN | GLS_SRCBLEND_BITS | GLS_DSTBLEND_BITS
 			| GLS_COLORMASK | GLS_ALPHAMASK );
 	const vkPipelineTarget_t target = VK_Exec_CurrentPipelineTarget();
 	const bool alphaToCoverage = vkExec.alphaToCoverageSurface
@@ -15614,6 +15619,65 @@ static const idCinematic *	vkGuiLastCinematic = NULL;
 static int					vkGuiLastCinematicSerial = 0;
 static unsigned long long	vkGuiLastCinematicStorageGeneration = 0;
 
+/*
+==================
+VK_Exec_StageReadsDestinationAlpha
+
+True when a stage's blend weights by the destination alpha.
+==================
+*/
+static bool VK_Exec_StageReadsDestinationAlpha( int stateBits ) {
+	const int src = stateBits & GLS_SRCBLEND_BITS;
+	const int dst = stateBits & GLS_DSTBLEND_BITS;
+	return src == GLS_SRCBLEND_DST_ALPHA || src == GLS_SRCBLEND_ONE_MINUS_DST_ALPHA
+		|| src == GLS_SRCBLEND_ALPHA_SATURATE
+		|| dst == GLS_DSTBLEND_DST_ALPHA || dst == GLS_DSTBLEND_ONE_MINUS_DST_ALPHA;
+}
+
+/*
+==================
+VK_Exec_ClampDestinationAlpha
+
+OPENPR06: RB_ClampDestinationAlpha's Vulkan side. PREY drew into an 8-bit
+back buffer, whose alpha saturates at one; the HDR scene target
+(r_hdrSceneTarget 1) is a float target that does not, and the passes drawn
+before the alarm hologram in Feeding Tower A left an alpha of about seven
+behind it. The hologram's static (`alarm_holo`, `blend gl_dst_alpha, gl_one`)
+then drew as white bars. Draws the surface with colour writes off and an
+alpha of min( 1, destination ), as the 8-bit buffer held it. A stageDepthWrite
+of 0 or 1 turns depth writes off for this draw and back to that value after;
+-1 leaves them as they are.
+==================
+*/
+static void VK_Exec_ClampDestinationAlpha( VkCommandBuffer cmd, const srfTriangles_t *tri,
+		const float mvp[ 16 ], int stageDepthWrite ) {
+	const VkPipeline pipeline = VK_GuiExecutor_GetPipeline(
+			GLS_ALPHA_MIN | GLS_SRCBLEND_ONE | GLS_DSTBLEND_ONE | GLS_COLORMASK );
+	const VkDescriptorSet descriptor = VK_GuiExecutor_GetResidentImageDescriptor( globalImages->whiteImage );
+	if ( pipeline == VK_NULL_HANDLE || descriptor == VK_NULL_HANDLE ) {
+		return;
+	}
+	vkGuiPushConstants_t push;
+	memset( &push, 0, sizeof( push ) );
+	memcpy( push.mvp, mvp, sizeof( push.mvp ) );
+	push.stageColor[ 0 ] = push.stageColor[ 1 ] = push.stageColor[ 2 ] = push.stageColor[ 3 ] = 1.0f;
+	push.texMatrixS[ 0 ] = 1.0f;
+	push.texMatrixT[ 1 ] = 1.0f;
+	if ( stageDepthWrite >= 0 ) {
+		vkCmdSetDepthWriteEnable( cmd, VK_FALSE );
+	}
+	vkCmdBindPipeline( cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline );
+	vkCmdBindDescriptorSets( cmd, VK_PIPELINE_BIND_POINT_GRAPHICS,
+			vkExec.pipelineLayout, 0, 1, &descriptor, 0, NULL );
+	vkCmdPushConstants( cmd, vkExec.pipelineLayout,
+			VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof( push ), &push );
+	VK_Device_CountDrawIndexed( (int)( tri->numIndexes ), (int)( tri->numVerts ) );
+	vkCmdDrawIndexed( cmd, VK_Device_DrawIndexCount( tri->numIndexes ), 1, 0, 0, 0 );
+	if ( stageDepthWrite > 0 ) {
+		vkCmdSetDepthWriteEnable( cmd, VK_TRUE );
+	}
+}
+
 static void VK_Exec_DrawAmbientStages( const viewDef_t *viewDef, const drawSurf_t *drawSurf,
 		const srfTriangles_t *tri, const float mvp[ 16 ], bool worldDepthState ) {
 	VkCommandBuffer cmd = vkExec.cmd;
@@ -15699,6 +15763,10 @@ static void VK_Exec_DrawAmbientStages( const viewDef_t *viewDef, const drawSurf_
 				vkCmdSetDepthBias( cmd,
 						r_offsetUnits.GetFloat() * pStage->privatePolygonOffset,
 						0.0f, r_offsetFactor.GetFloat() );
+			}
+			// the float scene target lets destination alpha pass one
+			if ( VK_Exec_StageReadsDestinationAlpha( pStage->drawStateBits ) ) {
+				VK_Exec_ClampDestinationAlpha( cmd, tri, mvp, -1 );
 			}
 			VK_Exec_DrawProgramStage( viewDef, drawSurf, tri, mvp,
 					worldDepthState, pStage, stageNum );
@@ -16133,6 +16201,11 @@ static void VK_Exec_DrawAmbientStages( const viewDef_t *viewDef, const drawSurf_
 				common->Printf( "Vulkan: first glass-warp stage drew (%s)\n",
 						shader->GetName() );
 			}
+		}
+		// the float scene target lets destination alpha pass one
+		if ( VK_Exec_StageReadsDestinationAlpha( pStage->drawStateBits ) ) {
+			VK_Exec_ClampDestinationAlpha( cmd, tri, mvp, worldDepthState
+					? ( ( pStage->drawStateBits & GLS_DEPTHMASK ) == 0 ? 1 : 0 ) : -1 );
 		}
 		const VkPipelineLayout stageLayout = bumpyReflectStage || glassStage || softParticle
 				? vkExec.interactionPipelineLayout : vkExec.pipelineLayout;

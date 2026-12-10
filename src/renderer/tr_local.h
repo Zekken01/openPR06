@@ -2149,6 +2149,10 @@ const int GLS_DSTBLEND_BITS						= 0x000000f0;
 // target's alpha channel, while RGB keeps the ordinary SRC_ALPHA factor.
 const int GLS_ALPHA_COVERAGE = 0x00040000;
 
+// OPENPR06: the alpha channel blends as min( source, destination ). Vulkan
+// pipelines only; the OpenGL clamp sets its blend equation itself.
+const int GLS_ALPHA_MIN = 0x00080000;
+
 
 // these masks are the inverse, meaning when set the glColorMask value will be 0,
 // preventing that channel from being written
