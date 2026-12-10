@@ -103,9 +103,38 @@
      ]
     },
     {
-     "node": "chat_tab0-focus",
+     "node": "chat_tab0-idle-rim",
      "property": "opacity",
      "keys": [{"atMs": 0, "value": {"type": "number", "value": 0}}, {"atMs": 1, "value": {"type": "number", "value": 0}}]
+    },
+    {
+     "node": "chat_tab0-active-rim",
+     "property": "opacity",
+     "keys": [{"atMs": 0, "value": {"type": "number", "value": 0}}, {"atMs": 1, "value": {"type": "number", "value": 0}}]
+    },
+    {
+     "node": "chat_tab0-idle-plate-start",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [1, 1, 1, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [1, 1, 1, 1]}}
+     ]
+    },
+    {
+     "node": "chat_tab0-idle-plate-middle",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [1, 1, 1, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [1, 1, 1, 1]}}
+     ]
+    },
+    {
+     "node": "chat_tab0-idle-plate-end",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [1, 1, 1, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [1, 1, 1, 1]}}
+     ]
     }
    ]
   },
@@ -122,9 +151,38 @@
      ]
     },
     {
-     "node": "chat_tab0-focus",
+     "node": "chat_tab0-idle-rim",
      "property": "opacity",
      "keys": [{"atMs": 0, "value": {"type": "number", "value": 0}}, {"atMs": 1, "value": {"type": "number", "value": 0}}]
+    },
+    {
+     "node": "chat_tab0-active-rim",
+     "property": "opacity",
+     "keys": [{"atMs": 0, "value": {"type": "number", "value": 0}}, {"atMs": 1, "value": {"type": "number", "value": 0}}]
+    },
+    {
+     "node": "chat_tab0-idle-plate-start",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}}
+     ]
+    },
+    {
+     "node": "chat_tab0-idle-plate-middle",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}}
+     ]
+    },
+    {
+     "node": "chat_tab0-idle-plate-end",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}}
+     ]
     }
    ]
   },
@@ -141,9 +199,38 @@
      ]
     },
     {
-     "node": "chat_tab0-focus",
+     "node": "chat_tab0-idle-rim",
      "property": "opacity",
      "keys": [{"atMs": 0, "value": {"type": "number", "value": 1}}, {"atMs": 1, "value": {"type": "number", "value": 1}}]
+    },
+    {
+     "node": "chat_tab0-active-rim",
+     "property": "opacity",
+     "keys": [{"atMs": 0, "value": {"type": "number", "value": 1}}, {"atMs": 1, "value": {"type": "number", "value": 1}}]
+    },
+    {
+     "node": "chat_tab0-idle-plate-start",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}}
+     ]
+    },
+    {
+     "node": "chat_tab0-idle-plate-middle",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}}
+     ]
+    },
+    {
+     "node": "chat_tab0-idle-plate-end",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}}
+     ]
     }
    ]
   },
@@ -160,9 +247,38 @@
      ]
     },
     {
-     "node": "chat_tab0-focus",
+     "node": "chat_tab0-idle-rim",
      "property": "opacity",
      "keys": [{"atMs": 0, "value": {"type": "number", "value": 0}}, {"atMs": 60, "value": {"type": "number", "value": 0}}]
+    },
+    {
+     "node": "chat_tab0-active-rim",
+     "property": "opacity",
+     "keys": [{"atMs": 0, "value": {"type": "number", "value": 0}}, {"atMs": 60, "value": {"type": "number", "value": 0}}]
+    },
+    {
+     "node": "chat_tab0-idle-plate-start",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}},
+      {"atMs": 60, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}}
+     ]
+    },
+    {
+     "node": "chat_tab0-idle-plate-middle",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}},
+      {"atMs": 60, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}}
+     ]
+    },
+    {
+     "node": "chat_tab0-idle-plate-end",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}},
+      {"atMs": 60, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}}
+     ]
     }
    ]
   },
@@ -179,9 +295,38 @@
      ]
     },
     {
-     "node": "chat_tab0-focus",
+     "node": "chat_tab0-idle-rim",
      "property": "opacity",
      "keys": [{"atMs": 0, "value": {"type": "number", "value": 0}}, {"atMs": 1, "value": {"type": "number", "value": 0}}]
+    },
+    {
+     "node": "chat_tab0-active-rim",
+     "property": "opacity",
+     "keys": [{"atMs": 0, "value": {"type": "number", "value": 0}}, {"atMs": 1, "value": {"type": "number", "value": 0}}]
+    },
+    {
+     "node": "chat_tab0-idle-plate-start",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [1, 1, 1, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [1, 1, 1, 1]}}
+     ]
+    },
+    {
+     "node": "chat_tab0-idle-plate-middle",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [1, 1, 1, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [1, 1, 1, 1]}}
+     ]
+    },
+    {
+     "node": "chat_tab0-idle-plate-end",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [1, 1, 1, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [1, 1, 1, 1]}}
+     ]
     }
    ]
   },
@@ -198,9 +343,38 @@
      ]
     },
     {
-     "node": "chat_tab1-focus",
+     "node": "chat_tab1-idle-rim",
      "property": "opacity",
      "keys": [{"atMs": 0, "value": {"type": "number", "value": 0}}, {"atMs": 1, "value": {"type": "number", "value": 0}}]
+    },
+    {
+     "node": "chat_tab1-active-rim",
+     "property": "opacity",
+     "keys": [{"atMs": 0, "value": {"type": "number", "value": 0}}, {"atMs": 1, "value": {"type": "number", "value": 0}}]
+    },
+    {
+     "node": "chat_tab1-idle-plate-start",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [1, 1, 1, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [1, 1, 1, 1]}}
+     ]
+    },
+    {
+     "node": "chat_tab1-idle-plate-middle",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [1, 1, 1, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [1, 1, 1, 1]}}
+     ]
+    },
+    {
+     "node": "chat_tab1-idle-plate-end",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [1, 1, 1, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [1, 1, 1, 1]}}
+     ]
     }
    ]
   },
@@ -217,9 +391,38 @@
      ]
     },
     {
-     "node": "chat_tab1-focus",
+     "node": "chat_tab1-idle-rim",
      "property": "opacity",
      "keys": [{"atMs": 0, "value": {"type": "number", "value": 0}}, {"atMs": 1, "value": {"type": "number", "value": 0}}]
+    },
+    {
+     "node": "chat_tab1-active-rim",
+     "property": "opacity",
+     "keys": [{"atMs": 0, "value": {"type": "number", "value": 0}}, {"atMs": 1, "value": {"type": "number", "value": 0}}]
+    },
+    {
+     "node": "chat_tab1-idle-plate-start",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}}
+     ]
+    },
+    {
+     "node": "chat_tab1-idle-plate-middle",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}}
+     ]
+    },
+    {
+     "node": "chat_tab1-idle-plate-end",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}}
+     ]
     }
    ]
   },
@@ -236,9 +439,38 @@
      ]
     },
     {
-     "node": "chat_tab1-focus",
+     "node": "chat_tab1-idle-rim",
      "property": "opacity",
      "keys": [{"atMs": 0, "value": {"type": "number", "value": 1}}, {"atMs": 1, "value": {"type": "number", "value": 1}}]
+    },
+    {
+     "node": "chat_tab1-active-rim",
+     "property": "opacity",
+     "keys": [{"atMs": 0, "value": {"type": "number", "value": 1}}, {"atMs": 1, "value": {"type": "number", "value": 1}}]
+    },
+    {
+     "node": "chat_tab1-idle-plate-start",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}}
+     ]
+    },
+    {
+     "node": "chat_tab1-idle-plate-middle",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}}
+     ]
+    },
+    {
+     "node": "chat_tab1-idle-plate-end",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}}
+     ]
     }
    ]
   },
@@ -255,9 +487,38 @@
      ]
     },
     {
-     "node": "chat_tab1-focus",
+     "node": "chat_tab1-idle-rim",
      "property": "opacity",
      "keys": [{"atMs": 0, "value": {"type": "number", "value": 0}}, {"atMs": 60, "value": {"type": "number", "value": 0}}]
+    },
+    {
+     "node": "chat_tab1-active-rim",
+     "property": "opacity",
+     "keys": [{"atMs": 0, "value": {"type": "number", "value": 0}}, {"atMs": 60, "value": {"type": "number", "value": 0}}]
+    },
+    {
+     "node": "chat_tab1-idle-plate-start",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}},
+      {"atMs": 60, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}}
+     ]
+    },
+    {
+     "node": "chat_tab1-idle-plate-middle",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}},
+      {"atMs": 60, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}}
+     ]
+    },
+    {
+     "node": "chat_tab1-idle-plate-end",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}},
+      {"atMs": 60, "value": {"type": "color", "value": [0.7, 0.7, 0.7, 1]}}
+     ]
     }
    ]
   },
@@ -274,9 +535,38 @@
      ]
     },
     {
-     "node": "chat_tab1-focus",
+     "node": "chat_tab1-idle-rim",
      "property": "opacity",
      "keys": [{"atMs": 0, "value": {"type": "number", "value": 0}}, {"atMs": 1, "value": {"type": "number", "value": 0}}]
+    },
+    {
+     "node": "chat_tab1-active-rim",
+     "property": "opacity",
+     "keys": [{"atMs": 0, "value": {"type": "number", "value": 0}}, {"atMs": 1, "value": {"type": "number", "value": 0}}]
+    },
+    {
+     "node": "chat_tab1-idle-plate-start",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [1, 1, 1, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [1, 1, 1, 1]}}
+     ]
+    },
+    {
+     "node": "chat_tab1-idle-plate-middle",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [1, 1, 1, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [1, 1, 1, 1]}}
+     ]
+    },
+    {
+     "node": "chat_tab1-idle-plate-end",
+     "property": "image-color",
+     "keys": [
+      {"atMs": 0, "value": {"type": "color", "value": [1, 1, 1, 1]}},
+      {"atMs": 1, "value": {"type": "color", "value": [1, 1, 1, 1]}}
+     ]
     }
    ]
   },
@@ -405,40 +695,17 @@
        },
        {
         "id": "chat-book-shade",
-        "type": "vector",
+        "type": "image",
         "properties": {
+         "image": {"type": "image", "value": "guis/assets/menu/fadebg_top"},
+         "image-fit": {"type": "keyword", "value": "fill"},
          "position": {"type": "keyword", "value": "absolute"},
          "left": {"type": "length", "value": 135.0, "unit": "dp"},
          "top": {"type": "length", "value": 652.5, "unit": "dp"},
          "width": {"type": "length", "value": 600.0, "unit": "dp"},
-         "height": {"type": "length", "value": 15.0, "unit": "dp"},
+         "height": {"type": "length", "value": 60.0, "unit": "dp"},
          "pointer-events": {"type": "keyword", "value": "none"}
-        },
-        "paths": [
-         {
-          "id": "shade",
-          "commands": [
-           {"id": "p0", "op": "move", "points": [[0.0, 0.0]]},
-           {"id": "p1", "op": "line", "points": [[600.0, 0.0]]},
-           {"id": "p2", "op": "line", "points": [[600.0, 15.0]]},
-           {"id": "p3", "op": "line", "points": [[0.0, 15.0]]},
-           {"id": "p4", "op": "close"}
-          ],
-          "fill": {
-           "type": "linear",
-           "from": [0, 0],
-           "to": [0, 15.0],
-           "stops": [
-            {"at": 0, "color": {"type": "color", "value": [0.1333, 0.1647, 0.1922, 0.93]}},
-            {"at": 0.125, "color": {"type": "color", "value": [0.1333, 0.1647, 0.1922, 0.81]}},
-            {"at": 0.25, "color": {"type": "color", "value": [0.1333, 0.1647, 0.1922, 0.64]}},
-            {"at": 0.5, "color": {"type": "color", "value": [0.1333, 0.1647, 0.1922, 0.28]}},
-            {"at": 0.75, "color": {"type": "color", "value": [0.1333, 0.1647, 0.1922, 0.06]}},
-            {"at": 1, "color": {"type": "color", "value": [0.1333, 0.1647, 0.1922, 0]}}
-           ]
-          }
-         }
-        ]
+        }
        },
        {
         "id": "chat-right",
@@ -725,26 +992,125 @@
           "children": [
            {
             "id": "chat_tab0-idle-plate",
-            "type": "vector",
+            "type": "group",
             "properties": {
              "position": {"type": "keyword", "value": "absolute"},
-             "left": {"type": "length", "value": 0, "unit": "dp"},
-             "top": {"type": "length", "value": 0, "unit": "dp"},
-             "width": {"type": "length", "value": 100, "unit": "%"},
-             "height": {"type": "length", "value": 100, "unit": "%"},
+             "left": {"type": "length", "value": 0.0, "unit": "dp"},
+             "top": {"type": "length", "value": 0.0, "unit": "dp"},
+             "width": {"type": "length", "value": 195.0, "unit": "dp"},
+             "height": {"type": "length", "value": 24.0, "unit": "dp"},
              "pointer-events": {"type": "keyword", "value": "none"}
             },
-            "paths": [
+            "children": [
              {
-              "id": "plate",
-              "commands": [
-               {"id": "p0", "op": "move", "points": [[0.0, 21.75]]},
-               {"id": "p1", "op": "cubic", "points": [[4.5, 21.75], [6.0, 0.0], [16.5, 0.0]]},
-               {"id": "p2", "op": "line", "points": [[190.5, 0.0]]},
-               {"id": "p3", "op": "line", "points": [[193.5, 21.75]]},
-               {"id": "p4", "op": "close"}
-              ],
-              "fill": {"type": "solid", "color": {"type": "color", "value": [0.1451, 0.1569, 0.1922, 1.0]}}
+              "id": "chat_tab0-idle-plate-start",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabedge"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 12.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-color": {"type": "color", "value": [1, 1, 1, 1]}
+              }
+             },
+             {
+              "id": "chat_tab0-idle-plate-middle",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabstrip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 12.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 171.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-color": {"type": "color", "value": [1, 1, 1, 1]}
+              }
+             },
+             {
+              "id": "chat_tab0-idle-plate-end",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabedge"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 183.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 12.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-scale-x": {"type": "number", "value": -1},
+               "image-color": {"type": "color", "value": [1, 1, 1, 1]}
+              }
+             }
+            ]
+           },
+           {
+            "id": "chat_tab0-idle-rim",
+            "type": "group",
+            "properties": {
+             "position": {"type": "keyword", "value": "absolute"},
+             "left": {"type": "length", "value": 0.0, "unit": "dp"},
+             "top": {"type": "length", "value": 0.0, "unit": "dp"},
+             "width": {"type": "length", "value": 195.0, "unit": "dp"},
+             "height": {"type": "length", "value": 24.0, "unit": "dp"},
+             "pointer-events": {"type": "keyword", "value": "none"},
+             "opacity": {"type": "number", "value": 0}
+            },
+            "children": [
+             {
+              "id": "chat_tab0-idle-rim-start",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabedge"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 12.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
+              }
+             },
+             {
+              "id": "chat_tab0-idle-rim-middle",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabstrip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 12.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 171.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
+              }
+             },
+             {
+              "id": "chat_tab0-idle-rim-end",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabedge"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 183.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 12.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]},
+               "image-scale-x": {"type": "number", "value": -1}
+              }
              }
             ]
            },
@@ -784,52 +1150,124 @@
           "children": [
            {
             "id": "chat_tab0-active-plate",
-            "type": "vector",
+            "type": "group",
             "properties": {
              "position": {"type": "keyword", "value": "absolute"},
-             "left": {"type": "length", "value": 0, "unit": "dp"},
-             "top": {"type": "length", "value": 0, "unit": "dp"},
-             "width": {"type": "length", "value": 100, "unit": "%"},
-             "height": {"type": "length", "value": 100, "unit": "%"},
+             "left": {"type": "length", "value": 0.0, "unit": "dp"},
+             "top": {"type": "length", "value": 0.0, "unit": "dp"},
+             "width": {"type": "length", "value": 195.0, "unit": "dp"},
+             "height": {"type": "length", "value": 24.0, "unit": "dp"},
              "pointer-events": {"type": "keyword", "value": "none"}
             },
-            "paths": [
+            "children": [
              {
-              "id": "plate",
-              "commands": [
-               {"id": "p0", "op": "move", "points": [[0.0, 22.5]]},
-               {"id": "p1", "op": "cubic", "points": [[4.5, 22.5], [6.0, 0.0], [16.5, 0.0]]},
-               {"id": "p2", "op": "line", "points": [[190.5, 0.0]]},
-               {"id": "p3", "op": "line", "points": [[193.5, 22.5]]},
-               {"id": "p4", "op": "line", "points": [[193.5, 23.4]]},
-               {"id": "p5", "op": "line", "points": [[0.0, 23.4]]},
-               {"id": "p6", "op": "close"}
-              ],
-              "fill": {
-               "type": "linear",
-               "from": [0, 0],
-               "to": [0, 22.5],
-               "stops": [
-                {"at": 0, "color": {"type": "color", "value": [0.498, 0.5843, 0.6667, 1.0]}},
-                {"at": 0.5, "color": {"type": "color", "value": [0.2431, 0.298, 0.3529, 1.0]}},
-                {"at": 1, "color": {"type": "color", "value": [0.1333, 0.1647, 0.1922, 1.0]}}
-               ]
+              "id": "chat_tab0-active-plate-start",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabedgeactive"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 12.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-color": {"type": "color", "value": [1, 1, 1, 1]}
               }
              },
              {
-              "id": "rim",
-              "commands": [
-               {"id": "p0", "op": "move", "points": [[0.0, 22.5]]},
-               {"id": "p1", "op": "cubic", "points": [[4.5, 22.5], [6.0, 0.0], [16.5, 0.0]]},
-               {"id": "p2", "op": "line", "points": [[190.5, 0.0]]},
-               {"id": "p3", "op": "line", "points": [[193.5, 22.5]]}
-              ],
-              "stroke": {
-               "paint": {"type": "solid", "color": {"type": "color", "value": [0.702, 0.7765, 0.8863, 1.0]}},
-               "widthDp": 1.5,
-               "minimumPixels": 1,
-               "join": "round",
-               "cap": "butt"
+              "id": "chat_tab0-active-plate-middle",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabstripactive"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 12.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 171.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-color": {"type": "color", "value": [1, 1, 1, 1]}
+              }
+             },
+             {
+              "id": "chat_tab0-active-plate-end",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabedgeactive"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 183.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 12.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-scale-x": {"type": "number", "value": -1},
+               "image-color": {"type": "color", "value": [1, 1, 1, 1]}
+              }
+             }
+            ]
+           },
+           {
+            "id": "chat_tab0-active-rim",
+            "type": "group",
+            "properties": {
+             "position": {"type": "keyword", "value": "absolute"},
+             "left": {"type": "length", "value": 0.0, "unit": "dp"},
+             "top": {"type": "length", "value": 0.0, "unit": "dp"},
+             "width": {"type": "length", "value": 195.0, "unit": "dp"},
+             "height": {"type": "length", "value": 24.0, "unit": "dp"},
+             "pointer-events": {"type": "keyword", "value": "none"},
+             "opacity": {"type": "number", "value": 0}
+            },
+            "children": [
+             {
+              "id": "chat_tab0-active-rim-start",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabedgeactive"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 12.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
+              }
+             },
+             {
+              "id": "chat_tab0-active-rim-middle",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabstripactive"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 12.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 171.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
+              }
+             },
+             {
+              "id": "chat_tab0-active-rim-end",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabedgeactive"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 183.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 12.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]},
+               "image-scale-x": {"type": "number", "value": -1}
               }
              }
             ]
@@ -851,32 +1289,6 @@
              "white-space": {"type": "keyword", "value": "nowrap"},
              "pointer-events": {"type": "keyword", "value": "none"},
              "color": {"type": "color", "value": [1.0, 1.0, 1.0, 1.0]}
-            }
-           }
-          ]
-         },
-         {
-          "id": "chat_tab0-focus",
-          "type": "vector",
-          "properties": {
-           "position": {"type": "keyword", "value": "absolute"},
-           "left": {"type": "length", "value": 9.0, "unit": "dp"},
-           "top": {"type": "length", "value": 19.5, "unit": "dp"},
-           "width": {"type": "length", "value": 177.0, "unit": "dp"},
-           "height": {"type": "length", "value": 3.0, "unit": "dp"},
-           "opacity": {"type": "number", "value": 0},
-           "pointer-events": {"type": "keyword", "value": "none"}
-          },
-          "paths": [
-           {
-            "id": "rail",
-            "commands": [{"id": "p0", "op": "move", "points": [[0.0, 1.5]]}, {"id": "p1", "op": "line", "points": [[177.0, 1.5]]}],
-            "stroke": {
-             "paint": {"type": "solid", "color": {"type": "color", "value": [0.702, 0.7765, 0.8863, 1.0]}},
-             "widthDp": 1.5,
-             "minimumPixels": 1,
-             "join": "miter",
-             "cap": "butt"
             }
            }
           ]
@@ -921,26 +1333,125 @@
           "children": [
            {
             "id": "chat_tab1-idle-plate",
-            "type": "vector",
+            "type": "group",
             "properties": {
              "position": {"type": "keyword", "value": "absolute"},
-             "left": {"type": "length", "value": 0, "unit": "dp"},
-             "top": {"type": "length", "value": 0, "unit": "dp"},
-             "width": {"type": "length", "value": 100, "unit": "%"},
-             "height": {"type": "length", "value": 100, "unit": "%"},
+             "left": {"type": "length", "value": 0.0, "unit": "dp"},
+             "top": {"type": "length", "value": 0.0, "unit": "dp"},
+             "width": {"type": "length", "value": 195.0, "unit": "dp"},
+             "height": {"type": "length", "value": 24.0, "unit": "dp"},
              "pointer-events": {"type": "keyword", "value": "none"}
             },
-            "paths": [
+            "children": [
              {
-              "id": "plate",
-              "commands": [
-               {"id": "p0", "op": "move", "points": [[0.0, 21.75]]},
-               {"id": "p1", "op": "cubic", "points": [[4.5, 21.75], [6.0, 0.0], [16.5, 0.0]]},
-               {"id": "p2", "op": "line", "points": [[190.5, 0.0]]},
-               {"id": "p3", "op": "line", "points": [[193.5, 21.75]]},
-               {"id": "p4", "op": "close"}
-              ],
-              "fill": {"type": "solid", "color": {"type": "color", "value": [0.1451, 0.1569, 0.1922, 1.0]}}
+              "id": "chat_tab1-idle-plate-start",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabedge"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 12.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-color": {"type": "color", "value": [1, 1, 1, 1]}
+              }
+             },
+             {
+              "id": "chat_tab1-idle-plate-middle",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabstrip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 12.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 171.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-color": {"type": "color", "value": [1, 1, 1, 1]}
+              }
+             },
+             {
+              "id": "chat_tab1-idle-plate-end",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabedge"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 183.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 12.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-scale-x": {"type": "number", "value": -1},
+               "image-color": {"type": "color", "value": [1, 1, 1, 1]}
+              }
+             }
+            ]
+           },
+           {
+            "id": "chat_tab1-idle-rim",
+            "type": "group",
+            "properties": {
+             "position": {"type": "keyword", "value": "absolute"},
+             "left": {"type": "length", "value": 0.0, "unit": "dp"},
+             "top": {"type": "length", "value": 0.0, "unit": "dp"},
+             "width": {"type": "length", "value": 195.0, "unit": "dp"},
+             "height": {"type": "length", "value": 24.0, "unit": "dp"},
+             "pointer-events": {"type": "keyword", "value": "none"},
+             "opacity": {"type": "number", "value": 0}
+            },
+            "children": [
+             {
+              "id": "chat_tab1-idle-rim-start",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabedge"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 12.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
+              }
+             },
+             {
+              "id": "chat_tab1-idle-rim-middle",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabstrip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 12.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 171.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
+              }
+             },
+             {
+              "id": "chat_tab1-idle-rim-end",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabedge"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 183.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 12.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]},
+               "image-scale-x": {"type": "number", "value": -1}
+              }
              }
             ]
            },
@@ -980,52 +1491,124 @@
           "children": [
            {
             "id": "chat_tab1-active-plate",
-            "type": "vector",
+            "type": "group",
             "properties": {
              "position": {"type": "keyword", "value": "absolute"},
-             "left": {"type": "length", "value": 0, "unit": "dp"},
-             "top": {"type": "length", "value": 0, "unit": "dp"},
-             "width": {"type": "length", "value": 100, "unit": "%"},
-             "height": {"type": "length", "value": 100, "unit": "%"},
+             "left": {"type": "length", "value": 0.0, "unit": "dp"},
+             "top": {"type": "length", "value": 0.0, "unit": "dp"},
+             "width": {"type": "length", "value": 195.0, "unit": "dp"},
+             "height": {"type": "length", "value": 24.0, "unit": "dp"},
              "pointer-events": {"type": "keyword", "value": "none"}
             },
-            "paths": [
+            "children": [
              {
-              "id": "plate",
-              "commands": [
-               {"id": "p0", "op": "move", "points": [[0.0, 22.5]]},
-               {"id": "p1", "op": "cubic", "points": [[4.5, 22.5], [6.0, 0.0], [16.5, 0.0]]},
-               {"id": "p2", "op": "line", "points": [[190.5, 0.0]]},
-               {"id": "p3", "op": "line", "points": [[193.5, 22.5]]},
-               {"id": "p4", "op": "line", "points": [[193.5, 23.4]]},
-               {"id": "p5", "op": "line", "points": [[0.0, 23.4]]},
-               {"id": "p6", "op": "close"}
-              ],
-              "fill": {
-               "type": "linear",
-               "from": [0, 0],
-               "to": [0, 22.5],
-               "stops": [
-                {"at": 0, "color": {"type": "color", "value": [0.498, 0.5843, 0.6667, 1.0]}},
-                {"at": 0.5, "color": {"type": "color", "value": [0.2431, 0.298, 0.3529, 1.0]}},
-                {"at": 1, "color": {"type": "color", "value": [0.1333, 0.1647, 0.1922, 1.0]}}
-               ]
+              "id": "chat_tab1-active-plate-start",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabedgeactive"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 12.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-color": {"type": "color", "value": [1, 1, 1, 1]}
               }
              },
              {
-              "id": "rim",
-              "commands": [
-               {"id": "p0", "op": "move", "points": [[0.0, 22.5]]},
-               {"id": "p1", "op": "cubic", "points": [[4.5, 22.5], [6.0, 0.0], [16.5, 0.0]]},
-               {"id": "p2", "op": "line", "points": [[190.5, 0.0]]},
-               {"id": "p3", "op": "line", "points": [[193.5, 22.5]]}
-              ],
-              "stroke": {
-               "paint": {"type": "solid", "color": {"type": "color", "value": [0.702, 0.7765, 0.8863, 1.0]}},
-               "widthDp": 1.5,
-               "minimumPixels": 1,
-               "join": "round",
-               "cap": "butt"
+              "id": "chat_tab1-active-plate-middle",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabstripactive"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 12.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 171.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-color": {"type": "color", "value": [1, 1, 1, 1]}
+              }
+             },
+             {
+              "id": "chat_tab1-active-plate-end",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabedgeactive"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 183.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 12.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-scale-x": {"type": "number", "value": -1},
+               "image-color": {"type": "color", "value": [1, 1, 1, 1]}
+              }
+             }
+            ]
+           },
+           {
+            "id": "chat_tab1-active-rim",
+            "type": "group",
+            "properties": {
+             "position": {"type": "keyword", "value": "absolute"},
+             "left": {"type": "length", "value": 0.0, "unit": "dp"},
+             "top": {"type": "length", "value": 0.0, "unit": "dp"},
+             "width": {"type": "length", "value": 195.0, "unit": "dp"},
+             "height": {"type": "length", "value": 24.0, "unit": "dp"},
+             "pointer-events": {"type": "keyword", "value": "none"},
+             "opacity": {"type": "number", "value": 0}
+            },
+            "children": [
+             {
+              "id": "chat_tab1-active-rim-start",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabedgeactive"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 12.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
+              }
+             },
+             {
+              "id": "chat_tab1-active-rim-middle",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabstripactive"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 12.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 171.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
+              }
+             },
+             {
+              "id": "chat_tab1-active-rim-end",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/tabedgeactive"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 183.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 12.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]},
+               "image-scale-x": {"type": "number", "value": -1}
               }
              }
             ]
@@ -1047,32 +1630,6 @@
              "white-space": {"type": "keyword", "value": "nowrap"},
              "pointer-events": {"type": "keyword", "value": "none"},
              "color": {"type": "color", "value": [1.0, 1.0, 1.0, 1.0]}
-            }
-           }
-          ]
-         },
-         {
-          "id": "chat_tab1-focus",
-          "type": "vector",
-          "properties": {
-           "position": {"type": "keyword", "value": "absolute"},
-           "left": {"type": "length", "value": 9.0, "unit": "dp"},
-           "top": {"type": "length", "value": 19.5, "unit": "dp"},
-           "width": {"type": "length", "value": 177.0, "unit": "dp"},
-           "height": {"type": "length", "value": 3.0, "unit": "dp"},
-           "opacity": {"type": "number", "value": 0},
-           "pointer-events": {"type": "keyword", "value": "none"}
-          },
-          "paths": [
-           {
-            "id": "rail",
-            "commands": [{"id": "p0", "op": "move", "points": [[0.0, 1.5]]}, {"id": "p1", "op": "line", "points": [[177.0, 1.5]]}],
-            "stroke": {
-             "paint": {"type": "solid", "color": {"type": "color", "value": [0.702, 0.7765, 0.8863, 1.0]}},
-             "widthDp": 1.5,
-             "minimumPixels": 1,
-             "join": "miter",
-             "cap": "butt"
             }
            }
           ]

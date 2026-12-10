@@ -5203,76 +5203,6 @@
      "cap": "round"
     }
    }
-  ],
-  "claw": [
-   {
-    "id": "body",
-    "commands": [
-     {"id": "p0", "op": "move", "points": [[20.93, 0.0]]},
-     {"id": "p1", "op": "line", "points": [[57.0, 0.0]]},
-     {"id": "p2", "op": "line", "points": [[57.0, 2.812]]},
-     {"id": "p3", "op": "cubic", "points": [[51.656, 3.562], [45.867, 5.438], [41.414, 6.938]]},
-     {"id": "p4", "op": "cubic", "points": [[39.633, 15.75], [37.406, 27.75], [31.84, 39.75]]},
-     {"id": "p5", "op": "cubic", "points": [[28.5, 43.125], [16.031, 43.875], [7.57, 39.188]]},
-     {"id": "p6", "op": "cubic", "points": [[2.672, 36.0], [0.445, 29.625], [0.891, 22.5]]},
-     {"id": "p7", "op": "cubic", "points": [[1.336, 15.75], [4.453, 10.5], [8.461, 7.125]]},
-     {"id": "p8", "op": "cubic", "points": [[12.469, 3.75], [16.477, 1.312], [20.93, 0.0]]},
-     {"id": "p9", "op": "close"}
-    ],
-    "fill": {
-     "type": "linear",
-     "from": [0, 0],
-     "to": [57.0, 48.0],
-     "stops": [
-      {"at": 0, "color": {"type": "color", "value": [0.3412, 0.3843, 0.4471, 1.0]}},
-      {"at": 0.55, "color": {"type": "color", "value": [0.2314, 0.2627, 0.3176, 1.0]}},
-      {"at": 1, "color": {"type": "color", "value": [0.1804, 0.2078, 0.2549, 1.0]}}
-     ]
-    }
-   },
-   {
-    "id": "socket",
-    "commands": [
-     {"id": "p0", "op": "move", "points": [[12.023, 24.938]]},
-     {"id": "p1", "op": "cubic", "points": [[12.023, 20.485], [15.313, 16.875], [19.371, 16.875]]},
-     {"id": "p2", "op": "cubic", "points": [[23.429, 16.875], [26.719, 20.485], [26.719, 24.938]]},
-     {"id": "p3", "op": "cubic", "points": [[26.719, 29.39], [23.429, 33.0], [19.371, 33.0]]},
-     {"id": "p4", "op": "cubic", "points": [[15.313, 33.0], [12.023, 29.39], [12.023, 24.938]]},
-     {"id": "p5", "op": "close"}
-    ],
-    "fill": {
-     "type": "radial",
-     "from": [19.37109375, 24.9375],
-     "to": [19.37109375, 33.0],
-     "stops": [
-      {"at": 0, "color": {"type": "color", "value": [0.0784, 0.0902, 0.1059, 1.0]}},
-      {"at": 0.72, "color": {"type": "color", "value": [0.0902, 0.1059, 0.1255, 1.0]}},
-      {"at": 1, "color": {"type": "color", "value": [0.2118, 0.2431, 0.2902, 1.0]}}
-     ]
-    }
-   },
-   {
-    "id": "rim",
-    "commands": [
-     {"id": "p0", "op": "move", "points": [[20.93, 0.0]]},
-     {"id": "p1", "op": "line", "points": [[57.0, 0.0]]},
-     {"id": "p2", "op": "line", "points": [[57.0, 2.812]]},
-     {"id": "p3", "op": "cubic", "points": [[51.656, 3.562], [45.867, 5.438], [41.414, 6.938]]},
-     {"id": "p4", "op": "cubic", "points": [[39.633, 15.75], [37.406, 27.75], [31.84, 39.75]]},
-     {"id": "p5", "op": "cubic", "points": [[28.5, 43.125], [16.031, 43.875], [7.57, 39.188]]},
-     {"id": "p6", "op": "cubic", "points": [[2.672, 36.0], [0.445, 29.625], [0.891, 22.5]]},
-     {"id": "p7", "op": "cubic", "points": [[1.336, 15.75], [4.453, 10.5], [8.461, 7.125]]},
-     {"id": "p8", "op": "cubic", "points": [[12.469, 3.75], [16.477, 1.312], [20.93, 0.0]]},
-     {"id": "p9", "op": "close"}
-    ],
-    "stroke": {
-     "paint": {"type": "solid", "color": {"type": "color", "value": [0.702, 0.7765, 0.8863, 1.0]}},
-     "widthDp": 5.742,
-     "minimumPixels": 1,
-     "join": "round",
-     "cap": "butt"
-    }
-   }
   ]
  },
  "timelines": [
@@ -16673,7 +16603,10 @@
     {
      "node": "load_scroll-thumb-base",
      "property": "opacity",
-     "keys": [{"atMs": 0, "value": {"type": "number", "value": 1}}, {"atMs": 1, "value": {"type": "number", "value": 1}}]
+     "keys": [
+      {"atMs": 0, "value": {"type": "number", "value": 0.75}},
+      {"atMs": 1, "value": {"type": "number", "value": 0.75}}
+     ]
     },
     {
      "node": "load_scroll-thumb-lit",
@@ -16689,7 +16622,10 @@
     {
      "node": "load_scroll-thumb-base",
      "property": "opacity",
-     "keys": [{"atMs": 0, "value": {"type": "number", "value": 0}}, {"atMs": 1, "value": {"type": "number", "value": 0}}]
+     "keys": [
+      {"atMs": 0, "value": {"type": "number", "value": 0.0}},
+      {"atMs": 1, "value": {"type": "number", "value": 0.0}}
+     ]
     },
     {
      "node": "load_scroll-thumb-lit",
@@ -16705,7 +16641,10 @@
     {
      "node": "load_scroll-thumb-base",
      "property": "opacity",
-     "keys": [{"atMs": 0, "value": {"type": "number", "value": 0}}, {"atMs": 1, "value": {"type": "number", "value": 0}}]
+     "keys": [
+      {"atMs": 0, "value": {"type": "number", "value": 0.0}},
+      {"atMs": 1, "value": {"type": "number", "value": 0.0}}
+     ]
     },
     {
      "node": "load_scroll-thumb-lit",
@@ -16721,7 +16660,10 @@
     {
      "node": "load_scroll-thumb-base",
      "property": "opacity",
-     "keys": [{"atMs": 0, "value": {"type": "number", "value": 0}}, {"atMs": 60, "value": {"type": "number", "value": 0}}]
+     "keys": [
+      {"atMs": 0, "value": {"type": "number", "value": 0.0}},
+      {"atMs": 60, "value": {"type": "number", "value": 0.0}}
+     ]
     },
     {
      "node": "load_scroll-thumb-lit",
@@ -16738,8 +16680,8 @@
      "node": "load_scroll-thumb-base",
      "property": "opacity",
      "keys": [
-      {"atMs": 0, "value": {"type": "number", "value": 0.4}},
-      {"atMs": 1, "value": {"type": "number", "value": 0.4}}
+      {"atMs": 0, "value": {"type": "number", "value": 0.3}},
+      {"atMs": 1, "value": {"type": "number", "value": 0.3}}
      ]
     },
     {
@@ -18594,7 +18536,7 @@
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 57.0, "unit": "dp"},
              "width": {"type": "length", "value": 1500.0, "unit": "dp"},
-             "height": {"type": "length", "value": 2.295, "unit": "dp"},
+             "height": {"type": "length", "value": 6.0, "unit": "dp"},
              "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
              "overflow": {"type": "keyword", "value": "hidden"},
              "clip": {"type": "keyword", "value": "always"},
@@ -18603,87 +18545,55 @@
             "children": [
              {
               "id": "page-rail-foot",
-              "type": "group",
+              "type": "image",
               "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/window_top"},
+               "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": -255.0, "unit": "dp"},
                "top": {"type": "length", "value": 0.0, "unit": "dp"},
                "width": {"type": "length", "value": 816.0, "unit": "dp"},
-               "height": {"type": "length", "value": 2.295, "unit": "dp"},
-               "background-color": {"type": "color", "value": [0.702, 0.7765, 0.8863, 1.0]},
-               "pointer-events": {"type": "keyword", "value": "none"}
+               "height": {"type": "length", "value": 6.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "opacity": {"type": "number", "value": 0.7},
+               "image-scale-y": {"type": "number", "value": -1}
               }
              }
             ]
            },
            {
             "id": "page-claw-ll",
-            "type": "vector",
+            "type": "image",
             "properties": {
+             "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+             "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
              "width": {"type": "length", "value": 57.0, "unit": "dp"},
              "height": {"type": "length", "value": 48.0, "unit": "dp"},
              "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
-             "transform": {"type": "transform", "unit": "dp", "value": [0.0, 0.0, 1, -1, 0]},
-             "pointer-events": {"type": "keyword", "value": "none"}
-            },
-            "symbol": "claw",
-            "mask": {
-             "paths": [
-              {
-               "id": "body",
-               "commands": [
-                {"id": "p0", "op": "move", "points": [[20.93, 0.0]]},
-                {"id": "p1", "op": "line", "points": [[57.0, 0.0]]},
-                {"id": "p2", "op": "line", "points": [[57.0, 2.812]]},
-                {"id": "p3", "op": "cubic", "points": [[51.656, 3.562], [45.867, 5.438], [41.414, 6.938]]},
-                {"id": "p4", "op": "cubic", "points": [[39.633, 15.75], [37.406, 27.75], [31.84, 39.75]]},
-                {"id": "p5", "op": "cubic", "points": [[28.5, 43.125], [16.031, 43.875], [7.57, 39.188]]},
-                {"id": "p6", "op": "cubic", "points": [[2.672, 36.0], [0.445, 29.625], [0.891, 22.5]]},
-                {"id": "p7", "op": "cubic", "points": [[1.336, 15.75], [4.453, 10.5], [8.461, 7.125]]},
-                {"id": "p8", "op": "cubic", "points": [[12.469, 3.75], [16.477, 1.312], [20.93, 0.0]]},
-                {"id": "p9", "op": "close"}
-               ],
-               "fill": {"type": "solid", "color": {"type": "color", "value": [1, 1, 1, 1]}}
-              }
-             ]
+             "pointer-events": {"type": "keyword", "value": "none"},
+             "opacity": {"type": "number", "value": 0.7},
+             "image-scale-y": {"type": "number", "value": -1}
             }
            }
           ]
          },
          {
           "id": "page-claw-lr",
-          "type": "vector",
+          "type": "image",
           "properties": {
+           "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+           "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "width": {"type": "length", "value": 57.0, "unit": "dp"},
            "height": {"type": "length", "value": 48.0, "unit": "dp"},
            "right": {"type": "length", "value": 0.0, "unit": "dp"},
            "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
-           "transform": {"type": "transform", "unit": "dp", "value": [0.0, 0.0, -1, -1, 0]},
-           "pointer-events": {"type": "keyword", "value": "none"}
-          },
-          "symbol": "claw",
-          "mask": {
-           "paths": [
-            {
-             "id": "body",
-             "commands": [
-              {"id": "p0", "op": "move", "points": [[20.93, 0.0]]},
-              {"id": "p1", "op": "line", "points": [[57.0, 0.0]]},
-              {"id": "p2", "op": "line", "points": [[57.0, 2.812]]},
-              {"id": "p3", "op": "cubic", "points": [[51.656, 3.562], [45.867, 5.438], [41.414, 6.938]]},
-              {"id": "p4", "op": "cubic", "points": [[39.633, 15.75], [37.406, 27.75], [31.84, 39.75]]},
-              {"id": "p5", "op": "cubic", "points": [[28.5, 43.125], [16.031, 43.875], [7.57, 39.188]]},
-              {"id": "p6", "op": "cubic", "points": [[2.672, 36.0], [0.445, 29.625], [0.891, 22.5]]},
-              {"id": "p7", "op": "cubic", "points": [[1.336, 15.75], [4.453, 10.5], [8.461, 7.125]]},
-              {"id": "p8", "op": "cubic", "points": [[12.469, 3.75], [16.477, 1.312], [20.93, 0.0]]},
-              {"id": "p9", "op": "close"}
-             ],
-             "fill": {"type": "solid", "color": {"type": "color", "value": [1, 1, 1, 1]}}
-            }
-           ]
+           "pointer-events": {"type": "keyword", "value": "none"},
+           "opacity": {"type": "number", "value": 0.7},
+           "image-scale-x": {"type": "number", "value": -1},
+           "image-scale-y": {"type": "number", "value": -1}
           }
          },
          {
@@ -18719,7 +18629,7 @@
                "left": {"type": "length", "value": 57.0, "unit": "dp"},
                "top": {"type": "length", "value": 0.0, "unit": "dp"},
                "width": {"type": "length", "value": 1500.0, "unit": "dp"},
-               "height": {"type": "length", "value": 2.295, "unit": "dp"},
+               "height": {"type": "length", "value": 6.0, "unit": "dp"},
                "overflow": {"type": "keyword", "value": "hidden"},
                "clip": {"type": "keyword", "value": "always"},
                "pointer-events": {"type": "keyword", "value": "none"}
@@ -18727,51 +18637,34 @@
               "children": [
                {
                 "id": "page-rail-top",
-                "type": "group",
+                "type": "image",
                 "properties": {
+                 "image": {"type": "image", "value": "guis/assets/menu/window_top"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": -255.0, "unit": "dp"},
                  "top": {"type": "length", "value": 0.0, "unit": "dp"},
                  "width": {"type": "length", "value": 816.0, "unit": "dp"},
-                 "height": {"type": "length", "value": 2.295, "unit": "dp"},
-                 "background-color": {"type": "color", "value": [0.702, 0.7765, 0.8863, 1.0]},
-                 "pointer-events": {"type": "keyword", "value": "none"}
+                 "height": {"type": "length", "value": 6.0, "unit": "dp"},
+                 "pointer-events": {"type": "keyword", "value": "none"},
+                 "opacity": {"type": "number", "value": 0.7}
                 }
                }
               ]
              },
              {
               "id": "page-claw-ul",
-              "type": "vector",
+              "type": "image",
               "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+               "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
                "top": {"type": "length", "value": 0.0, "unit": "dp"},
                "width": {"type": "length", "value": 57.0, "unit": "dp"},
                "height": {"type": "length", "value": 48.0, "unit": "dp"},
-               "transform": {"type": "transform", "unit": "dp", "value": [0.0, 0.0, 1, 1, 0]},
-               "pointer-events": {"type": "keyword", "value": "none"}
-              },
-              "symbol": "claw",
-              "mask": {
-               "paths": [
-                {
-                 "id": "body",
-                 "commands": [
-                  {"id": "p0", "op": "move", "points": [[20.93, 0.0]]},
-                  {"id": "p1", "op": "line", "points": [[57.0, 0.0]]},
-                  {"id": "p2", "op": "line", "points": [[57.0, 2.812]]},
-                  {"id": "p3", "op": "cubic", "points": [[51.656, 3.562], [45.867, 5.438], [41.414, 6.938]]},
-                  {"id": "p4", "op": "cubic", "points": [[39.633, 15.75], [37.406, 27.75], [31.84, 39.75]]},
-                  {"id": "p5", "op": "cubic", "points": [[28.5, 43.125], [16.031, 43.875], [7.57, 39.188]]},
-                  {"id": "p6", "op": "cubic", "points": [[2.672, 36.0], [0.445, 29.625], [0.891, 22.5]]},
-                  {"id": "p7", "op": "cubic", "points": [[1.336, 15.75], [4.453, 10.5], [8.461, 7.125]]},
-                  {"id": "p8", "op": "cubic", "points": [[12.469, 3.75], [16.477, 1.312], [20.93, 0.0]]},
-                  {"id": "p9", "op": "close"}
-                 ],
-                 "fill": {"type": "solid", "color": {"type": "color", "value": [1, 1, 1, 1]}}
-                }
-               ]
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "opacity": {"type": "number", "value": 0.7}
               }
              }
             ]
@@ -18790,36 +18683,18 @@
             "children": [
              {
               "id": "page-claw-ur",
-              "type": "vector",
+              "type": "image",
               "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+               "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "top": {"type": "length", "value": 0.0, "unit": "dp"},
                "width": {"type": "length", "value": 57.0, "unit": "dp"},
                "height": {"type": "length", "value": 48.0, "unit": "dp"},
                "right": {"type": "length", "value": 0.0, "unit": "dp"},
-               "transform": {"type": "transform", "unit": "dp", "value": [0.0, 0.0, -1, 1, 0]},
-               "pointer-events": {"type": "keyword", "value": "none"}
-              },
-              "symbol": "claw",
-              "mask": {
-               "paths": [
-                {
-                 "id": "body",
-                 "commands": [
-                  {"id": "p0", "op": "move", "points": [[20.93, 0.0]]},
-                  {"id": "p1", "op": "line", "points": [[57.0, 0.0]]},
-                  {"id": "p2", "op": "line", "points": [[57.0, 2.812]]},
-                  {"id": "p3", "op": "cubic", "points": [[51.656, 3.562], [45.867, 5.438], [41.414, 6.938]]},
-                  {"id": "p4", "op": "cubic", "points": [[39.633, 15.75], [37.406, 27.75], [31.84, 39.75]]},
-                  {"id": "p5", "op": "cubic", "points": [[28.5, 43.125], [16.031, 43.875], [7.57, 39.188]]},
-                  {"id": "p6", "op": "cubic", "points": [[2.672, 36.0], [0.445, 29.625], [0.891, 22.5]]},
-                  {"id": "p7", "op": "cubic", "points": [[1.336, 15.75], [4.453, 10.5], [8.461, 7.125]]},
-                  {"id": "p8", "op": "cubic", "points": [[12.469, 3.75], [16.477, 1.312], [20.93, 0.0]]},
-                  {"id": "p9", "op": "close"}
-                 ],
-                 "fill": {"type": "solid", "color": {"type": "color", "value": [1, 1, 1, 1]}}
-                }
-               ]
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "opacity": {"type": "number", "value": 0.7},
+               "image-scale-x": {"type": "number", "value": -1}
               }
              }
             ]
@@ -18852,7 +18727,7 @@
             "children": [
              {
               "id": "page-title-bar",
-              "type": "vector",
+              "type": "group",
               "properties": {
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 48.0, "unit": "dp"},
@@ -18861,17 +18736,49 @@
                "height": {"type": "length", "value": 36.0, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"}
               },
-              "paths": [
+              "children": [
                {
-                "id": "plate",
-                "commands": [
-                 {"id": "p0", "op": "move", "points": [[1.125, 0.0]]},
-                 {"id": "p1", "op": "line", "points": [[832.875, 0.0]]},
-                 {"id": "p2", "op": "line", "points": [[822.75, 36.0]]},
-                 {"id": "p3", "op": "line", "points": [[11.25, 36.0]]},
-                 {"id": "p4", "op": "close"}
-                ],
-                "fill": {"type": "solid", "color": {"type": "color", "value": [0.3608, 0.4235, 0.5059, 0.69]}}
+                "id": "page-title-bar-start",
+                "type": "image",
+                "properties": {
+                 "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
+                 "position": {"type": "keyword", "value": "absolute"},
+                 "left": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "top": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "width": {"type": "length", "value": 18.0, "unit": "dp"},
+                 "height": {"type": "length", "value": 36.0, "unit": "dp"},
+                 "pointer-events": {"type": "keyword", "value": "none"}
+                }
+               },
+               {
+                "id": "page-title-bar-middle",
+                "type": "image",
+                "properties": {
+                 "image": {"type": "image", "value": "guis/assets/menu/titlebarstrip"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
+                 "position": {"type": "keyword", "value": "absolute"},
+                 "left": {"type": "length", "value": 18.0, "unit": "dp"},
+                 "top": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "width": {"type": "length", "value": 798.0, "unit": "dp"},
+                 "height": {"type": "length", "value": 36.0, "unit": "dp"},
+                 "pointer-events": {"type": "keyword", "value": "none"}
+                }
+               },
+               {
+                "id": "page-title-bar-end",
+                "type": "image",
+                "properties": {
+                 "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
+                 "position": {"type": "keyword", "value": "absolute"},
+                 "left": {"type": "length", "value": 816.0, "unit": "dp"},
+                 "top": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "width": {"type": "length", "value": 18.0, "unit": "dp"},
+                 "height": {"type": "length", "value": 36.0, "unit": "dp"},
+                 "pointer-events": {"type": "keyword", "value": "none"},
+                 "image-scale-x": {"type": "number", "value": -1}
+                }
                }
               ]
              },
@@ -18917,7 +18824,7 @@
            },
            {
             "id": "page-foot-bar",
-            "type": "vector",
+            "type": "group",
             "properties": {
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 48.0, "unit": "dp"},
@@ -18926,17 +18833,49 @@
              "height": {"type": "length", "value": 28.5, "unit": "dp"},
              "pointer-events": {"type": "keyword", "value": "none"}
             },
-            "paths": [
+            "children": [
              {
-              "id": "plate",
-              "commands": [
-               {"id": "p0", "op": "move", "points": [[7.5, 0.0]]},
-               {"id": "p1", "op": "line", "points": [[826.5, 0.0]]},
-               {"id": "p2", "op": "line", "points": [[833.25, 28.5]]},
-               {"id": "p3", "op": "line", "points": [[0.75, 28.5]]},
-               {"id": "p4", "op": "close"}
-              ],
-              "fill": {"type": "solid", "color": {"type": "color", "value": [0.3608, 0.4235, 0.5059, 0.69]}}
+              "id": "page-foot-bar-start",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner_inv"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 12.0, "unit": "dp"},
+               "height": {"type": "length", "value": 28.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "page-foot-bar-middle",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/titlebarstrip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 12.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 810.0, "unit": "dp"},
+               "height": {"type": "length", "value": 28.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "page-foot-bar-end",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner_inv"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 822.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 12.0, "unit": "dp"},
+               "height": {"type": "length", "value": 28.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-scale-x": {"type": "number", "value": -1}
+              }
              }
             ]
            },
@@ -19165,7 +19104,7 @@
            },
            {
             "id": "load-frame0",
-            "type": "vector",
+            "type": "group",
             "properties": {
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 57.0, "unit": "dp"},
@@ -19174,58 +19113,130 @@
              "height": {"type": "length", "value": 36.0, "unit": "dp"},
              "pointer-events": {"type": "keyword", "value": "none"}
             },
-            "paths": [
+            "children": [
              {
-              "id": "frame",
-              "commands": [
-               {"id": "p0", "op": "move", "points": [[5.25, 0]]},
-               {"id": "p1", "op": "line", "points": [[{"fraction": 1, "dp": -5.25}, 0]]},
-               {
-                "id": "p2",
-                "op": "cubic",
-                "points": [
-                 [{"fraction": 1, "dp": -2.35}, 0],
-                 [{"fraction": 1, "dp": -0.0}, 2.350425],
-                 [{"fraction": 1, "dp": -0.0}, 5.25]
-                ]
-               },
-               {"id": "p3", "op": "line", "points": [[{"fraction": 1, "dp": -0.0}, {"fraction": 1, "dp": -5.25}]]},
-               {
-                "id": "p4",
-                "op": "cubic",
-                "points": [
-                 [{"fraction": 1, "dp": -0.0}, {"fraction": 1, "dp": -2.35}],
-                 [{"fraction": 1, "dp": -2.35}, {"fraction": 1, "dp": -0.0}],
-                 [{"fraction": 1, "dp": -5.25}, {"fraction": 1, "dp": -0.0}]
-                ]
-               },
-               {"id": "p5", "op": "line", "points": [[5.25, {"fraction": 1, "dp": -0.0}]]},
-               {
-                "id": "p6",
-                "op": "cubic",
-                "points": [
-                 [2.350425, {"fraction": 1, "dp": -0.0}],
-                 [0, {"fraction": 1, "dp": -2.35}],
-                 [0, {"fraction": 1, "dp": -5.25}]
-                ]
-               },
-               {"id": "p7", "op": "line", "points": [[0, 5.25]]},
-               {"id": "p8", "op": "cubic", "points": [[0, 2.350425], [2.350425, 0], [5.25, 0]]},
-               {"id": "close", "op": "close"}
-              ],
-              "stroke": {
-               "paint": {"type": "solid", "color": {"type": "color", "value": [0.6549, 0.7686, 0.9098, 1.0]}},
-               "widthDp": 2.1,
-               "minimumPixels": 1,
-               "join": "round",
-               "cap": "butt"
+              "id": "load-frame0-ul",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 6.0, "unit": "dp"},
+               "height": {"type": "length", "value": 6.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "load-frame0-ur",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 598.5, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 6.0, "unit": "dp"},
+               "height": {"type": "length", "value": 6.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-scale-x": {"type": "number", "value": -1}
+              }
+             },
+             {
+              "id": "load-frame0-ll",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 30.0, "unit": "dp"},
+               "width": {"type": "length", "value": 6.0, "unit": "dp"},
+               "height": {"type": "length", "value": 6.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-scale-y": {"type": "number", "value": -1}
+              }
+             },
+             {
+              "id": "load-frame0-lr",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 598.5, "unit": "dp"},
+               "top": {"type": "length", "value": 30.0, "unit": "dp"},
+               "width": {"type": "length", "value": 6.0, "unit": "dp"},
+               "height": {"type": "length", "value": 6.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-scale-x": {"type": "number", "value": -1},
+               "image-scale-y": {"type": "number", "value": -1}
+              }
+             },
+             {
+              "id": "load-frame0-top",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_strip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 6.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 592.5, "unit": "dp"},
+               "height": {"type": "length", "value": 6.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "load-frame0-foot",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_strip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 6.0, "unit": "dp"},
+               "top": {"type": "length", "value": 30.0, "unit": "dp"},
+               "width": {"type": "length", "value": 592.5, "unit": "dp"},
+               "height": {"type": "length", "value": 6.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-scale-y": {"type": "number", "value": -1}
+              }
+             },
+             {
+              "id": "load-frame0-left",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_left"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 6.0, "unit": "dp"},
+               "width": {"type": "length", "value": 6.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "load-frame0-right",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_left"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 598.5, "unit": "dp"},
+               "top": {"type": "length", "value": 6.0, "unit": "dp"},
+               "width": {"type": "length", "value": 6.0, "unit": "dp"},
+               "height": {"type": "length", "value": 24.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-scale-x": {"type": "number", "value": -1}
               }
              }
             ]
            },
            {
             "id": "load-frame1",
-            "type": "vector",
+            "type": "group",
             "properties": {
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 57.0, "unit": "dp"},
@@ -19234,51 +19245,123 @@
              "height": {"type": "length", "value": 450.0, "unit": "dp"},
              "pointer-events": {"type": "keyword", "value": "none"}
             },
-            "paths": [
+            "children": [
              {
-              "id": "frame",
-              "commands": [
-               {"id": "p0", "op": "move", "points": [[5.25, 0]]},
-               {"id": "p1", "op": "line", "points": [[{"fraction": 1, "dp": -5.25}, 0]]},
-               {
-                "id": "p2",
-                "op": "cubic",
-                "points": [
-                 [{"fraction": 1, "dp": -2.35}, 0],
-                 [{"fraction": 1, "dp": -0.0}, 2.350425],
-                 [{"fraction": 1, "dp": -0.0}, 5.25]
-                ]
-               },
-               {"id": "p3", "op": "line", "points": [[{"fraction": 1, "dp": -0.0}, {"fraction": 1, "dp": -5.25}]]},
-               {
-                "id": "p4",
-                "op": "cubic",
-                "points": [
-                 [{"fraction": 1, "dp": -0.0}, {"fraction": 1, "dp": -2.35}],
-                 [{"fraction": 1, "dp": -2.35}, {"fraction": 1, "dp": -0.0}],
-                 [{"fraction": 1, "dp": -5.25}, {"fraction": 1, "dp": -0.0}]
-                ]
-               },
-               {"id": "p5", "op": "line", "points": [[5.25, {"fraction": 1, "dp": -0.0}]]},
-               {
-                "id": "p6",
-                "op": "cubic",
-                "points": [
-                 [2.350425, {"fraction": 1, "dp": -0.0}],
-                 [0, {"fraction": 1, "dp": -2.35}],
-                 [0, {"fraction": 1, "dp": -5.25}]
-                ]
-               },
-               {"id": "p7", "op": "line", "points": [[0, 5.25]]},
-               {"id": "p8", "op": "cubic", "points": [[0, 2.350425], [2.350425, 0], [5.25, 0]]},
-               {"id": "close", "op": "close"}
-              ],
-              "stroke": {
-               "paint": {"type": "solid", "color": {"type": "color", "value": [0.6549, 0.7686, 0.9098, 1.0]}},
-               "widthDp": 2.1,
-               "minimumPixels": 1,
-               "join": "round",
-               "cap": "butt"
+              "id": "load-frame1-ul",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 6.0, "unit": "dp"},
+               "height": {"type": "length", "value": 6.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "load-frame1-ur",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 598.5, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 6.0, "unit": "dp"},
+               "height": {"type": "length", "value": 6.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-scale-x": {"type": "number", "value": -1}
+              }
+             },
+             {
+              "id": "load-frame1-ll",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 444.0, "unit": "dp"},
+               "width": {"type": "length", "value": 6.0, "unit": "dp"},
+               "height": {"type": "length", "value": 6.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-scale-y": {"type": "number", "value": -1}
+              }
+             },
+             {
+              "id": "load-frame1-lr",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 598.5, "unit": "dp"},
+               "top": {"type": "length", "value": 444.0, "unit": "dp"},
+               "width": {"type": "length", "value": 6.0, "unit": "dp"},
+               "height": {"type": "length", "value": 6.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-scale-x": {"type": "number", "value": -1},
+               "image-scale-y": {"type": "number", "value": -1}
+              }
+             },
+             {
+              "id": "load-frame1-top",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_strip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 6.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 592.5, "unit": "dp"},
+               "height": {"type": "length", "value": 6.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "load-frame1-foot",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_strip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 6.0, "unit": "dp"},
+               "top": {"type": "length", "value": 444.0, "unit": "dp"},
+               "width": {"type": "length", "value": 592.5, "unit": "dp"},
+               "height": {"type": "length", "value": 6.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-scale-y": {"type": "number", "value": -1}
+              }
+             },
+             {
+              "id": "load-frame1-left",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_left"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 6.0, "unit": "dp"},
+               "width": {"type": "length", "value": 6.0, "unit": "dp"},
+               "height": {"type": "length", "value": 438.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "load-frame1-right",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_left"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 598.5, "unit": "dp"},
+               "top": {"type": "length", "value": 6.0, "unit": "dp"},
+               "width": {"type": "length", "value": 6.0, "unit": "dp"},
+               "height": {"type": "length", "value": 438.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-scale-x": {"type": "number", "value": -1}
               }
              }
             ]
@@ -27630,47 +27713,62 @@
              "left": {"type": "length", "value": 636.0, "unit": "dp"},
              "top": {"type": "length", "value": 138.0, "unit": "dp"},
              "width": {"type": "length", "value": 24.0, "unit": "dp"},
-             "height": {"type": "length", "value": 450.0, "unit": "dp"}
+             "height": {"type": "length", "value": 447.0, "unit": "dp"}
             },
             "children": [
+             {
+              "id": "load_scroll-cap-top",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/scrollbarv_cap"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 24.0, "unit": "dp"},
+               "height": {"type": "length", "value": 6.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "load_scroll-cap-foot",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/scrollbarv_cap"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 441.0, "unit": "dp"},
+               "width": {"type": "length", "value": 24.0, "unit": "dp"},
+               "height": {"type": "length", "value": 6.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-scale-y": {"type": "number", "value": -1}
+              }
+             },
              {
               "id": "load_scroll-track",
               "type": "group",
               "properties": {
-               "position": {"type": "keyword", "value": "relative"},
-               "display": {"type": "keyword", "value": "block"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 6.0, "unit": "dp"},
                "width": {"type": "length", "value": 24.0, "unit": "dp"},
-               "height": {"type": "length", "value": 100, "unit": "%"}
+               "bottom": {"type": "length", "value": 6.0, "unit": "dp"}
               },
               "children": [
                {
                 "id": "load_scroll-trough",
-                "type": "vector",
+                "type": "image",
                 "properties": {
+                 "image": {"type": "image", "value": "guis/assets/scrollbarv"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0, "unit": "dp"},
                  "top": {"type": "length", "value": 0, "unit": "dp"},
                  "width": {"type": "length", "value": 100, "unit": "%"},
                  "height": {"type": "length", "value": 100, "unit": "%"},
                  "pointer-events": {"type": "keyword", "value": "none"}
-                },
-                "paths": [
-                 {
-                  "id": "rail",
-                  "commands": [
-                   {"id": "p0", "op": "move", "points": [[4.5, 0]]},
-                   {"id": "p1", "op": "line", "points": [[19.5, 0]]},
-                   {"id": "p2", "op": "line", "points": [[24.0, 4.5]]},
-                   {"id": "p3", "op": "line", "points": [[24.0, {"fraction": 1, "dp": -4.5}]]},
-                   {"id": "p4", "op": "line", "points": [[19.5, {"fraction": 1, "dp": 0}]]},
-                   {"id": "p5", "op": "line", "points": [[4.5, {"fraction": 1, "dp": 0}]]},
-                   {"id": "p6", "op": "line", "points": [[0, {"fraction": 1, "dp": -4.5}]]},
-                   {"id": "p7", "op": "line", "points": [[0, 4.5]]},
-                   {"id": "close", "op": "close"}
-                  ],
-                  "fill": {"type": "solid", "color": {"type": "color", "value": [0.6784, 0.7725, 0.8902, 0.35]}}
-                 }
-                ]
+                }
                },
                {
                 "id": "load_scroll-thumb",
@@ -27685,38 +27783,25 @@
                 "children": [
                  {
                   "id": "load_scroll-thumb-base",
-                  "type": "vector",
+                  "type": "image",
                   "properties": {
+                   "image": {"type": "image", "value": "guis/assets/scrollbar_thumb"},
+                   "image-fit": {"type": "keyword", "value": "fill"},
                    "position": {"type": "keyword", "value": "absolute"},
                    "left": {"type": "length", "value": 0, "unit": "dp"},
                    "top": {"type": "length", "value": 0, "unit": "dp"},
                    "width": {"type": "length", "value": 100, "unit": "%"},
                    "height": {"type": "length", "value": 100, "unit": "%"},
                    "pointer-events": {"type": "keyword", "value": "none"},
-                   "opacity": {"type": "number", "value": 1}
-                  },
-                  "paths": [
-                   {
-                    "id": "thumb",
-                    "commands": [
-                     {"id": "p0", "op": "move", "points": [[7.5, 3]]},
-                     {"id": "p1", "op": "line", "points": [[16.5, 3]]},
-                     {"id": "p2", "op": "line", "points": [[21.0, 7.5]]},
-                     {"id": "p3", "op": "line", "points": [[21.0, {"fraction": 1, "dp": -7.5}]]},
-                     {"id": "p4", "op": "line", "points": [[16.5, {"fraction": 1, "dp": -3}]]},
-                     {"id": "p5", "op": "line", "points": [[7.5, {"fraction": 1, "dp": -3}]]},
-                     {"id": "p6", "op": "line", "points": [[3, {"fraction": 1, "dp": -7.5}]]},
-                     {"id": "p7", "op": "line", "points": [[3, 7.5]]},
-                     {"id": "close", "op": "close"}
-                    ],
-                    "fill": {"type": "solid", "color": {"type": "color", "value": [0.7412, 0.8275, 0.9412, 0.85]}}
-                   }
-                  ]
+                   "opacity": {"type": "number", "value": 0.75}
+                  }
                  },
                  {
                   "id": "load_scroll-thumb-lit",
-                  "type": "vector",
+                  "type": "image",
                   "properties": {
+                   "image": {"type": "image", "value": "guis/assets/scrollbar_thumb"},
+                   "image-fit": {"type": "keyword", "value": "fill"},
                    "position": {"type": "keyword", "value": "absolute"},
                    "left": {"type": "length", "value": 0, "unit": "dp"},
                    "top": {"type": "length", "value": 0, "unit": "dp"},
@@ -27724,24 +27809,7 @@
                    "height": {"type": "length", "value": 100, "unit": "%"},
                    "pointer-events": {"type": "keyword", "value": "none"},
                    "opacity": {"type": "number", "value": 0}
-                  },
-                  "paths": [
-                   {
-                    "id": "thumb",
-                    "commands": [
-                     {"id": "p0", "op": "move", "points": [[7.5, 3]]},
-                     {"id": "p1", "op": "line", "points": [[16.5, 3]]},
-                     {"id": "p2", "op": "line", "points": [[21.0, 7.5]]},
-                     {"id": "p3", "op": "line", "points": [[21.0, {"fraction": 1, "dp": -7.5}]]},
-                     {"id": "p4", "op": "line", "points": [[16.5, {"fraction": 1, "dp": -3}]]},
-                     {"id": "p5", "op": "line", "points": [[7.5, {"fraction": 1, "dp": -3}]]},
-                     {"id": "p6", "op": "line", "points": [[3, {"fraction": 1, "dp": -7.5}]]},
-                     {"id": "p7", "op": "line", "points": [[3, 7.5]]},
-                     {"id": "close", "op": "close"}
-                    ],
-                    "fill": {"type": "solid", "color": {"type": "color", "value": [1.0, 1.0, 1.0, 1.0]}}
-                   }
-                  ]
+                  }
                  }
                 ]
                }
@@ -27782,7 +27850,7 @@
            },
            {
             "id": "load-shot-frame",
-            "type": "vector",
+            "type": "group",
             "properties": {
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 690.0, "unit": "dp"},
@@ -27791,51 +27859,123 @@
              "height": {"type": "length", "value": 120.0, "unit": "dp"},
              "pointer-events": {"type": "keyword", "value": "none"}
             },
-            "paths": [
+            "children": [
              {
-              "id": "frame",
-              "commands": [
-               {"id": "p0", "op": "move", "points": [[5.25, 0]]},
-               {"id": "p1", "op": "line", "points": [[{"fraction": 1, "dp": -5.25}, 0]]},
-               {
-                "id": "p2",
-                "op": "cubic",
-                "points": [
-                 [{"fraction": 1, "dp": -2.35}, 0],
-                 [{"fraction": 1, "dp": -0.0}, 2.350425],
-                 [{"fraction": 1, "dp": -0.0}, 5.25]
-                ]
-               },
-               {"id": "p3", "op": "line", "points": [[{"fraction": 1, "dp": -0.0}, {"fraction": 1, "dp": -5.25}]]},
-               {
-                "id": "p4",
-                "op": "cubic",
-                "points": [
-                 [{"fraction": 1, "dp": -0.0}, {"fraction": 1, "dp": -2.35}],
-                 [{"fraction": 1, "dp": -2.35}, {"fraction": 1, "dp": -0.0}],
-                 [{"fraction": 1, "dp": -5.25}, {"fraction": 1, "dp": -0.0}]
-                ]
-               },
-               {"id": "p5", "op": "line", "points": [[5.25, {"fraction": 1, "dp": -0.0}]]},
-               {
-                "id": "p6",
-                "op": "cubic",
-                "points": [
-                 [2.350425, {"fraction": 1, "dp": -0.0}],
-                 [0, {"fraction": 1, "dp": -2.35}],
-                 [0, {"fraction": 1, "dp": -5.25}]
-                ]
-               },
-               {"id": "p7", "op": "line", "points": [[0, 5.25]]},
-               {"id": "p8", "op": "cubic", "points": [[0, 2.350425], [2.350425, 0], [5.25, 0]]},
-               {"id": "close", "op": "close"}
-              ],
-              "stroke": {
-               "paint": {"type": "solid", "color": {"type": "color", "value": [0.6549, 0.7686, 0.9098, 1.0]}},
-               "widthDp": 2.1,
-               "minimumPixels": 1,
-               "join": "round",
-               "cap": "butt"
+              "id": "load-shot-frame-ul",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 6.0, "unit": "dp"},
+               "height": {"type": "length", "value": 6.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "load-shot-frame-ur",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 151.5, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 6.0, "unit": "dp"},
+               "height": {"type": "length", "value": 6.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-scale-x": {"type": "number", "value": -1}
+              }
+             },
+             {
+              "id": "load-shot-frame-ll",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 114.0, "unit": "dp"},
+               "width": {"type": "length", "value": 6.0, "unit": "dp"},
+               "height": {"type": "length", "value": 6.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-scale-y": {"type": "number", "value": -1}
+              }
+             },
+             {
+              "id": "load-shot-frame-lr",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 151.5, "unit": "dp"},
+               "top": {"type": "length", "value": 114.0, "unit": "dp"},
+               "width": {"type": "length", "value": 6.0, "unit": "dp"},
+               "height": {"type": "length", "value": 6.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-scale-x": {"type": "number", "value": -1},
+               "image-scale-y": {"type": "number", "value": -1}
+              }
+             },
+             {
+              "id": "load-shot-frame-top",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_strip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 6.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 145.5, "unit": "dp"},
+               "height": {"type": "length", "value": 6.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "load-shot-frame-foot",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_strip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 6.0, "unit": "dp"},
+               "top": {"type": "length", "value": 114.0, "unit": "dp"},
+               "width": {"type": "length", "value": 145.5, "unit": "dp"},
+               "height": {"type": "length", "value": 6.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-scale-y": {"type": "number", "value": -1}
+              }
+             },
+             {
+              "id": "load-shot-frame-left",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_left"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 6.0, "unit": "dp"},
+               "width": {"type": "length", "value": 6.0, "unit": "dp"},
+               "height": {"type": "length", "value": 108.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "load-shot-frame-right",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_left"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 151.5, "unit": "dp"},
+               "top": {"type": "length", "value": 6.0, "unit": "dp"},
+               "width": {"type": "length", "value": 6.0, "unit": "dp"},
+               "height": {"type": "length", "value": 108.0, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-scale-x": {"type": "number", "value": -1}
               }
              }
             ]
@@ -28033,7 +28173,7 @@
             "children": [
              {
               "id": "load_go-plate",
-              "type": "vector",
+              "type": "group",
               "properties": {
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -28043,42 +28183,54 @@
                "pointer-events": {"type": "keyword", "value": "none"},
                "opacity": {"type": "number", "value": 1}
               },
-              "paths": [
+              "children": [
                {
-                "id": "plate",
-                "commands": [
-                 {"id": "p0", "op": "move", "points": [[17.1, 2.25]]},
-                 {"id": "p1", "op": "line", "points": [[141.3, 2.25]]},
-                 {"id": "p2", "op": "line", "points": [[152.1, 18.75]]},
-                 {"id": "p3", "op": "line", "points": [[153.36, 35.625]]},
-                 {"id": "p4", "op": "line", "points": [[5.4, 35.625]]},
-                 {"id": "p5", "op": "quadratic", "points": [[2.52, 35.625], [3.24, 30.0]]},
-                 {"id": "p6", "op": "line", "points": [[5.04, 18.75]]},
-                 {"id": "p7", "op": "quadratic", "points": [[6.48, 2.25], [17.1, 2.25]]},
-                 {"id": "p8", "op": "close"}
-                ],
-                "fill": {
-                 "type": "linear",
-                 "from": [0, 0],
-                 "to": [157.5, 0],
-                 "stops": [
-                  {"at": 0, "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 0.77]}},
-                  {"at": 1, "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 0.06]}}
-                 ]
-                },
-                "stroke": {
-                 "paint": {"type": "solid", "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 1.0]}},
-                 "widthDp": 1.8,
-                 "minimumPixels": 1,
-                 "join": "round",
-                 "cap": "butt"
+                "id": "load_go-plate-start",
+                "type": "image",
+                "properties": {
+                 "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
+                 "position": {"type": "keyword", "value": "absolute"},
+                 "left": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "top": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "width": {"type": "length", "value": 18.0, "unit": "dp"},
+                 "height": {"type": "length", "value": 37.5, "unit": "dp"},
+                 "pointer-events": {"type": "keyword", "value": "none"}
+                }
+               },
+               {
+                "id": "load_go-plate-middle",
+                "type": "image",
+                "properties": {
+                 "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
+                 "position": {"type": "keyword", "value": "absolute"},
+                 "left": {"type": "length", "value": 18.0, "unit": "dp"},
+                 "top": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "width": {"type": "length", "value": 121.5, "unit": "dp"},
+                 "height": {"type": "length", "value": 37.5, "unit": "dp"},
+                 "pointer-events": {"type": "keyword", "value": "none"}
+                }
+               },
+               {
+                "id": "load_go-plate-end",
+                "type": "image",
+                "properties": {
+                 "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
+                 "position": {"type": "keyword", "value": "absolute"},
+                 "left": {"type": "length", "value": 139.5, "unit": "dp"},
+                 "top": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "width": {"type": "length", "value": 18.0, "unit": "dp"},
+                 "height": {"type": "length", "value": 37.5, "unit": "dp"},
+                 "pointer-events": {"type": "keyword", "value": "none"}
                 }
                }
               ]
              },
              {
               "id": "load_go-hot",
-              "type": "vector",
+              "type": "group",
               "properties": {
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -28088,34 +28240,54 @@
                "pointer-events": {"type": "keyword", "value": "none"},
                "opacity": {"type": "number", "value": 0}
               },
-              "paths": [
+              "children": [
                {
-                "id": "plate",
-                "commands": [
-                 {"id": "p0", "op": "move", "points": [[17.1, 2.25]]},
-                 {"id": "p1", "op": "line", "points": [[141.3, 2.25]]},
-                 {"id": "p2", "op": "line", "points": [[152.1, 18.75]]},
-                 {"id": "p3", "op": "line", "points": [[153.36, 35.625]]},
-                 {"id": "p4", "op": "line", "points": [[5.4, 35.625]]},
-                 {"id": "p5", "op": "quadratic", "points": [[2.52, 35.625], [3.24, 30.0]]},
-                 {"id": "p6", "op": "line", "points": [[5.04, 18.75]]},
-                 {"id": "p7", "op": "quadratic", "points": [[6.48, 2.25], [17.1, 2.25]]},
-                 {"id": "p8", "op": "close"}
-                ],
-                "fill": {"type": "solid", "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 0.3]}},
-                "stroke": {
-                 "paint": {"type": "solid", "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 1.0]}},
-                 "widthDp": 1.8,
-                 "minimumPixels": 1,
-                 "join": "round",
-                 "cap": "butt"
+                "id": "load_go-hot-start",
+                "type": "image",
+                "properties": {
+                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
+                 "position": {"type": "keyword", "value": "absolute"},
+                 "left": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "top": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "width": {"type": "length", "value": 18.0, "unit": "dp"},
+                 "height": {"type": "length", "value": 37.5, "unit": "dp"},
+                 "pointer-events": {"type": "keyword", "value": "none"}
+                }
+               },
+               {
+                "id": "load_go-hot-middle",
+                "type": "image",
+                "properties": {
+                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
+                 "position": {"type": "keyword", "value": "absolute"},
+                 "left": {"type": "length", "value": 18.0, "unit": "dp"},
+                 "top": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "width": {"type": "length", "value": 121.5, "unit": "dp"},
+                 "height": {"type": "length", "value": 37.5, "unit": "dp"},
+                 "pointer-events": {"type": "keyword", "value": "none"}
+                }
+               },
+               {
+                "id": "load_go-hot-end",
+                "type": "image",
+                "properties": {
+                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
+                 "position": {"type": "keyword", "value": "absolute"},
+                 "left": {"type": "length", "value": 139.5, "unit": "dp"},
+                 "top": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "width": {"type": "length", "value": 18.0, "unit": "dp"},
+                 "height": {"type": "length", "value": 37.5, "unit": "dp"},
+                 "pointer-events": {"type": "keyword", "value": "none"}
                 }
                }
               ]
              },
              {
               "id": "load_go-rim",
-              "type": "vector",
+              "type": "group",
               "properties": {
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -28125,26 +28297,53 @@
                "pointer-events": {"type": "keyword", "value": "none"},
                "opacity": {"type": "number", "value": 0}
               },
-              "paths": [
+              "children": [
                {
-                "id": "rim",
-                "commands": [
-                 {"id": "p0", "op": "move", "points": [[17.1, 2.25]]},
-                 {"id": "p1", "op": "line", "points": [[141.3, 2.25]]},
-                 {"id": "p2", "op": "line", "points": [[152.1, 18.75]]},
-                 {"id": "p3", "op": "line", "points": [[153.36, 35.625]]},
-                 {"id": "p4", "op": "line", "points": [[5.4, 35.625]]},
-                 {"id": "p5", "op": "quadratic", "points": [[2.52, 35.625], [3.24, 30.0]]},
-                 {"id": "p6", "op": "line", "points": [[5.04, 18.75]]},
-                 {"id": "p7", "op": "quadratic", "points": [[6.48, 2.25], [17.1, 2.25]]},
-                 {"id": "p8", "op": "close"}
-                ],
-                "stroke": {
-                 "paint": {"type": "solid", "color": {"type": "color", "value": [0.702, 0.7765, 0.8863, 1.0]}},
-                 "widthDp": 2.25,
-                 "minimumPixels": 1,
-                 "join": "round",
-                 "cap": "butt"
+                "id": "load_go-rim-start",
+                "type": "image",
+                "properties": {
+                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
+                 "position": {"type": "keyword", "value": "absolute"},
+                 "left": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "top": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "width": {"type": "length", "value": 18.0, "unit": "dp"},
+                 "height": {"type": "length", "value": 37.5, "unit": "dp"},
+                 "pointer-events": {"type": "keyword", "value": "none"},
+                 "image-blend": {"type": "keyword", "value": "additive"},
+                 "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
+                }
+               },
+               {
+                "id": "load_go-rim-middle",
+                "type": "image",
+                "properties": {
+                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
+                 "position": {"type": "keyword", "value": "absolute"},
+                 "left": {"type": "length", "value": 18.0, "unit": "dp"},
+                 "top": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "width": {"type": "length", "value": 121.5, "unit": "dp"},
+                 "height": {"type": "length", "value": 37.5, "unit": "dp"},
+                 "pointer-events": {"type": "keyword", "value": "none"},
+                 "image-blend": {"type": "keyword", "value": "additive"},
+                 "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
+                }
+               },
+               {
+                "id": "load_go-rim-end",
+                "type": "image",
+                "properties": {
+                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
+                 "position": {"type": "keyword", "value": "absolute"},
+                 "left": {"type": "length", "value": 139.5, "unit": "dp"},
+                 "top": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "width": {"type": "length", "value": 18.0, "unit": "dp"},
+                 "height": {"type": "length", "value": 37.5, "unit": "dp"},
+                 "pointer-events": {"type": "keyword", "value": "none"},
+                 "image-blend": {"type": "keyword", "value": "additive"},
+                 "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
                 }
                }
               ]
@@ -28216,7 +28415,7 @@
             "children": [
              {
               "id": "load_delete-plate",
-              "type": "vector",
+              "type": "group",
               "properties": {
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -28226,42 +28425,54 @@
                "pointer-events": {"type": "keyword", "value": "none"},
                "opacity": {"type": "number", "value": 1}
               },
-              "paths": [
+              "children": [
                {
-                "id": "plate",
-                "commands": [
-                 {"id": "p0", "op": "move", "points": [[17.1, 2.25]]},
-                 {"id": "p1", "op": "line", "points": [[141.3, 2.25]]},
-                 {"id": "p2", "op": "line", "points": [[152.1, 18.75]]},
-                 {"id": "p3", "op": "line", "points": [[153.36, 35.625]]},
-                 {"id": "p4", "op": "line", "points": [[5.4, 35.625]]},
-                 {"id": "p5", "op": "quadratic", "points": [[2.52, 35.625], [3.24, 30.0]]},
-                 {"id": "p6", "op": "line", "points": [[5.04, 18.75]]},
-                 {"id": "p7", "op": "quadratic", "points": [[6.48, 2.25], [17.1, 2.25]]},
-                 {"id": "p8", "op": "close"}
-                ],
-                "fill": {
-                 "type": "linear",
-                 "from": [0, 0],
-                 "to": [157.5, 0],
-                 "stops": [
-                  {"at": 0, "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 0.77]}},
-                  {"at": 1, "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 0.06]}}
-                 ]
-                },
-                "stroke": {
-                 "paint": {"type": "solid", "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 1.0]}},
-                 "widthDp": 1.8,
-                 "minimumPixels": 1,
-                 "join": "round",
-                 "cap": "butt"
+                "id": "load_delete-plate-start",
+                "type": "image",
+                "properties": {
+                 "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
+                 "position": {"type": "keyword", "value": "absolute"},
+                 "left": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "top": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "width": {"type": "length", "value": 18.0, "unit": "dp"},
+                 "height": {"type": "length", "value": 37.5, "unit": "dp"},
+                 "pointer-events": {"type": "keyword", "value": "none"}
+                }
+               },
+               {
+                "id": "load_delete-plate-middle",
+                "type": "image",
+                "properties": {
+                 "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
+                 "position": {"type": "keyword", "value": "absolute"},
+                 "left": {"type": "length", "value": 18.0, "unit": "dp"},
+                 "top": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "width": {"type": "length", "value": 121.5, "unit": "dp"},
+                 "height": {"type": "length", "value": 37.5, "unit": "dp"},
+                 "pointer-events": {"type": "keyword", "value": "none"}
+                }
+               },
+               {
+                "id": "load_delete-plate-end",
+                "type": "image",
+                "properties": {
+                 "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
+                 "position": {"type": "keyword", "value": "absolute"},
+                 "left": {"type": "length", "value": 139.5, "unit": "dp"},
+                 "top": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "width": {"type": "length", "value": 18.0, "unit": "dp"},
+                 "height": {"type": "length", "value": 37.5, "unit": "dp"},
+                 "pointer-events": {"type": "keyword", "value": "none"}
                 }
                }
               ]
              },
              {
               "id": "load_delete-hot",
-              "type": "vector",
+              "type": "group",
               "properties": {
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -28271,34 +28482,54 @@
                "pointer-events": {"type": "keyword", "value": "none"},
                "opacity": {"type": "number", "value": 0}
               },
-              "paths": [
+              "children": [
                {
-                "id": "plate",
-                "commands": [
-                 {"id": "p0", "op": "move", "points": [[17.1, 2.25]]},
-                 {"id": "p1", "op": "line", "points": [[141.3, 2.25]]},
-                 {"id": "p2", "op": "line", "points": [[152.1, 18.75]]},
-                 {"id": "p3", "op": "line", "points": [[153.36, 35.625]]},
-                 {"id": "p4", "op": "line", "points": [[5.4, 35.625]]},
-                 {"id": "p5", "op": "quadratic", "points": [[2.52, 35.625], [3.24, 30.0]]},
-                 {"id": "p6", "op": "line", "points": [[5.04, 18.75]]},
-                 {"id": "p7", "op": "quadratic", "points": [[6.48, 2.25], [17.1, 2.25]]},
-                 {"id": "p8", "op": "close"}
-                ],
-                "fill": {"type": "solid", "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 0.3]}},
-                "stroke": {
-                 "paint": {"type": "solid", "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 1.0]}},
-                 "widthDp": 1.8,
-                 "minimumPixels": 1,
-                 "join": "round",
-                 "cap": "butt"
+                "id": "load_delete-hot-start",
+                "type": "image",
+                "properties": {
+                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
+                 "position": {"type": "keyword", "value": "absolute"},
+                 "left": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "top": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "width": {"type": "length", "value": 18.0, "unit": "dp"},
+                 "height": {"type": "length", "value": 37.5, "unit": "dp"},
+                 "pointer-events": {"type": "keyword", "value": "none"}
+                }
+               },
+               {
+                "id": "load_delete-hot-middle",
+                "type": "image",
+                "properties": {
+                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
+                 "position": {"type": "keyword", "value": "absolute"},
+                 "left": {"type": "length", "value": 18.0, "unit": "dp"},
+                 "top": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "width": {"type": "length", "value": 121.5, "unit": "dp"},
+                 "height": {"type": "length", "value": 37.5, "unit": "dp"},
+                 "pointer-events": {"type": "keyword", "value": "none"}
+                }
+               },
+               {
+                "id": "load_delete-hot-end",
+                "type": "image",
+                "properties": {
+                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
+                 "position": {"type": "keyword", "value": "absolute"},
+                 "left": {"type": "length", "value": 139.5, "unit": "dp"},
+                 "top": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "width": {"type": "length", "value": 18.0, "unit": "dp"},
+                 "height": {"type": "length", "value": 37.5, "unit": "dp"},
+                 "pointer-events": {"type": "keyword", "value": "none"}
                 }
                }
               ]
              },
              {
               "id": "load_delete-rim",
-              "type": "vector",
+              "type": "group",
               "properties": {
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -28308,26 +28539,53 @@
                "pointer-events": {"type": "keyword", "value": "none"},
                "opacity": {"type": "number", "value": 0}
               },
-              "paths": [
+              "children": [
                {
-                "id": "rim",
-                "commands": [
-                 {"id": "p0", "op": "move", "points": [[17.1, 2.25]]},
-                 {"id": "p1", "op": "line", "points": [[141.3, 2.25]]},
-                 {"id": "p2", "op": "line", "points": [[152.1, 18.75]]},
-                 {"id": "p3", "op": "line", "points": [[153.36, 35.625]]},
-                 {"id": "p4", "op": "line", "points": [[5.4, 35.625]]},
-                 {"id": "p5", "op": "quadratic", "points": [[2.52, 35.625], [3.24, 30.0]]},
-                 {"id": "p6", "op": "line", "points": [[5.04, 18.75]]},
-                 {"id": "p7", "op": "quadratic", "points": [[6.48, 2.25], [17.1, 2.25]]},
-                 {"id": "p8", "op": "close"}
-                ],
-                "stroke": {
-                 "paint": {"type": "solid", "color": {"type": "color", "value": [0.702, 0.7765, 0.8863, 1.0]}},
-                 "widthDp": 2.25,
-                 "minimumPixels": 1,
-                 "join": "round",
-                 "cap": "butt"
+                "id": "load_delete-rim-start",
+                "type": "image",
+                "properties": {
+                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
+                 "position": {"type": "keyword", "value": "absolute"},
+                 "left": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "top": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "width": {"type": "length", "value": 18.0, "unit": "dp"},
+                 "height": {"type": "length", "value": 37.5, "unit": "dp"},
+                 "pointer-events": {"type": "keyword", "value": "none"},
+                 "image-blend": {"type": "keyword", "value": "additive"},
+                 "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
+                }
+               },
+               {
+                "id": "load_delete-rim-middle",
+                "type": "image",
+                "properties": {
+                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
+                 "position": {"type": "keyword", "value": "absolute"},
+                 "left": {"type": "length", "value": 18.0, "unit": "dp"},
+                 "top": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "width": {"type": "length", "value": 121.5, "unit": "dp"},
+                 "height": {"type": "length", "value": 37.5, "unit": "dp"},
+                 "pointer-events": {"type": "keyword", "value": "none"},
+                 "image-blend": {"type": "keyword", "value": "additive"},
+                 "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
+                }
+               },
+               {
+                "id": "load_delete-rim-end",
+                "type": "image",
+                "properties": {
+                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image-fit": {"type": "keyword", "value": "fill"},
+                 "position": {"type": "keyword", "value": "absolute"},
+                 "left": {"type": "length", "value": 139.5, "unit": "dp"},
+                 "top": {"type": "length", "value": 0.0, "unit": "dp"},
+                 "width": {"type": "length", "value": 18.0, "unit": "dp"},
+                 "height": {"type": "length", "value": 37.5, "unit": "dp"},
+                 "pointer-events": {"type": "keyword", "value": "none"},
+                 "image-blend": {"type": "keyword", "value": "additive"},
+                 "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
                 }
                }
               ]
@@ -29168,83 +29426,51 @@
          },
          {
           "id": "loadModal-frame-rail-foot",
-          "type": "group",
+          "type": "image",
           "properties": {
+           "image": {"type": "image", "value": "guis/assets/menu/window_top"},
+           "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 57.0, "unit": "dp"},
-           "height": {"type": "length", "value": 2.295, "unit": "dp"},
+           "height": {"type": "length", "value": 6.0, "unit": "dp"},
            "right": {"type": "length", "value": 57.0, "unit": "dp"},
            "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
-           "background-color": {"type": "color", "value": [0.702, 0.7765, 0.8863, 1.0]},
-           "pointer-events": {"type": "keyword", "value": "none"}
+           "pointer-events": {"type": "keyword", "value": "none"},
+           "opacity": {"type": "number", "value": 0.7},
+           "image-scale-y": {"type": "number", "value": -1}
           }
          },
          {
           "id": "loadModal-frame-claw-ll",
-          "type": "vector",
+          "type": "image",
           "properties": {
+           "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+           "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 0.0, "unit": "dp"},
            "width": {"type": "length", "value": 57.0, "unit": "dp"},
            "height": {"type": "length", "value": 48.0, "unit": "dp"},
            "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
-           "transform": {"type": "transform", "unit": "dp", "value": [0.0, 0.0, 1, -1, 0]},
-           "pointer-events": {"type": "keyword", "value": "none"}
-          },
-          "symbol": "claw",
-          "mask": {
-           "paths": [
-            {
-             "id": "body",
-             "commands": [
-              {"id": "p0", "op": "move", "points": [[20.93, 0.0]]},
-              {"id": "p1", "op": "line", "points": [[57.0, 0.0]]},
-              {"id": "p2", "op": "line", "points": [[57.0, 2.812]]},
-              {"id": "p3", "op": "cubic", "points": [[51.656, 3.562], [45.867, 5.438], [41.414, 6.938]]},
-              {"id": "p4", "op": "cubic", "points": [[39.633, 15.75], [37.406, 27.75], [31.84, 39.75]]},
-              {"id": "p5", "op": "cubic", "points": [[28.5, 43.125], [16.031, 43.875], [7.57, 39.188]]},
-              {"id": "p6", "op": "cubic", "points": [[2.672, 36.0], [0.445, 29.625], [0.891, 22.5]]},
-              {"id": "p7", "op": "cubic", "points": [[1.336, 15.75], [4.453, 10.5], [8.461, 7.125]]},
-              {"id": "p8", "op": "cubic", "points": [[12.469, 3.75], [16.477, 1.312], [20.93, 0.0]]},
-              {"id": "p9", "op": "close"}
-             ],
-             "fill": {"type": "solid", "color": {"type": "color", "value": [1, 1, 1, 1]}}
-            }
-           ]
+           "pointer-events": {"type": "keyword", "value": "none"},
+           "opacity": {"type": "number", "value": 0.7},
+           "image-scale-y": {"type": "number", "value": -1}
           }
          },
          {
           "id": "loadModal-frame-claw-lr",
-          "type": "vector",
+          "type": "image",
           "properties": {
+           "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+           "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "width": {"type": "length", "value": 57.0, "unit": "dp"},
            "height": {"type": "length", "value": 48.0, "unit": "dp"},
            "right": {"type": "length", "value": 0.0, "unit": "dp"},
            "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
-           "transform": {"type": "transform", "unit": "dp", "value": [0.0, 0.0, -1, -1, 0]},
-           "pointer-events": {"type": "keyword", "value": "none"}
-          },
-          "symbol": "claw",
-          "mask": {
-           "paths": [
-            {
-             "id": "body",
-             "commands": [
-              {"id": "p0", "op": "move", "points": [[20.93, 0.0]]},
-              {"id": "p1", "op": "line", "points": [[57.0, 0.0]]},
-              {"id": "p2", "op": "line", "points": [[57.0, 2.812]]},
-              {"id": "p3", "op": "cubic", "points": [[51.656, 3.562], [45.867, 5.438], [41.414, 6.938]]},
-              {"id": "p4", "op": "cubic", "points": [[39.633, 15.75], [37.406, 27.75], [31.84, 39.75]]},
-              {"id": "p5", "op": "cubic", "points": [[28.5, 43.125], [16.031, 43.875], [7.57, 39.188]]},
-              {"id": "p6", "op": "cubic", "points": [[2.672, 36.0], [0.445, 29.625], [0.891, 22.5]]},
-              {"id": "p7", "op": "cubic", "points": [[1.336, 15.75], [4.453, 10.5], [8.461, 7.125]]},
-              {"id": "p8", "op": "cubic", "points": [[12.469, 3.75], [16.477, 1.312], [20.93, 0.0]]},
-              {"id": "p9", "op": "close"}
-             ],
-             "fill": {"type": "solid", "color": {"type": "color", "value": [1, 1, 1, 1]}}
-            }
-           ]
+           "pointer-events": {"type": "keyword", "value": "none"},
+           "opacity": {"type": "number", "value": 0.7},
+           "image-scale-x": {"type": "number", "value": -1},
+           "image-scale-y": {"type": "number", "value": -1}
           }
          },
          {
@@ -29262,83 +29488,48 @@
           "children": [
            {
             "id": "loadModal-frame-rail-top",
-            "type": "group",
+            "type": "image",
             "properties": {
+             "image": {"type": "image", "value": "guis/assets/menu/window_top"},
+             "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 57.0, "unit": "dp"},
              "top": {"type": "length", "value": 0.0, "unit": "dp"},
-             "height": {"type": "length", "value": 2.295, "unit": "dp"},
+             "height": {"type": "length", "value": 6.0, "unit": "dp"},
              "right": {"type": "length", "value": 57.0, "unit": "dp"},
-             "background-color": {"type": "color", "value": [0.702, 0.7765, 0.8863, 1.0]},
-             "pointer-events": {"type": "keyword", "value": "none"}
+             "pointer-events": {"type": "keyword", "value": "none"},
+             "opacity": {"type": "number", "value": 0.7}
             }
            },
            {
             "id": "loadModal-frame-claw-ul",
-            "type": "vector",
+            "type": "image",
             "properties": {
+             "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+             "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
              "top": {"type": "length", "value": 0.0, "unit": "dp"},
              "width": {"type": "length", "value": 57.0, "unit": "dp"},
              "height": {"type": "length", "value": 48.0, "unit": "dp"},
-             "transform": {"type": "transform", "unit": "dp", "value": [0.0, 0.0, 1, 1, 0]},
-             "pointer-events": {"type": "keyword", "value": "none"}
-            },
-            "symbol": "claw",
-            "mask": {
-             "paths": [
-              {
-               "id": "body",
-               "commands": [
-                {"id": "p0", "op": "move", "points": [[20.93, 0.0]]},
-                {"id": "p1", "op": "line", "points": [[57.0, 0.0]]},
-                {"id": "p2", "op": "line", "points": [[57.0, 2.812]]},
-                {"id": "p3", "op": "cubic", "points": [[51.656, 3.562], [45.867, 5.438], [41.414, 6.938]]},
-                {"id": "p4", "op": "cubic", "points": [[39.633, 15.75], [37.406, 27.75], [31.84, 39.75]]},
-                {"id": "p5", "op": "cubic", "points": [[28.5, 43.125], [16.031, 43.875], [7.57, 39.188]]},
-                {"id": "p6", "op": "cubic", "points": [[2.672, 36.0], [0.445, 29.625], [0.891, 22.5]]},
-                {"id": "p7", "op": "cubic", "points": [[1.336, 15.75], [4.453, 10.5], [8.461, 7.125]]},
-                {"id": "p8", "op": "cubic", "points": [[12.469, 3.75], [16.477, 1.312], [20.93, 0.0]]},
-                {"id": "p9", "op": "close"}
-               ],
-               "fill": {"type": "solid", "color": {"type": "color", "value": [1, 1, 1, 1]}}
-              }
-             ]
+             "pointer-events": {"type": "keyword", "value": "none"},
+             "opacity": {"type": "number", "value": 0.7}
             }
            },
            {
             "id": "loadModal-frame-claw-ur",
-            "type": "vector",
+            "type": "image",
             "properties": {
+             "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+             "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "top": {"type": "length", "value": 0.0, "unit": "dp"},
              "width": {"type": "length", "value": 57.0, "unit": "dp"},
              "height": {"type": "length", "value": 48.0, "unit": "dp"},
              "right": {"type": "length", "value": 0.0, "unit": "dp"},
-             "transform": {"type": "transform", "unit": "dp", "value": [0.0, 0.0, -1, 1, 0]},
-             "pointer-events": {"type": "keyword", "value": "none"}
-            },
-            "symbol": "claw",
-            "mask": {
-             "paths": [
-              {
-               "id": "body",
-               "commands": [
-                {"id": "p0", "op": "move", "points": [[20.93, 0.0]]},
-                {"id": "p1", "op": "line", "points": [[57.0, 0.0]]},
-                {"id": "p2", "op": "line", "points": [[57.0, 2.812]]},
-                {"id": "p3", "op": "cubic", "points": [[51.656, 3.562], [45.867, 5.438], [41.414, 6.938]]},
-                {"id": "p4", "op": "cubic", "points": [[39.633, 15.75], [37.406, 27.75], [31.84, 39.75]]},
-                {"id": "p5", "op": "cubic", "points": [[28.5, 43.125], [16.031, 43.875], [7.57, 39.188]]},
-                {"id": "p6", "op": "cubic", "points": [[2.672, 36.0], [0.445, 29.625], [0.891, 22.5]]},
-                {"id": "p7", "op": "cubic", "points": [[1.336, 15.75], [4.453, 10.5], [8.461, 7.125]]},
-                {"id": "p8", "op": "cubic", "points": [[12.469, 3.75], [16.477, 1.312], [20.93, 0.0]]},
-                {"id": "p9", "op": "close"}
-               ],
-               "fill": {"type": "solid", "color": {"type": "color", "value": [1, 1, 1, 1]}}
-              }
-             ]
+             "pointer-events": {"type": "keyword", "value": "none"},
+             "opacity": {"type": "number", "value": 0.7},
+             "image-scale-x": {"type": "number", "value": -1}
             }
            }
           ]
@@ -29394,7 +29585,7 @@
           "children": [
            {
             "id": "loadModal_yes-plate",
-            "type": "vector",
+            "type": "group",
             "properties": {
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -29404,42 +29595,54 @@
              "pointer-events": {"type": "keyword", "value": "none"},
              "opacity": {"type": "number", "value": 1}
             },
-            "paths": [
+            "children": [
              {
-              "id": "plate",
-              "commands": [
-               {"id": "p0", "op": "move", "points": [[17.1, 2.25]]},
-               {"id": "p1", "op": "line", "points": [[103.8, 2.25]]},
-               {"id": "p2", "op": "line", "points": [[114.6, 18.75]]},
-               {"id": "p3", "op": "line", "points": [[115.86, 35.625]]},
-               {"id": "p4", "op": "line", "points": [[5.4, 35.625]]},
-               {"id": "p5", "op": "quadratic", "points": [[2.52, 35.625], [3.24, 30.0]]},
-               {"id": "p6", "op": "line", "points": [[5.04, 18.75]]},
-               {"id": "p7", "op": "quadratic", "points": [[6.48, 2.25], [17.1, 2.25]]},
-               {"id": "p8", "op": "close"}
-              ],
-              "fill": {
-               "type": "linear",
-               "from": [0, 0],
-               "to": [120.0, 0],
-               "stops": [
-                {"at": 0, "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 0.77]}},
-                {"at": 1, "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 0.06]}}
-               ]
-              },
-              "stroke": {
-               "paint": {"type": "solid", "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 1.0]}},
-               "widthDp": 1.8,
-               "minimumPixels": 1,
-               "join": "round",
-               "cap": "butt"
+              "id": "loadModal_yes-plate-start",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "loadModal_yes-plate-middle",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 18.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 84.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "loadModal_yes-plate-end",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 102.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
               }
              }
             ]
            },
            {
             "id": "loadModal_yes-hot",
-            "type": "vector",
+            "type": "group",
             "properties": {
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -29449,34 +29652,54 @@
              "pointer-events": {"type": "keyword", "value": "none"},
              "opacity": {"type": "number", "value": 0}
             },
-            "paths": [
+            "children": [
              {
-              "id": "plate",
-              "commands": [
-               {"id": "p0", "op": "move", "points": [[17.1, 2.25]]},
-               {"id": "p1", "op": "line", "points": [[103.8, 2.25]]},
-               {"id": "p2", "op": "line", "points": [[114.6, 18.75]]},
-               {"id": "p3", "op": "line", "points": [[115.86, 35.625]]},
-               {"id": "p4", "op": "line", "points": [[5.4, 35.625]]},
-               {"id": "p5", "op": "quadratic", "points": [[2.52, 35.625], [3.24, 30.0]]},
-               {"id": "p6", "op": "line", "points": [[5.04, 18.75]]},
-               {"id": "p7", "op": "quadratic", "points": [[6.48, 2.25], [17.1, 2.25]]},
-               {"id": "p8", "op": "close"}
-              ],
-              "fill": {"type": "solid", "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 0.3]}},
-              "stroke": {
-               "paint": {"type": "solid", "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 1.0]}},
-               "widthDp": 1.8,
-               "minimumPixels": 1,
-               "join": "round",
-               "cap": "butt"
+              "id": "loadModal_yes-hot-start",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "loadModal_yes-hot-middle",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 18.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 84.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "loadModal_yes-hot-end",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 102.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
               }
              }
             ]
            },
            {
             "id": "loadModal_yes-rim",
-            "type": "vector",
+            "type": "group",
             "properties": {
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -29486,26 +29709,53 @@
              "pointer-events": {"type": "keyword", "value": "none"},
              "opacity": {"type": "number", "value": 0}
             },
-            "paths": [
+            "children": [
              {
-              "id": "rim",
-              "commands": [
-               {"id": "p0", "op": "move", "points": [[17.1, 2.25]]},
-               {"id": "p1", "op": "line", "points": [[103.8, 2.25]]},
-               {"id": "p2", "op": "line", "points": [[114.6, 18.75]]},
-               {"id": "p3", "op": "line", "points": [[115.86, 35.625]]},
-               {"id": "p4", "op": "line", "points": [[5.4, 35.625]]},
-               {"id": "p5", "op": "quadratic", "points": [[2.52, 35.625], [3.24, 30.0]]},
-               {"id": "p6", "op": "line", "points": [[5.04, 18.75]]},
-               {"id": "p7", "op": "quadratic", "points": [[6.48, 2.25], [17.1, 2.25]]},
-               {"id": "p8", "op": "close"}
-              ],
-              "stroke": {
-               "paint": {"type": "solid", "color": {"type": "color", "value": [0.702, 0.7765, 0.8863, 1.0]}},
-               "widthDp": 2.25,
-               "minimumPixels": 1,
-               "join": "round",
-               "cap": "butt"
+              "id": "loadModal_yes-rim-start",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
+              }
+             },
+             {
+              "id": "loadModal_yes-rim-middle",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 18.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 84.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
+              }
+             },
+             {
+              "id": "loadModal_yes-rim-end",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 102.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              }
             ]
@@ -29576,7 +29826,7 @@
           "children": [
            {
             "id": "loadModal_no-plate",
-            "type": "vector",
+            "type": "group",
             "properties": {
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -29586,42 +29836,54 @@
              "pointer-events": {"type": "keyword", "value": "none"},
              "opacity": {"type": "number", "value": 1}
             },
-            "paths": [
+            "children": [
              {
-              "id": "plate",
-              "commands": [
-               {"id": "p0", "op": "move", "points": [[17.1, 2.25]]},
-               {"id": "p1", "op": "line", "points": [[103.8, 2.25]]},
-               {"id": "p2", "op": "line", "points": [[114.6, 18.75]]},
-               {"id": "p3", "op": "line", "points": [[115.86, 35.625]]},
-               {"id": "p4", "op": "line", "points": [[5.4, 35.625]]},
-               {"id": "p5", "op": "quadratic", "points": [[2.52, 35.625], [3.24, 30.0]]},
-               {"id": "p6", "op": "line", "points": [[5.04, 18.75]]},
-               {"id": "p7", "op": "quadratic", "points": [[6.48, 2.25], [17.1, 2.25]]},
-               {"id": "p8", "op": "close"}
-              ],
-              "fill": {
-               "type": "linear",
-               "from": [0, 0],
-               "to": [120.0, 0],
-               "stops": [
-                {"at": 0, "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 0.77]}},
-                {"at": 1, "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 0.06]}}
-               ]
-              },
-              "stroke": {
-               "paint": {"type": "solid", "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 1.0]}},
-               "widthDp": 1.8,
-               "minimumPixels": 1,
-               "join": "round",
-               "cap": "butt"
+              "id": "loadModal_no-plate-start",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "loadModal_no-plate-middle",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 18.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 84.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "loadModal_no-plate-end",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 102.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
               }
              }
             ]
            },
            {
             "id": "loadModal_no-hot",
-            "type": "vector",
+            "type": "group",
             "properties": {
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -29631,34 +29893,54 @@
              "pointer-events": {"type": "keyword", "value": "none"},
              "opacity": {"type": "number", "value": 0}
             },
-            "paths": [
+            "children": [
              {
-              "id": "plate",
-              "commands": [
-               {"id": "p0", "op": "move", "points": [[17.1, 2.25]]},
-               {"id": "p1", "op": "line", "points": [[103.8, 2.25]]},
-               {"id": "p2", "op": "line", "points": [[114.6, 18.75]]},
-               {"id": "p3", "op": "line", "points": [[115.86, 35.625]]},
-               {"id": "p4", "op": "line", "points": [[5.4, 35.625]]},
-               {"id": "p5", "op": "quadratic", "points": [[2.52, 35.625], [3.24, 30.0]]},
-               {"id": "p6", "op": "line", "points": [[5.04, 18.75]]},
-               {"id": "p7", "op": "quadratic", "points": [[6.48, 2.25], [17.1, 2.25]]},
-               {"id": "p8", "op": "close"}
-              ],
-              "fill": {"type": "solid", "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 0.3]}},
-              "stroke": {
-               "paint": {"type": "solid", "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 1.0]}},
-               "widthDp": 1.8,
-               "minimumPixels": 1,
-               "join": "round",
-               "cap": "butt"
+              "id": "loadModal_no-hot-start",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "loadModal_no-hot-middle",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 18.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 84.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "loadModal_no-hot-end",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 102.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
               }
              }
             ]
            },
            {
             "id": "loadModal_no-rim",
-            "type": "vector",
+            "type": "group",
             "properties": {
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -29668,26 +29950,53 @@
              "pointer-events": {"type": "keyword", "value": "none"},
              "opacity": {"type": "number", "value": 0}
             },
-            "paths": [
+            "children": [
              {
-              "id": "rim",
-              "commands": [
-               {"id": "p0", "op": "move", "points": [[17.1, 2.25]]},
-               {"id": "p1", "op": "line", "points": [[103.8, 2.25]]},
-               {"id": "p2", "op": "line", "points": [[114.6, 18.75]]},
-               {"id": "p3", "op": "line", "points": [[115.86, 35.625]]},
-               {"id": "p4", "op": "line", "points": [[5.4, 35.625]]},
-               {"id": "p5", "op": "quadratic", "points": [[2.52, 35.625], [3.24, 30.0]]},
-               {"id": "p6", "op": "line", "points": [[5.04, 18.75]]},
-               {"id": "p7", "op": "quadratic", "points": [[6.48, 2.25], [17.1, 2.25]]},
-               {"id": "p8", "op": "close"}
-              ],
-              "stroke": {
-               "paint": {"type": "solid", "color": {"type": "color", "value": [0.702, 0.7765, 0.8863, 1.0]}},
-               "widthDp": 2.25,
-               "minimumPixels": 1,
-               "join": "round",
-               "cap": "butt"
+              "id": "loadModal_no-rim-start",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
+              }
+             },
+             {
+              "id": "loadModal_no-rim-middle",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 18.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 84.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
+              }
+             },
+             {
+              "id": "loadModal_no-rim-end",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 102.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              }
             ]
@@ -29830,83 +30139,51 @@
          },
          {
           "id": "deleteModal-frame-rail-foot",
-          "type": "group",
+          "type": "image",
           "properties": {
+           "image": {"type": "image", "value": "guis/assets/menu/window_top"},
+           "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 57.0, "unit": "dp"},
-           "height": {"type": "length", "value": 2.295, "unit": "dp"},
+           "height": {"type": "length", "value": 6.0, "unit": "dp"},
            "right": {"type": "length", "value": 57.0, "unit": "dp"},
            "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
-           "background-color": {"type": "color", "value": [0.702, 0.7765, 0.8863, 1.0]},
-           "pointer-events": {"type": "keyword", "value": "none"}
+           "pointer-events": {"type": "keyword", "value": "none"},
+           "opacity": {"type": "number", "value": 0.7},
+           "image-scale-y": {"type": "number", "value": -1}
           }
          },
          {
           "id": "deleteModal-frame-claw-ll",
-          "type": "vector",
+          "type": "image",
           "properties": {
+           "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+           "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 0.0, "unit": "dp"},
            "width": {"type": "length", "value": 57.0, "unit": "dp"},
            "height": {"type": "length", "value": 48.0, "unit": "dp"},
            "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
-           "transform": {"type": "transform", "unit": "dp", "value": [0.0, 0.0, 1, -1, 0]},
-           "pointer-events": {"type": "keyword", "value": "none"}
-          },
-          "symbol": "claw",
-          "mask": {
-           "paths": [
-            {
-             "id": "body",
-             "commands": [
-              {"id": "p0", "op": "move", "points": [[20.93, 0.0]]},
-              {"id": "p1", "op": "line", "points": [[57.0, 0.0]]},
-              {"id": "p2", "op": "line", "points": [[57.0, 2.812]]},
-              {"id": "p3", "op": "cubic", "points": [[51.656, 3.562], [45.867, 5.438], [41.414, 6.938]]},
-              {"id": "p4", "op": "cubic", "points": [[39.633, 15.75], [37.406, 27.75], [31.84, 39.75]]},
-              {"id": "p5", "op": "cubic", "points": [[28.5, 43.125], [16.031, 43.875], [7.57, 39.188]]},
-              {"id": "p6", "op": "cubic", "points": [[2.672, 36.0], [0.445, 29.625], [0.891, 22.5]]},
-              {"id": "p7", "op": "cubic", "points": [[1.336, 15.75], [4.453, 10.5], [8.461, 7.125]]},
-              {"id": "p8", "op": "cubic", "points": [[12.469, 3.75], [16.477, 1.312], [20.93, 0.0]]},
-              {"id": "p9", "op": "close"}
-             ],
-             "fill": {"type": "solid", "color": {"type": "color", "value": [1, 1, 1, 1]}}
-            }
-           ]
+           "pointer-events": {"type": "keyword", "value": "none"},
+           "opacity": {"type": "number", "value": 0.7},
+           "image-scale-y": {"type": "number", "value": -1}
           }
          },
          {
           "id": "deleteModal-frame-claw-lr",
-          "type": "vector",
+          "type": "image",
           "properties": {
+           "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+           "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "width": {"type": "length", "value": 57.0, "unit": "dp"},
            "height": {"type": "length", "value": 48.0, "unit": "dp"},
            "right": {"type": "length", "value": 0.0, "unit": "dp"},
            "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
-           "transform": {"type": "transform", "unit": "dp", "value": [0.0, 0.0, -1, -1, 0]},
-           "pointer-events": {"type": "keyword", "value": "none"}
-          },
-          "symbol": "claw",
-          "mask": {
-           "paths": [
-            {
-             "id": "body",
-             "commands": [
-              {"id": "p0", "op": "move", "points": [[20.93, 0.0]]},
-              {"id": "p1", "op": "line", "points": [[57.0, 0.0]]},
-              {"id": "p2", "op": "line", "points": [[57.0, 2.812]]},
-              {"id": "p3", "op": "cubic", "points": [[51.656, 3.562], [45.867, 5.438], [41.414, 6.938]]},
-              {"id": "p4", "op": "cubic", "points": [[39.633, 15.75], [37.406, 27.75], [31.84, 39.75]]},
-              {"id": "p5", "op": "cubic", "points": [[28.5, 43.125], [16.031, 43.875], [7.57, 39.188]]},
-              {"id": "p6", "op": "cubic", "points": [[2.672, 36.0], [0.445, 29.625], [0.891, 22.5]]},
-              {"id": "p7", "op": "cubic", "points": [[1.336, 15.75], [4.453, 10.5], [8.461, 7.125]]},
-              {"id": "p8", "op": "cubic", "points": [[12.469, 3.75], [16.477, 1.312], [20.93, 0.0]]},
-              {"id": "p9", "op": "close"}
-             ],
-             "fill": {"type": "solid", "color": {"type": "color", "value": [1, 1, 1, 1]}}
-            }
-           ]
+           "pointer-events": {"type": "keyword", "value": "none"},
+           "opacity": {"type": "number", "value": 0.7},
+           "image-scale-x": {"type": "number", "value": -1},
+           "image-scale-y": {"type": "number", "value": -1}
           }
          },
          {
@@ -29924,83 +30201,48 @@
           "children": [
            {
             "id": "deleteModal-frame-rail-top",
-            "type": "group",
+            "type": "image",
             "properties": {
+             "image": {"type": "image", "value": "guis/assets/menu/window_top"},
+             "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 57.0, "unit": "dp"},
              "top": {"type": "length", "value": 0.0, "unit": "dp"},
-             "height": {"type": "length", "value": 2.295, "unit": "dp"},
+             "height": {"type": "length", "value": 6.0, "unit": "dp"},
              "right": {"type": "length", "value": 57.0, "unit": "dp"},
-             "background-color": {"type": "color", "value": [0.702, 0.7765, 0.8863, 1.0]},
-             "pointer-events": {"type": "keyword", "value": "none"}
+             "pointer-events": {"type": "keyword", "value": "none"},
+             "opacity": {"type": "number", "value": 0.7}
             }
            },
            {
             "id": "deleteModal-frame-claw-ul",
-            "type": "vector",
+            "type": "image",
             "properties": {
+             "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+             "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
              "top": {"type": "length", "value": 0.0, "unit": "dp"},
              "width": {"type": "length", "value": 57.0, "unit": "dp"},
              "height": {"type": "length", "value": 48.0, "unit": "dp"},
-             "transform": {"type": "transform", "unit": "dp", "value": [0.0, 0.0, 1, 1, 0]},
-             "pointer-events": {"type": "keyword", "value": "none"}
-            },
-            "symbol": "claw",
-            "mask": {
-             "paths": [
-              {
-               "id": "body",
-               "commands": [
-                {"id": "p0", "op": "move", "points": [[20.93, 0.0]]},
-                {"id": "p1", "op": "line", "points": [[57.0, 0.0]]},
-                {"id": "p2", "op": "line", "points": [[57.0, 2.812]]},
-                {"id": "p3", "op": "cubic", "points": [[51.656, 3.562], [45.867, 5.438], [41.414, 6.938]]},
-                {"id": "p4", "op": "cubic", "points": [[39.633, 15.75], [37.406, 27.75], [31.84, 39.75]]},
-                {"id": "p5", "op": "cubic", "points": [[28.5, 43.125], [16.031, 43.875], [7.57, 39.188]]},
-                {"id": "p6", "op": "cubic", "points": [[2.672, 36.0], [0.445, 29.625], [0.891, 22.5]]},
-                {"id": "p7", "op": "cubic", "points": [[1.336, 15.75], [4.453, 10.5], [8.461, 7.125]]},
-                {"id": "p8", "op": "cubic", "points": [[12.469, 3.75], [16.477, 1.312], [20.93, 0.0]]},
-                {"id": "p9", "op": "close"}
-               ],
-               "fill": {"type": "solid", "color": {"type": "color", "value": [1, 1, 1, 1]}}
-              }
-             ]
+             "pointer-events": {"type": "keyword", "value": "none"},
+             "opacity": {"type": "number", "value": 0.7}
             }
            },
            {
             "id": "deleteModal-frame-claw-ur",
-            "type": "vector",
+            "type": "image",
             "properties": {
+             "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+             "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "top": {"type": "length", "value": 0.0, "unit": "dp"},
              "width": {"type": "length", "value": 57.0, "unit": "dp"},
              "height": {"type": "length", "value": 48.0, "unit": "dp"},
              "right": {"type": "length", "value": 0.0, "unit": "dp"},
-             "transform": {"type": "transform", "unit": "dp", "value": [0.0, 0.0, -1, 1, 0]},
-             "pointer-events": {"type": "keyword", "value": "none"}
-            },
-            "symbol": "claw",
-            "mask": {
-             "paths": [
-              {
-               "id": "body",
-               "commands": [
-                {"id": "p0", "op": "move", "points": [[20.93, 0.0]]},
-                {"id": "p1", "op": "line", "points": [[57.0, 0.0]]},
-                {"id": "p2", "op": "line", "points": [[57.0, 2.812]]},
-                {"id": "p3", "op": "cubic", "points": [[51.656, 3.562], [45.867, 5.438], [41.414, 6.938]]},
-                {"id": "p4", "op": "cubic", "points": [[39.633, 15.75], [37.406, 27.75], [31.84, 39.75]]},
-                {"id": "p5", "op": "cubic", "points": [[28.5, 43.125], [16.031, 43.875], [7.57, 39.188]]},
-                {"id": "p6", "op": "cubic", "points": [[2.672, 36.0], [0.445, 29.625], [0.891, 22.5]]},
-                {"id": "p7", "op": "cubic", "points": [[1.336, 15.75], [4.453, 10.5], [8.461, 7.125]]},
-                {"id": "p8", "op": "cubic", "points": [[12.469, 3.75], [16.477, 1.312], [20.93, 0.0]]},
-                {"id": "p9", "op": "close"}
-               ],
-               "fill": {"type": "solid", "color": {"type": "color", "value": [1, 1, 1, 1]}}
-              }
-             ]
+             "pointer-events": {"type": "keyword", "value": "none"},
+             "opacity": {"type": "number", "value": 0.7},
+             "image-scale-x": {"type": "number", "value": -1}
             }
            }
           ]
@@ -30056,7 +30298,7 @@
           "children": [
            {
             "id": "deleteModal_yes-plate",
-            "type": "vector",
+            "type": "group",
             "properties": {
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -30066,42 +30308,54 @@
              "pointer-events": {"type": "keyword", "value": "none"},
              "opacity": {"type": "number", "value": 1}
             },
-            "paths": [
+            "children": [
              {
-              "id": "plate",
-              "commands": [
-               {"id": "p0", "op": "move", "points": [[17.1, 2.25]]},
-               {"id": "p1", "op": "line", "points": [[103.8, 2.25]]},
-               {"id": "p2", "op": "line", "points": [[114.6, 18.75]]},
-               {"id": "p3", "op": "line", "points": [[115.86, 35.625]]},
-               {"id": "p4", "op": "line", "points": [[5.4, 35.625]]},
-               {"id": "p5", "op": "quadratic", "points": [[2.52, 35.625], [3.24, 30.0]]},
-               {"id": "p6", "op": "line", "points": [[5.04, 18.75]]},
-               {"id": "p7", "op": "quadratic", "points": [[6.48, 2.25], [17.1, 2.25]]},
-               {"id": "p8", "op": "close"}
-              ],
-              "fill": {
-               "type": "linear",
-               "from": [0, 0],
-               "to": [120.0, 0],
-               "stops": [
-                {"at": 0, "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 0.77]}},
-                {"at": 1, "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 0.06]}}
-               ]
-              },
-              "stroke": {
-               "paint": {"type": "solid", "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 1.0]}},
-               "widthDp": 1.8,
-               "minimumPixels": 1,
-               "join": "round",
-               "cap": "butt"
+              "id": "deleteModal_yes-plate-start",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "deleteModal_yes-plate-middle",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 18.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 84.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "deleteModal_yes-plate-end",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 102.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
               }
              }
             ]
            },
            {
             "id": "deleteModal_yes-hot",
-            "type": "vector",
+            "type": "group",
             "properties": {
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -30111,34 +30365,54 @@
              "pointer-events": {"type": "keyword", "value": "none"},
              "opacity": {"type": "number", "value": 0}
             },
-            "paths": [
+            "children": [
              {
-              "id": "plate",
-              "commands": [
-               {"id": "p0", "op": "move", "points": [[17.1, 2.25]]},
-               {"id": "p1", "op": "line", "points": [[103.8, 2.25]]},
-               {"id": "p2", "op": "line", "points": [[114.6, 18.75]]},
-               {"id": "p3", "op": "line", "points": [[115.86, 35.625]]},
-               {"id": "p4", "op": "line", "points": [[5.4, 35.625]]},
-               {"id": "p5", "op": "quadratic", "points": [[2.52, 35.625], [3.24, 30.0]]},
-               {"id": "p6", "op": "line", "points": [[5.04, 18.75]]},
-               {"id": "p7", "op": "quadratic", "points": [[6.48, 2.25], [17.1, 2.25]]},
-               {"id": "p8", "op": "close"}
-              ],
-              "fill": {"type": "solid", "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 0.3]}},
-              "stroke": {
-               "paint": {"type": "solid", "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 1.0]}},
-               "widthDp": 1.8,
-               "minimumPixels": 1,
-               "join": "round",
-               "cap": "butt"
+              "id": "deleteModal_yes-hot-start",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "deleteModal_yes-hot-middle",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 18.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 84.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "deleteModal_yes-hot-end",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 102.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
               }
              }
             ]
            },
            {
             "id": "deleteModal_yes-rim",
-            "type": "vector",
+            "type": "group",
             "properties": {
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -30148,26 +30422,53 @@
              "pointer-events": {"type": "keyword", "value": "none"},
              "opacity": {"type": "number", "value": 0}
             },
-            "paths": [
+            "children": [
              {
-              "id": "rim",
-              "commands": [
-               {"id": "p0", "op": "move", "points": [[17.1, 2.25]]},
-               {"id": "p1", "op": "line", "points": [[103.8, 2.25]]},
-               {"id": "p2", "op": "line", "points": [[114.6, 18.75]]},
-               {"id": "p3", "op": "line", "points": [[115.86, 35.625]]},
-               {"id": "p4", "op": "line", "points": [[5.4, 35.625]]},
-               {"id": "p5", "op": "quadratic", "points": [[2.52, 35.625], [3.24, 30.0]]},
-               {"id": "p6", "op": "line", "points": [[5.04, 18.75]]},
-               {"id": "p7", "op": "quadratic", "points": [[6.48, 2.25], [17.1, 2.25]]},
-               {"id": "p8", "op": "close"}
-              ],
-              "stroke": {
-               "paint": {"type": "solid", "color": {"type": "color", "value": [0.702, 0.7765, 0.8863, 1.0]}},
-               "widthDp": 2.25,
-               "minimumPixels": 1,
-               "join": "round",
-               "cap": "butt"
+              "id": "deleteModal_yes-rim-start",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
+              }
+             },
+             {
+              "id": "deleteModal_yes-rim-middle",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 18.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 84.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
+              }
+             },
+             {
+              "id": "deleteModal_yes-rim-end",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 102.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              }
             ]
@@ -30238,7 +30539,7 @@
           "children": [
            {
             "id": "deleteModal_no-plate",
-            "type": "vector",
+            "type": "group",
             "properties": {
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -30248,42 +30549,54 @@
              "pointer-events": {"type": "keyword", "value": "none"},
              "opacity": {"type": "number", "value": 1}
             },
-            "paths": [
+            "children": [
              {
-              "id": "plate",
-              "commands": [
-               {"id": "p0", "op": "move", "points": [[17.1, 2.25]]},
-               {"id": "p1", "op": "line", "points": [[103.8, 2.25]]},
-               {"id": "p2", "op": "line", "points": [[114.6, 18.75]]},
-               {"id": "p3", "op": "line", "points": [[115.86, 35.625]]},
-               {"id": "p4", "op": "line", "points": [[5.4, 35.625]]},
-               {"id": "p5", "op": "quadratic", "points": [[2.52, 35.625], [3.24, 30.0]]},
-               {"id": "p6", "op": "line", "points": [[5.04, 18.75]]},
-               {"id": "p7", "op": "quadratic", "points": [[6.48, 2.25], [17.1, 2.25]]},
-               {"id": "p8", "op": "close"}
-              ],
-              "fill": {
-               "type": "linear",
-               "from": [0, 0],
-               "to": [120.0, 0],
-               "stops": [
-                {"at": 0, "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 0.77]}},
-                {"at": 1, "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 0.06]}}
-               ]
-              },
-              "stroke": {
-               "paint": {"type": "solid", "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 1.0]}},
-               "widthDp": 1.8,
-               "minimumPixels": 1,
-               "join": "round",
-               "cap": "butt"
+              "id": "deleteModal_no-plate-start",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "deleteModal_no-plate-middle",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 18.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 84.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "deleteModal_no-plate-end",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 102.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
               }
              }
             ]
            },
            {
             "id": "deleteModal_no-hot",
-            "type": "vector",
+            "type": "group",
             "properties": {
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -30293,34 +30606,54 @@
              "pointer-events": {"type": "keyword", "value": "none"},
              "opacity": {"type": "number", "value": 0}
             },
-            "paths": [
+            "children": [
              {
-              "id": "plate",
-              "commands": [
-               {"id": "p0", "op": "move", "points": [[17.1, 2.25]]},
-               {"id": "p1", "op": "line", "points": [[103.8, 2.25]]},
-               {"id": "p2", "op": "line", "points": [[114.6, 18.75]]},
-               {"id": "p3", "op": "line", "points": [[115.86, 35.625]]},
-               {"id": "p4", "op": "line", "points": [[5.4, 35.625]]},
-               {"id": "p5", "op": "quadratic", "points": [[2.52, 35.625], [3.24, 30.0]]},
-               {"id": "p6", "op": "line", "points": [[5.04, 18.75]]},
-               {"id": "p7", "op": "quadratic", "points": [[6.48, 2.25], [17.1, 2.25]]},
-               {"id": "p8", "op": "close"}
-              ],
-              "fill": {"type": "solid", "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 0.3]}},
-              "stroke": {
-               "paint": {"type": "solid", "color": {"type": "color", "value": [0.4353, 0.5255, 0.6314, 1.0]}},
-               "widthDp": 1.8,
-               "minimumPixels": 1,
-               "join": "round",
-               "cap": "butt"
+              "id": "deleteModal_no-hot-start",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "deleteModal_no-hot-middle",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 18.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 84.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
+              }
+             },
+             {
+              "id": "deleteModal_no-hot-end",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 102.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"}
               }
              }
             ]
            },
            {
             "id": "deleteModal_no-rim",
-            "type": "vector",
+            "type": "group",
             "properties": {
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -30330,26 +30663,53 @@
              "pointer-events": {"type": "keyword", "value": "none"},
              "opacity": {"type": "number", "value": 0}
             },
-            "paths": [
+            "children": [
              {
-              "id": "rim",
-              "commands": [
-               {"id": "p0", "op": "move", "points": [[17.1, 2.25]]},
-               {"id": "p1", "op": "line", "points": [[103.8, 2.25]]},
-               {"id": "p2", "op": "line", "points": [[114.6, 18.75]]},
-               {"id": "p3", "op": "line", "points": [[115.86, 35.625]]},
-               {"id": "p4", "op": "line", "points": [[5.4, 35.625]]},
-               {"id": "p5", "op": "quadratic", "points": [[2.52, 35.625], [3.24, 30.0]]},
-               {"id": "p6", "op": "line", "points": [[5.04, 18.75]]},
-               {"id": "p7", "op": "quadratic", "points": [[6.48, 2.25], [17.1, 2.25]]},
-               {"id": "p8", "op": "close"}
-              ],
-              "stroke": {
-               "paint": {"type": "solid", "color": {"type": "color", "value": [0.702, 0.7765, 0.8863, 1.0]}},
-               "widthDp": 2.25,
-               "minimumPixels": 1,
-               "join": "round",
-               "cap": "butt"
+              "id": "deleteModal_no-rim-start",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 0.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
+              }
+             },
+             {
+              "id": "deleteModal_no-rim-middle",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 18.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 84.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
+              }
+             },
+             {
+              "id": "deleteModal_no-rim-end",
+              "type": "image",
+              "properties": {
+               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image-fit": {"type": "keyword", "value": "fill"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 102.0, "unit": "dp"},
+               "top": {"type": "length", "value": 0.0, "unit": "dp"},
+               "width": {"type": "length", "value": 18.0, "unit": "dp"},
+               "height": {"type": "length", "value": 37.5, "unit": "dp"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              }
             ]

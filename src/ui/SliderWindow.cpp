@@ -310,8 +310,18 @@ void idSliderWindow::UpdateThumbMetrics( const idRectangle& sliderRect ) {
 		thumbWidth = thumbHeight = 0.0f;
 		return;
 	}
-	const float baseWidth = Max( 0.0f, static_cast<float>( thumbMat->GetImageWidth() ) );
-	const float baseHeight = Max( 0.0f, static_cast<float>( thumbMat->GetImageHeight() ) );
+	float baseWidth = Max( 0.0f, static_cast<float>( thumbMat->GetImageWidth() ) );
+	float baseHeight = Max( 0.0f, static_cast<float>( thumbMat->GetImageHeight() ) );
+	// The thumb is as large as its image, as PREY.exe draws it. Retail art
+	// fits its slider (sliderbutton.tga is 16 texels in a 16 u slider);
+	// higher-resolution art is fitted to the slider's thickness, keeping its
+	// aspect, so it keeps the retail size.
+	const float thickness = vertical ? sliderRect.w : sliderRect.h;
+	const float across = vertical ? baseWidth : baseHeight;
+	if ( thickness > 0.0f && across > thickness ) {
+		baseWidth *= thickness / across;
+		baseHeight *= thickness / across;
+	}
 	thumbWidth = baseWidth;
 	thumbHeight = baseHeight;
 	if ( !scrollbar ) {

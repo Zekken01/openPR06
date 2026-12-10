@@ -294,9 +294,11 @@ No requirement, migration resource or final gate is accepted.
 
 Declaring any of `image-offset-x`, `image-offset-y`, `image-scale-x` or
 `image-scale-y` enables repeating normalized UVs on a stationary image quad.
-Offsets are numbers, defaulting to zero; scales are positive numbers,
+Offsets are numbers, defaulting to zero; scales are non-zero numbers,
 defaulting to one. For each axis, UVs span `0.5 + offset - scale/2` through
-`0.5 + offset + scale/2`. These images require `fill` sizing. UV properties
+`0.5 + offset + scale/2`, so a scale of -1 mirrors the image across that axis
+on the same quad, as a stock `DrawMaterial` with a negative width or height
+does. These images require `fill` sizing. UV properties
 can bind and animate with explicit base values, without invalidating layout.
 This reproduces the legacy instrument material's scroll and centred scaling.
 

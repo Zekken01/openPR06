@@ -1887,8 +1887,10 @@ Any future vector or retained-UI replacement of the Prey front end must:
 1. Keep the portal: the rim on the leading edge, the tear through the frozen
    frame when the menu opens in game, and the view of the Sphere over Earth.
 2. Keep steel glass: translucent graded plates, pale rails, cool text, claw
-   corners. Reconstruct the furniture as vectors from Appendix B; do not put a
-   low-resolution bitmap in a vector box.
+   corners. Draw the furniture from the stock menu textures, which openPR06
+   ships as traces at four times the retail size (`pak1`), composed as the
+   stock windows compose them (section 6); draw vectors only where the stock
+   has no texture.
 3. Keep the growth from the bar and the hiding of the wordmark under full
    pages.
 4. Keep the two faces in their roles, Title Case and centred labels.
@@ -1988,22 +1990,37 @@ the entrance, when `Main_Menu` shows.
 
 #### Construction
 
-Everything is vector geometry in the tokens of section 4; the only bitmaps are
-Tommy's three New Game portraits, which are pictures, not furniture.
+The furniture is the stock menu art: the textures under `guis/assets/menu/`
+and `guis/assets/`, traced at four times the retail size, placed at the stock
+rects and composed as `src/ui/Window.cpp` composes them. A 3-slice draws its
+start piece, stretches its middle and mirrors the start piece for a missing
+end (`DrawRetailSegments`); a frame mirrors one corner into four and
+stretches its strips between them (`DrawRetailSuperWindowFrame`). A mirrored
+piece runs its texture coordinates backwards over the same quad
+(`image-scale-x` or `image-scale-y` of -1), so it meets its neighbour on the
+same pixel. Vectors remain only where the stock has no texture: focus
+outlines, the choice and tile lists, pager arrows and dots, the two-way
+switch, prompts and their key glyphs, list selection bands, field wells and
+separators. The other bitmaps are pictures, not furniture: Tommy's three New
+Game portraits, the save previews and the map shots.
 
 - **Canvas.** 720 dp spans the view's height; the stock 4:3 canvas is the
   central 960 dp (1 u = 1.5 dp), so the navigation stays in the leading half
   of the 4:3 canvas and the frames on the central axis at every aspect
   (section 3). Checked at 4:3, 16:9 and 21:9.
-- **Arc and bars.** The Atlas's arc path, with its shaded edge, highlight and
-  25 rivets, and six hook bars at the stock steps (section 6). An entry's
-  target is its whole 27 u pitch (section 3).
-- **Frames.** The claw corner is the Atlas's silhouette with its socket and a
-  rim cut to the body by a mask; a frame is four mirrored corners, the 1.5 u
-  rails between them and a black body inset 25 u at each end. The home bottom
-  bar draws the lower pair only.
-- **Buttons.** The 3-slice outline with the graded plate at rest and the even
-  rollover plate when lit.
+- **Arc and bars.** `curve_ig` at 50,102,150,362 and the six item bars at the
+  stock steps (section 6): `bar` for the first four rows, `bar2` and `bar3`
+  for the last two, and `bar4` for the first row in a game. A bar rests at
+  0.6 and lights to full, as the stock bars' matcolor does. An entry's target
+  is its whole 27 u pitch (section 3).
+- **Frames.** `window_cornerUL` mirrored into the four 38x32 u corners,
+  `window_top` as the 4 u rails between them, and a black body inset 25 u at
+  each end, all at the frame's matcolor. The home bottom bar draws the lower
+  pair only.
+- **Buttons.** The `button/corner`, `strip` and `invcorner` 3-slice at rest
+  and its `rollover_` forms when lit. Title bars, header bars, setting rows,
+  tabs, picture frames, the check box, the slider and the scroll bar caps
+  use their stock textures the same way.
 - **Type.** The display face for navigation, titles and bottom bars, the body
   face for buttons and prompts, at the stock `textscale` values. The retained
   interface draws the traced faces 6% smaller than the stock atlases at the
@@ -2019,9 +2036,12 @@ Tommy's three New Game portraits, which are pictures, not furniture.
 
 #### Interaction, motion and sound
 
-- Hover and focus follow section 7. Focus is the hover treatment plus the
-  rim at full `prey.rail`: the hook bar redrawn in it for a navigation entry,
-  the outline for a button, a hairline under a bottom-bar action. While the
+- Hover and focus follow section 7. Focus, which the stock never shows, is
+  the hover treatment with a copy of the texture added over it at half
+  strength, so the traced rim lights along the stock silhouette: the bar for
+  a navigation entry, the rollover plate for a button, the plate for a
+  setting row or tab. A check box takes an outline in `prey.rail`, and a
+  bottom-bar action a hairline under it. While the
   pointer leads, only the entry under it is lit.
 - The arrow keys and a controller step down the arc and wrap through the
   bottom bar; in a frame they step between its buttons and its bottom action.
@@ -2193,7 +2213,8 @@ their bonus panel are not carried over.
 #### Options
 
 A full page on the Options page's 0.50 body, with the stock tab furniture
-(section 6) as vectors: four top tabs at 125,35 (110x20 u each, 440 u in all,
+(section 6) in its own textures (`tabedge` and `tabstrip`, `tabtop`,
+`tabhstrip` and `tabbottom`, lit by their `active` forms): four top tabs at 125,35 (110x20 u each, 440 u in all,
 short of the page's end so the next-tab key fits after them), the 570x370 u
 tab page at 25,55 with its wash, its shading from the top and from the
 leading edge of the inner page, and its `prey.separator` outline, and a 100 u
@@ -2716,9 +2737,6 @@ coordinates, so the retained document is the stock screen redrawn.
 - The multiplayer scoreboard, spectate and chat overlays, which are HUD
   (section 10) rather than menus, and the HUD itself. The scoreboard's
   layouts for openPR06's 32 players are stock windows (section 10.6).
-- The hook bars and the arc are the Atlas's reconstructions and are lighter
-  than the stock art: the stock hook is about 15 u wide where the vector one
-  is 11 u, and the stock arc carries a socket where each bar joins it.
 
 ### 12.6 The initializing screen
 

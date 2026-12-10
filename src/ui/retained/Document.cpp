@@ -75,7 +75,7 @@ bool ValidProperty(const std::string& name, const Value& value) {
 		else if (name == "backdrop-glitch-phase") valid = value.type == ValueType::Number && value.data[0] >= 0 && value.data[0] <= 65536;
 		else if (name == "flex-grow" || name == "flex-shrink") valid = value.type == ValueType::Number && value.data[0] >= 0;
 		else if (name == "image-offset-x" || name == "image-offset-y") valid = value.type == ValueType::Number;
-		else if (name == "image-scale-x" || name == "image-scale-y") valid = value.type == ValueType::Number && value.data[0] > 0;
+		else if (name == "image-scale-x" || name == "image-scale-y") valid = value.type == ValueType::Number && value.data[0] != 0; // Negative mirrors.
 		else if (name == "font-family") valid = value.type == ValueType::Font;
 		else if (name == "text") valid = value.type == ValueType::Text;
 		else if (name == "transform") valid = value.type == ValueType::Transform;
@@ -1626,8 +1626,8 @@ private:
 				auto property = Typed(*member,propertyPath);
 				Property(name,property,*member,propertyPath);
 				Require(name != "text" || result.type == "text",*member,propertyPath,"Text content requires a text node");
-				// Pictorial content is the specification's bitmap exception: levelshots,
-				// backdrops and previews. Furniture stays vector art on other nodes.
+				// Pictures (levelshots, backdrops, previews) and the stock menu
+				// furniture draw through image nodes; vector art uses other nodes.
 				Require(!name.starts_with("image") || result.type == "image",*member,propertyPath,"Image properties require an image node");
 				if (const auto* leaves = ShorthandLeaves(name)) for (const auto& leaf : *leaves) result.properties[leaf] = property;
 				else sides.emplace_back(MemberName(member),std::move(property));

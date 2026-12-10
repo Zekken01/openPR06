@@ -5,9 +5,11 @@
     python tools/ui/build_retained_screens.py           write the documents
     python tools/ui/build_retained_screens.py --check   exit 1 if any is stale
 
-The documents are the Prey front end's navigation rebuilt as vectors for the
-retained interface (docs/dev/ui/document-format.md), drawn to the measurements
-of docs/dev/prey-ui-visual-design.md and its Interface Atlas. Section 12.5 of
+The documents are the Prey front end's navigation rebuilt for the retained
+interface (docs/dev/ui/document-format.md), drawn to the measurements of
+docs/dev/prey-ui-visual-design.md and its Interface Atlas. The furniture is
+the stock menu art, composed as the stock windows compose it; vectors draw
+only what has no stock texture. Section 12.5 of
 that specification describes what they replace and how the session presents
 them. They are committed under content/basepr/pak0/guis/menu/ (the loading
 screen under guis/loading/) and present only
@@ -81,8 +83,6 @@ TEXT_BUTTON_OFF = rgb("#B5C9E3", 0.3)   # prey.text.buttonOff
 TEXT_HOVER = rgb("#FFFFFF")             # prey.text.hover
 RAIL = rgb("#B3C6E2")                   # prey.rail
 PLATE_BUTTON = "#6F86A1"                # prey.plate.button
-PLATE_TITLE = rgb("#5C6C81", 0.69)      # prey.plate.title
-ARC_BAR = rgb("#9AB1CA")                # prey.arc, bars
 SHADOW = [0, 0, 0, 0.95]                # the engine drop shadow
 
 # Stock motion (section 8).
@@ -300,27 +300,6 @@ def label(ident: str, key: str, box, face: str, scale: float, tint: list[float],
     return nodes
 
 
-def poly(ident: str, points: list, *, fill=None, stroke=None, closed: bool = True) -> dict:
-    """A straight-edged path. Each coordinate is in dp, or a
-    {"fraction", "dp"} pair measured on the node's box, so the shape follows
-    a node that changes size."""
-    commands = [{"id": f"p{index}", "op": "move" if index == 0 else "line", "points": [[x, y]]}
-                for index, (x, y) in enumerate(points)]
-    if closed:
-        commands.append({"id": "close", "op": "close"})
-    result = {"id": ident, "commands": commands}
-    if fill is not None:
-        result["fill"] = fill
-    if stroke is not None:
-        result["stroke"] = stroke
-    return result
-
-
-def far(dp: float = 0.0) -> dict:
-    """A coordinate measured back from the node's far edge."""
-    return {"fraction": 1, "dp": round(-dp, 3)}
-
-
 # ----------------------------------------------------------------- timelines
 
 def track(node: str, prop: str, keys: list) -> dict:
@@ -410,104 +389,128 @@ def control(key: str, ids: dict, *, action: str | None = None, event: str | None
 
 
 # ----------------------------------------------------------------- furniture
-# Section 6 and Appendix B, as the Interface Atlas constructs them.
+# Section 6 and Appendix B: the stock furniture, drawn from the stock
+# textures (content/basepr/pak1/guis/assets/menu, traced at four times their
+# retail size) and composed as src/ui/Window.cpp composes them for the
+# classic GUIs: a buttonDef's three segments (DrawRetailSegments) and a
+# superWindowDef's mirrored corners and strips (DrawRetailSuperWindowFrame).
+# A control's focus draws its lit texture a second time over the first, so
+# the plate stands out more than under the pointer without art of its own.
 
-CLAW_D = ("M47 0H128V7.5C116 9.5 103 14.5 93 18.5C89 42 84 74 71.5 106C64 115 36 117 17 104.5"
-          "C6 96 1 79 2 60C3 42 10 28 19 19C28 10 37 3.5 47 0Z")
-CLAW_W, CLAW_H = 38, 32                       # drawn size of the 128x128-texel corner
-CLAW_SCALE = (CLAW_W * U / 128, CLAW_H * U / 128)
-
-
-def claw_symbol(doc: Document) -> str:
-    """The claw corner (window_cornerUL): a slate body, its dark oval socket
-    and the pale rim, 7 texels wide inside the silhouette. The rim is a
-    14-texel stroke that each corner's mask cuts to the body."""
-    if "claw" not in doc.symbols:
-        sx, sy = CLAW_SCALE
-        doc.symbols["claw"] = [
-            svg("body", CLAW_D, scale=CLAW_SCALE, fill=linear([0, 0], [CLAW_W * U, CLAW_H * U], [
-                (0, rgb("#576272")), (0.55, rgb("#3B4351")), (1, rgb("#2E3541"))])),
-            svg("socket", ellipse_d(43.5, 66.5, 16.5, 21.5), scale=CLAW_SCALE,
-                fill=radial([43.5 * sx, 66.5 * sy], [43.5 * sx, 88 * sy], [
-                    (0, rgb("#14171B")), (0.72, rgb("#171B20")), (1, rgb("#363E4A"))])),
-            svg("rim", CLAW_D, scale=CLAW_SCALE, stroke=stroke(solid(RAIL), 14 * (sx + sy) / 2, join="round")),
-        ]
-    return "claw"
+MENU_ART = "guis/assets/menu/"
+# Focus, which the stock never shows: a texture's copy added over it at half
+# strength, so its traced rim lights along the stock silhouette and its text
+# keeps its contrast. Hover is the stock's own.
+FOCUS_GLOW = {"image-blend": keyword("additive"), "image-color": colour([0.5, 0.5, 0.5, 1])}
+CLAW_W, CLAW_H = 38, 32                       # every menu frame's cornerSize
+FRAME_EDGE = 4                                # and its edgeSize: the depth of the top and foot strips
 
 
-def claw(doc: Document, ident: str, corner: str) -> dict:
-    """One corner of a frame: "ul", "ur", "ll" or "lr", mirrored into place."""
-    props = absolute(width=CLAW_W, height=CLAW_H,
+def tex(ident: str, source: str, place, *, flip_x: bool = False, flip_y: bool = False, **more) -> dict:
+    """A stock texture stretched over `place` (a box in stock units, or
+    placement properties), as DrawMaterial draws it. A flip mirrors it in
+    place, as DrawMaterial's negative width or height does: the texture
+    coordinates run backwards over the same quad, so a mirrored piece meets
+    its neighbour on the same pixel an unmirrored one would."""
+    props = {**(absolute(*place) if isinstance(place, tuple) else place), **PASSIVE, **more}
+    if flip_x:
+        props["image-scale-x"] = number(-1)
+    if flip_y:
+        props["image-scale-y"] = number(-1)
+    return picture(ident, source, props)
+
+
+def segments(ident: str, box, start: str, middle: str, end: str | None, edge: float, *, vertical: bool = False,
+             glow: bool = False, **more) -> dict:
+    """A buttonDef's leftMat, middleMat and rightMat (DrawRetailSegments): the
+    ends `edge` u long and the middle stretched between them, across the box
+    or, `vertical`, down it. Without an end texture the start is mirrored
+    there. `box` is in the parent's units and `more` goes to the group, so
+    its opacity covers all three. `glow` adds the pieces to what is beneath
+    (FOCUS_GLOW)."""
+    x, y, w, h = box
+    span = h if vertical else w
+    lead = min(edge, span)
+    trail = min(edge, span - lead)
+
+    def piece(at: float, size: float) -> tuple:
+        return (0, at, w, size) if vertical else (at, 0, size, h)
+    blend = FOCUS_GLOW if glow else {}
+    parts = [tex(f"{ident}-start", start, piece(0, lead), **blend)]
+    if span - lead - trail > 0:
+        parts.append(tex(f"{ident}-middle", middle, piece(lead, span - lead - trail), **blend))
+    if trail > 0:
+        mirror = {("flip_y" if vertical else "flip_x"): end is None}
+        parts.append(tex(f"{ident}-end", end or start, piece(span - trail, trail), **mirror, **blend))
+    return group(ident, {**absolute(x, y, w, h), **PASSIVE, **more}, parts)
+
+
+def claw(ident: str, corner: str, alpha: float = 1.0) -> dict:
+    """One corner of a frame (window_cornerUL, the cornerSize of every menu
+    frame): "ul", "ur", "ll" or "lr", mirrored into place."""
+    place = absolute(width=CLAW_W, height=CLAW_H,
                      left=0 if corner[1] == "l" else None, right=0 if corner[1] == "r" else None,
                      top=0 if corner[0] == "u" else None, bottom=0 if corner[0] == "l" else None)
-    props["transform"] = transform(sx=1 if corner[1] == "l" else -1, sy=1 if corner[0] == "u" else -1)
-    props.update(PASSIVE)
-    return vector(ident, props, symbol=claw_symbol(doc), mask={"paths": [
-        svg("body", CLAW_D, scale=CLAW_SCALE, fill=solid([1, 1, 1, 1]))]})
+    return tex(ident, MENU_ART + "window_cornerUL", place, flip_x=corner[1] == "r", flip_y=corner[0] == "l",
+               opacity=number(alpha))
 
 
-def frame_parts(doc: Document, ident: str, alpha: float, inset: float, *, upper: bool = True,
-                ends: float = 25) -> list[dict]:
+def frame_strip(ident: str, place, alpha: float, *, foot: bool) -> dict:
+    """A frame's top strip (window_top, edgeSize 4 deep), or its foot, the
+    same strip mirrored."""
+    return tex(ident, MENU_ART + "window_top", place, flip_y=foot, opacity=number(alpha))
+
+
+def frame_parts(ident: str, alpha: float, inset: float, *, upper: bool = True, ends: float = 25) -> list[dict]:
     """The claw-cornered frame (superWindowDef) as parts that follow their
     parent's box: a black body `ends` u inside each end (25 on every frame
-    but the death screen's) and `inset` u below the top, a 1.53 u rail along
-    the top and the foot between the corners, and the four claws. There are
-    no side rails. `upper` is false for a frame no taller than its corners,
-    which draws only the lower pair and the foot rail; a growing frame keeps
-    its upper parts in "<ident>-upper" so that a timeline can bring them in."""
-    rail = colour(RAIL)
+    but the death screen's) and `inset` u below the top (the stock margins),
+    the corners and the strips between them along the top and the foot.
+    There are no side strips. Every part takes the frame's matcolor alpha
+    `alpha`, as the stock frame draws its background, corners and strips.
+    `upper` is false for a frame no taller than its corners, which draws only
+    the lower pair and the foot; a growing frame keeps its upper parts in
+    "<ident>-upper" so that a timeline can bring them in."""
     parts = [
         group(f"{ident}-body", {**absolute(left=ends, right=ends, top=inset, bottom=0),
                                 "background-color": colour([0, 0, 0, alpha]), **PASSIVE}),
-        group(f"{ident}-rail-foot", {**absolute(left=CLAW_W, right=CLAW_W, bottom=0, height=1.53),
-                                     "background-color": rail, **PASSIVE}),
-        claw(doc, f"{ident}-claw-ll", "ll"),
-        claw(doc, f"{ident}-claw-lr", "lr"),
+        frame_strip(f"{ident}-rail-foot", absolute(left=CLAW_W, right=CLAW_W, bottom=0, height=FRAME_EDGE), alpha, foot=True),
+        claw(f"{ident}-claw-ll", "ll", alpha),
+        claw(f"{ident}-claw-lr", "lr", alpha),
     ]
     if upper:
         parts.append(group(f"{ident}-upper", {**FULL, "opacity": number(1), **PASSIVE}, [
-            group(f"{ident}-rail-top", {**absolute(left=CLAW_W, right=CLAW_W, top=0, height=1.53),
-                                        "background-color": rail, **PASSIVE}),
-            claw(doc, f"{ident}-claw-ul", "ul"),
-            claw(doc, f"{ident}-claw-ur", "ur"),
+            frame_strip(f"{ident}-rail-top", absolute(left=CLAW_W, right=CLAW_W, top=0, height=FRAME_EDGE), alpha, foot=False),
+            claw(f"{ident}-claw-ul", "ul", alpha),
+            claw(f"{ident}-claw-ur", "ur", alpha),
         ]))
     return parts
 
 
 def title_bar(ident: str, box, *, inverted: bool = False) -> dict:
-    """A frame title bar: wider at the top, or at the foot when `inverted`
-    (the bottom title bar), so the pair frames the panel like a lens."""
-    x, y, w, h = box
-    d = f"M5 0H{w - 5}L{w - .5} {h}H.5Z" if inverted else f"M.75 0H{w - .75}L{w - 7.5} {h}H7.5Z"
-    return vector(ident, {**absolute(x, y, w, h), **PASSIVE}, [svg("plate", d, fill=solid(PLATE_TITLE))])
+    """A frame title bar: titlebar_corner and titlebarstrip, edgeWidth 12,
+    or at the foot (`inverted`) titlebar_corner_inv, edgeWidth 8; the corner
+    is mirrored at the trailing end."""
+    corner, edge = ("titlebar_corner_inv", 8) if inverted else ("titlebar_corner", 12)
+    return segments(ident, box, MENU_ART + corner, MENU_ART + "titlebarstrip", None, edge)
 
 
-def button_d(w: float, h: float) -> str:
-    """The 3-slice button's outline: a curved slope at its leading end, wider
-    at the foot, and a slanted chamfer at its trailing end (edgeWidth 12)."""
-    e, t, b = 12, h * .06, h * .95
-    return (f"M{e * .95} {t}H{w - e * .9}L{w - e * .3} {h * .5}L{w - e * .23} {b}H{e * .3}"
-            f"Q{e * .14} {b} {e * .18} {h * .8}L{e * .28} {h * .5}Q{e * .36} {t} {e * .95} {t}Z")
+BUTTON_ART = tuple(MENU_ART + "button/" + name for name in ("corner", "strip", "invcorner"))
+BUTTON_LIT_ART = tuple(MENU_ART + "button/rollover_" + name for name in ("corner", "strip", "invcorner"))
 
 
 def button(doc: Document, ident: str, key: str, box, *, action: str | None = None, event: str | None = None,
            scale: float = 0.33, enabled=None, extra=(), extra_tracks: dict | None = None, **more) -> dict:
-    """A 3-slice button (section 6): the graded plate at rest, the even
-    rollover plate and a white label under the pointer or focus, and for
-    focus the outline at full prey.rail as well, so it stays visible when the
-    pointer rests elsewhere (section 7). `extra` are further parts in the
-    button's subtree and `extra_tracks` their feedback, for content a button
-    reveals while it is lit."""
+    """A 3-slice button (section 6): button/corner, strip and invcorner at
+    edgeWidth 12, swapped for their rollover_ forms and a white label under
+    the pointer or focus; focus draws the rollover plate twice, so it stays
+    visible when the pointer rests elsewhere (section 7). `extra` are further
+    parts in the button's subtree and `extra_tracks` their feedback, for
+    content a button reveals while it is lit."""
     x, y, w, h = box
-    d = button_d(w, h)
-    edge = stroke(solid(rgb(PLATE_BUTTON)), 1.2 * U, join="round")
-    size = {**absolute(0, 0, w, h), **PASSIVE}
-    plate = vector(f"{ident}-plate", {**size, "opacity": number(1)}, [svg("plate", d, fill=linear(
-        [0, 0], [w * U, 0], [(0, rgb(PLATE_BUTTON, 0.77)), (1, rgb(PLATE_BUTTON, 0.06))]), stroke=edge)])
-    hot = vector(f"{ident}-hot", {**size, "opacity": number(0)}, [
-        svg("plate", d, fill=solid(rgb(PLATE_BUTTON, 0.30)), stroke=edge)])
-    rim = vector(f"{ident}-rim", {**size, "opacity": number(0)}, [
-        svg("rim", d, stroke=stroke(solid(RAIL), 1.5 * U, join="round"))])
+    plate = segments(f"{ident}-plate", (0, 0, w, h), *BUTTON_ART, 12, opacity=number(1))
+    hot = segments(f"{ident}-hot", (0, 0, w, h), *BUTTON_LIT_ART, 12, opacity=number(0))
+    rim = segments(f"{ident}-rim", (0, 0, w, h), *BUTTON_LIT_ART, 12, glow=True, opacity=number(0))
     text_nodes = label(f"{ident}-label", key, (0, 0, w, h), BODY, scale, TEXT_BUTTON, shadow=True, ty=1)
 
     def lit(plate_on: float, hot_on: float, rim_on: float, tint: list[float]) -> list:
@@ -693,90 +696,36 @@ def page_foot(doc: Document, prompts: list[dict] = ()) -> tuple:
 
 # ------------------------------------------------------- the arc of hooks
 
-ARC_D = "M61.5 104C55 175 53 235 64 275C76 320 105 375 140 415C158 435 175 449 192 461"
-ARC_LIGHT_D = "M62.6 104C56 175 54.2 235 65.2 275C77 320 106 375 141 415C159 435 176 449 193 461"
 # Each entry: bar x, bar y, bar length, label x, label slide, bar slide (section 6).
 NAV_ROWS = [(62, 208, 178, 76, -6, -5), (65, 235, 140, 82, -9, -5), (70, 262, 146, 87, -9, -5),
             (78, 289, 146, 94, -9, -6), (89, 316, 115, 105, -9, -5), (105, 343, 80, 123, -9, -5)]
 NAV_PITCH = 27
 BAR_H = 19.5
-
-
-def _cubic(p0, p1, p2, p3, t: float) -> tuple[float, float]:
-    m = 1 - t
-    return tuple(m ** 3 * a + 3 * m * m * t * b + 3 * m * t * t * c + t ** 3 * d for a, b, c, d in zip(p0, p1, p2, p3))
-
-
-def arc_points(count: int) -> list[tuple[float, float]]:
-    """`count` points at equal distances along the arc, ends excluded."""
-    numbers = [float(v) for v in re.findall(r"-?\d*\.?\d+", ARC_D)]
-    pairs = list(zip(numbers[0::2], numbers[1::2]))
-    samples = []
-    for index in range(0, len(pairs) - 1, 3):
-        segment = pairs[index:index + 4]
-        samples += [_cubic(*segment, step / 200) for step in range(200 if index + 4 < len(pairs) else 201)]
-    lengths = [0.0]
-    for a, b in zip(samples, samples[1:]):
-        lengths.append(lengths[-1] + math.dist(a, b))
-    result, cursor = [], 0
-    for step in range(1, count + 1):
-        want = lengths[-1] * step / (count + 1)
-        while lengths[cursor + 1] < want:
-            cursor += 1
-        span = lengths[cursor + 1] - lengths[cursor]
-        f = (want - lengths[cursor]) / span if span else 0
-        a, b = samples[cursor], samples[cursor + 1]
-        result.append((a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f))
-    return result
+ARC_BOX = (50, 102, 150, 362)        # MainOG_BarCurve and MainIG_BarCurve
+# Each row's bar texture (MainOG_Bar_* and MainIG_Bar_*): the in-game menu's
+# first row, Resume Game, has bar4.
+NAV_BARS = ["bar", "bar", "bar", "bar", "bar2", "bar3"]
+NAV_BARS_IN_GAME = ["bar4", *NAV_BARS[1:]]
 
 
 def arc() -> dict:
-    """The silver-blue arc with its rivets (curve_ig): a shaded edge, the
-    rail, a highlight, and 25 rivets along the inner edge, every fourth one a
-    socket."""
-    paths = [
-        svg("edge", ARC_D, stroke=stroke(solid(rgb("#1E2632")), 5.4 * U, cap="butt", join="round")),
-        svg("rail", ARC_D, stroke=stroke(solid(rgb("#93ACC4")), 2.6 * U, cap="round", join="round")),
-        svg("light", ARC_LIGHT_D, stroke=stroke(solid(rgb("#C8DAEA", 0.5)), 0.7 * U, join="round")),
-    ]
-    for index, (x, y) in enumerate(arc_points(25), start=1):
-        if index % 4 == 0:
-            paths.append(svg(f"socket{index}", ellipse_d(x + 1.9, y, 2.1, 2.1), fill=solid(rgb("#2A323D")),
-                             stroke=stroke(solid(rgb("#93ACC4")), 0.9 * U)))
-        else:
-            paths.append(svg(f"rivet{index}", ellipse_d(x + 1.9, y, 1.1, 1.1), fill=solid(rgb("#93ACC4"))))
-    return vector("nav-arc", {**absolute(0, 0, CANVAS_W, CANVAS_H), "opacity": number(0.85), **PASSIVE}, paths)
+    """The arc the entries hang from (curve_ig at its stock rect)."""
+    return tex("nav-arc", MENU_ART + "curve_ig", ARC_BOX)
 
 
-HOOK_D = ("M11.5 13.6H5.4C2.3 13.6 1 11.3 1 8.6C1 5.6 3 3.6 6 3.6L7.4 1.2L8.2 3.9C10.6 4.6 11.2 6.5 10.2 8.4"
-          "L8.5 8.6C8.8 7.2 8 6.2 6.4 6.2C4.7 6.2 3.7 7.3 3.7 8.8C3.7 10.4 4.8 11.1 6.4 11.1H11.5Z")
-HOOK_FOOT_D = "M6.4 13.6C7.6 15.4 7.6 17.4 5.2 18.6L4.4 17.3C5.6 16.5 5.4 15.2 4.2 13.6Z"
-
-
-def hook_bar(ident: str, length_u: float, tint: list[float], *, weight: float = 1.0) -> list[dict]:
-    """A navigation bar (bar.tga): a hairline that begins in a hook at the arc
-    and ends in a small ring."""
-    return [
-        svg("line", f"M10.5 13.6H{length_u - 5.5}", stroke=stroke(solid(tint), weight * U)),
-        svg("hook", HOOK_D, fill=solid(tint)),
-        svg("foot", HOOK_FOOT_D, fill=solid(tint)),
-        svg("ring", ellipse_d(length_u - 3.2, 13.6, 2.1, 2.1), fill=solid(rgb("#05080C")),
-            stroke=stroke(solid(tint), 1.1 * weight * U)),
-    ]
-
-
-def nav_entry(doc: Document, ident: str, key: str, row: int, *, action: str | None = None, event: str | None = None,
-              scale: float = 0.39, **more) -> dict:
-    """One entry on the arc. The whole 27 u pitch is the target (section 3).
+def nav_entry(doc: Document, ident: str, key: str, row: int, bar: str, *, action: str | None = None,
+              event: str | None = None, scale: float = 0.39, **more) -> dict:
+    """One entry on the arc: its stock bar texture `bar` (bar, bar2, bar3 or
+    bar4) at matcolor 0.6. The whole 27 u pitch is the target (section 3).
     Under the pointer or focus the bar brightens to 1.0 and slides toward the
     arc with its label, over 150 ms, and returns over 200 ms; focus also
-    draws the bar at full prey.rail."""
+    draws the bar a second time."""
     bx, by, bar_len, lx, label_dx, bar_dx = NAV_ROWS[row]
     left, top = bx - 6, by - 4
-    bar_box = {**absolute(bx - left, by - top, bar_len, BAR_H), **PASSIVE}
+    bar_box = (bx - left, by - top, bar_len, BAR_H)
     bars = group(f"{ident}-bars", {**absolute(0, 0, 214, NAV_PITCH), "transform": transform(), **PASSIVE}, [
-        vector(f"{ident}-bar", {**bar_box, "opacity": number(0.6)}, hook_bar(f"{ident}-bar", bar_len, ARC_BAR)),
-        vector(f"{ident}-rim", {**bar_box, "opacity": number(0)}, hook_bar(f"{ident}-rim", bar_len, RAIL, weight=1.5)),
+        tex(f"{ident}-bar", MENU_ART + bar, bar_box, opacity=number(0.6)),
+        tex(f"{ident}-rim", MENU_ART + bar, bar_box, opacity=number(0), **FOCUS_GLOW),
     ])
     # The stock label box sits 8 u above its bar and is 25 u tall.
     text_nodes = label(f"{ident}-label", key, (lx - left, by - 8 - top, 300, 25), DISPLAY, scale, TEXT_NAV,
@@ -878,7 +827,7 @@ def small_frame(doc: Document, ident: str, title_key: str, title_scale: float, t
         {"op": "setState", "values": {f"{ident}.visible": False, "page.open": False}},
         {"op": "focus", "control": origin},
     ]
-    parts = frame_parts(doc, ident, 0.7, 1)
+    parts = frame_parts(ident, 0.7, 1)
     for part in parts:
         if part["id"] == f"{ident}-upper":
             part["properties"]["opacity"] = number(0)
@@ -1040,7 +989,8 @@ def home_document(ident: str, in_game: bool) -> dict:
         navigation = {"up": nav_ids[index - 1] if index else link_ids[0],
                       "down": nav_ids[index + 1] if index + 1 < len(rows) else link_ids[0],
                       "right": link_ids[0]}
-        entries.append(nav_entry(doc, name, key, index, scale=0.40 if name == "nav_exit" else 0.39,
+        entries.append(nav_entry(doc, name, key, index, (NAV_BARS_IN_GAME if in_game else NAV_BARS)[index],
+                                 scale=0.40 if name == "nav_exit" else 0.39,
                                  navigation=navigation, **how))
     bottom_links = []
     for index, (name, key, box, event) in enumerate(links):
@@ -1059,7 +1009,7 @@ def home_document(ident: str, in_game: bool) -> dict:
         focus_first = {"op": "focus", "control": first}
 
     bx, by, bw, bh = BOTTOM_BAR
-    bottom = group("bottom", absolute(bx, by, bw, bh), [*frame_parts(doc, "bottom", 0.5, 7, upper=False), *bottom_links])
+    bottom = group("bottom", absolute(bx, by, bw, bh), [*frame_parts("bottom", 0.5, 7, upper=False), *bottom_links])
     # Select and Back (Exit on the title, which asks first; Resume in a game)
     # on a section raised from the bar's body at its trailing end, inside the
     # lower claw.
@@ -1119,7 +1069,7 @@ LIST_SELECTION = rgb("#A6BAD4", 0.30)   # prey.list.selection
 LIST_OUTLINE = rgb("#B5C9E3", 0.70)
 PICTURE_FRAME = rgb("#A7C4E8")       # prey.frame.picture
 PAGE_WASH = rgb("#4A5263", 0.10)     # prey.page.wash
-SCROLL_RAIL, SCROLL_THUMB = rgb("#ADC5E3", 0.35), rgb("#BDD3F0", 0.85)   # prey.scroll
+SCROLL_THUMB = rgb("#BDD3F0", 0.85)      # prey.scroll
 ROWS = 64                            # RETAINED_LOAD_ROWS in the session: the saves the list holds at a time
 ROW_H = 20                           # u: a list row's pitch
 CANCEL_KEY, OK_KEY = "#str_20328", "#str_04339"
@@ -1148,25 +1098,24 @@ def box_fill(ident: str, box, tint: list[float], *, border: list[float] | None =
 
 
 def picture_frame(ident: str, box) -> dict:
-    """The picture frame (pictureframe_corner, _left, _strip): a rounded
-    outline in prey.frame.picture, 1.4 u wide, with no fill."""
+    """The picture frame (LGPageFrame and the other superWindowDefs with
+    pictureframe_corner, pictureframe_left and pictureframe_strip, cornerSize
+    and edgeSize 4): the corner mirrored into the four corners, the strip
+    along the top and the foot, the left edge down both sides. It has no
+    fill."""
     x, y, w, h = box
-    r, k = 3.5 * U, 3.5 * U * 0.5523
-    right, foot = far(), far()
-    commands = [
-        {"id": "p0", "op": "move", "points": [[r, 0]]},
-        {"id": "p1", "op": "line", "points": [[far(r), 0]]},
-        {"id": "p2", "op": "cubic", "points": [[far(r - k), 0], [right, r - k], [right, r]]},
-        {"id": "p3", "op": "line", "points": [[right, far(r)]]},
-        {"id": "p4", "op": "cubic", "points": [[right, far(r - k)], [far(r - k), foot], [far(r), foot]]},
-        {"id": "p5", "op": "line", "points": [[r, foot]]},
-        {"id": "p6", "op": "cubic", "points": [[r - k, foot], [0, far(r - k)], [0, far(r)]]},
-        {"id": "p7", "op": "line", "points": [[0, r]]},
-        {"id": "p8", "op": "cubic", "points": [[0, r - k], [r - k, 0], [r, 0]]},
-        {"id": "close", "op": "close"},
-    ]
-    return vector(ident, {**absolute(x, y, w, h), **PASSIVE}, [
-        {"id": "frame", "commands": commands, "stroke": stroke(solid(PICTURE_FRAME), 1.4 * U, join="round")}])
+    c = 4
+    corner, side, strip = (MENU_ART + name for name in ("pictureframe_corner", "pictureframe_left", "pictureframe_strip"))
+    parts = [tex(f"{ident}-ul", corner, (0, 0, c, c)), tex(f"{ident}-ur", corner, (w - c, 0, c, c), flip_x=True),
+             tex(f"{ident}-ll", corner, (0, h - c, c, c), flip_y=True),
+             tex(f"{ident}-lr", corner, (w - c, h - c, c, c), flip_x=True, flip_y=True)]
+    if w > 2 * c:
+        parts += [tex(f"{ident}-top", strip, (c, 0, w - 2 * c, c)),
+                  tex(f"{ident}-foot", strip, (c, h - c, w - 2 * c, c), flip_y=True)]
+    if h > 2 * c:
+        parts += [tex(f"{ident}-left", side, (0, c, c, h - 2 * c)),
+                  tex(f"{ident}-right", side, (w - c, c, c, h - 2 * c), flip_x=True)]
+    return group(ident, {**absolute(x, y, w, h), **PASSIVE}, parts)
 
 
 def navigate(nodes: list[dict], ident: str, **directions: str) -> None:
@@ -1256,32 +1205,38 @@ def full_page(doc: Document, title_key: str, contents: list[dict], back: str, fo
     # action's textscale and `foot` further actions on the bottom title bar.
     # frame_parts' frame for a box that keeps its size, drawn in its order:
     # the body (`ends` 25 u in from each end, 7 u below the top), the foot
-    # rail, the lower claws, then the upper rail and claws. In page-clip the
-    # frame's bottom-right corner is (big, big) and its top-left corner is
-    # (big - width, big - height), where the "-lead" anchors stand.
-    ends, inset, rail = 25, 7, colour(RAIL)
+    # strip, the lower claws, then the top strip and the upper claws, all at
+    # the frame's matcolor alpha. In page-clip the frame's bottom-right
+    # corner is (big, big) and its top-left corner is (big - width,
+    # big - height), where the "-lead" anchors stand.
+    ends, inset = 25, 7
 
-    def strip(ident: str, clip_box: tuple, size: tuple, paint: dict) -> dict:
+    def strip(ident: str, clip_box: tuple, size: tuple, part) -> dict:
         """A fixed-length strip whose trailing end keeps its place in the
-        frame, under a clip that cuts its leading end where the frame's is."""
+        frame, under a clip that cuts its leading end where the frame's is.
+        `part` makes the strip's node from its placement."""
         x, y = clip_box
         return group(f"{ident}-clip", {**absolute(x, y, big, size[1]), **CLIP_ALL, **PASSIVE}, [
-            group(ident, {**absolute(bw - fw, bh - fh if ident == "page-body" else 0, *size), **paint, **PASSIVE})])
+            part(ident, absolute(bw - fw, bh - fh if ident == "page-body" else 0, *size))])
+
+    def body(ident: str, place: dict) -> dict:
+        return group(ident, {**place, "background-color": colour([0, 0, 0, alpha]), **PASSIVE})
     anchor = {"position": keyword("absolute"), **PASSIVE}
     parts = [
         group("page-frame-lead", {**absolute(big - bw, big - bh, fw, fh), **PASSIVE}, [
-            strip("page-body", (ends, inset), (fw - 2 * ends, fh - inset), {"background-color": colour([0, 0, 0, alpha])})]),
+            strip("page-body", (ends, inset), (fw - 2 * ends, fh - inset), body)]),
         group("page-frame-foot", {**anchor, **absolute(big - bw, 0, fw, big)}, [
-            group("page-rail-foot-clip", {**absolute(left=CLAW_W, bottom=0, width=big, height=1.53),
+            group("page-rail-foot-clip", {**absolute(left=CLAW_W, bottom=0, width=big, height=FRAME_EDGE),
                                           **CLIP_ALL, **PASSIVE}, [
-                group("page-rail-foot", {**absolute(bw - fw, 0, fw - 2 * CLAW_W, 1.53), "background-color": rail, **PASSIVE})]),
-            claw(doc, "page-claw-ll", "ll")]),
-        claw(doc, "page-claw-lr", "lr"),
+                frame_strip("page-rail-foot", absolute(bw - fw, 0, fw - 2 * CLAW_W, FRAME_EDGE), alpha, foot=True)]),
+            claw("page-claw-ll", "ll", alpha)]),
+        claw("page-claw-lr", "lr", alpha),
         group("page-upper", {**FULL, "opacity": number(0), **PASSIVE}, [
             group("page-upper-lead", {**absolute(big - bw, big - bh, fw, fh), **PASSIVE}, [
-                strip("page-rail-top", (CLAW_W, 0), (fw - 2 * CLAW_W, 1.53), {"background-color": rail}),
-                claw(doc, "page-claw-ul", "ul")]),
-            group("page-upper-trail", {**anchor, **absolute(0, big - bh, big, fh)}, [claw(doc, "page-claw-ur", "ur")])]),
+                strip("page-rail-top", (CLAW_W, 0), (fw - 2 * CLAW_W, FRAME_EDGE),
+                      lambda ident, place: frame_strip(ident, place, alpha, foot=False)),
+                claw("page-claw-ul", "ul", alpha)]),
+            group("page-upper-trail", {**anchor, **absolute(0, big - bh, big, fh)}, [claw("page-claw-ur", "ur", alpha)])]),
     ]
     # A list unfolds within the page (setting rows place it in "page"); here
     # "page" is a clip larger than the frame, and "page-contents" is the frame.
@@ -1347,7 +1302,7 @@ def dialog(doc: Document, ident: str, message, buttons: list[tuple], *, scrim: f
         other = names[(index + 1) % len(names)]
         plates.append(button(doc, names[index], key, (*spots[index], 80, 25), event=event, scale=0.33,
                              navigation={"left": other, "right": other, "up": names[index], "down": names[index]}))
-    frame = group(f"{ident}-frame", absolute(142, 132, 360, 140), [*frame_parts(doc, f"{ident}-frame", 0.7, 1), *text_nodes, *plates])
+    frame = group(f"{ident}-frame", absolute(142, 132, 360, 140), [*frame_parts(f"{ident}-frame", 0.7, 1), *text_nodes, *plates])
     stage = group(f"{ident}-stage", STAGE,
                   [frame])
     veil = group(f"{ident}-scrim", {**FULL, "background-color": colour([0, 0, 0, scrim])})
@@ -1366,31 +1321,34 @@ def confirm(doc: Document, ident: str, message, yes_key: str, action: str, *, de
     return dialog(doc, ident, message, [("yes", yes_key, f"{ident}Yes"), ("no", CANCEL_KEY, f"{ident}No")], detail=detail)
 
 
-def scrollbar(doc: Document, ident: str, viewport: str, box, key: str, step: float = ROW_H) -> dict:
-    """The list's scroll bar (section 6): a pale rail with shaped caps and a
-    brighter thumb, which lights toward white under the pointer or focus.
-    `step` is one row of the list it scrolls, in units."""
+def scrollbar(doc: Document, ident: str, viewport: str, box, key: str, step: float = ROW_H, *, caps: bool = True) -> dict:
+    """The list's scroll bar (section 6), as PREY.exe draws a list's own:
+    the guis/assets/scrollbarv rail and scrollbar_thumb, with the page's
+    scrollbarv_cap windows 4 u deep above it and mirrored below it. `box`
+    runs from the top of the upper cap to the foot of the lower one, as the
+    stock ListCap windows do, and the rail and the thumb's travel lie between
+    them; a list the stock gives no caps (`caps` false) gives the rail its
+    whole box. The thumb brightens under the pointer or focus. `step` is one
+    row of the list it scrolls, in units."""
     x, y, w, h = box
-    wide, cut = w * U, 4.5
-    def capsule(name: str, inset: float, tint: list[float]) -> dict:
-        a, b, c = inset, wide - inset, cut
-        return poly(name, [(a + c, a), (b - c, a), (b, a + c), (b, far(a + c)), (b - c, far(a)), (a + c, far(a)),
-                           (a, far(a + c)), (a, a + c)], fill=solid(tint))
+    inset = 4 if caps else 0
+    wide = w * U
     whole = {"position": keyword("absolute"), "left": length(0), "top": length(0), "width": length(100, "%"),
              "height": length(100, "%"), **PASSIVE}
-    trough = vector(f"{ident}-trough", dict(whole), [capsule("rail", 0, SCROLL_RAIL)])
-    base = vector(f"{ident}-thumb-base", {**whole, "opacity": number(1)}, [capsule("thumb", 3, SCROLL_THUMB)])
-    lit = vector(f"{ident}-thumb-lit", {**whole, "opacity": number(0)}, [capsule("thumb", 3, TEXT_HOVER)])
+    trough = picture(f"{ident}-trough", "guis/assets/scrollbarv", dict(whole))
+    base = picture(f"{ident}-thumb-base", "guis/assets/scrollbar_thumb", {**whole, "opacity": number(0.75)})
+    lit = picture(f"{ident}-thumb-lit", "guis/assets/scrollbar_thumb", {**whole, "opacity": number(0)})
     thumb = group(f"{ident}-thumb", {"position": keyword("absolute"), "left": length(0), "top": length(0),
                                      "width": length(wide), "height": length(36)}, [base, lit])
-    rail = group(f"{ident}-track", {"position": keyword("relative"), "display": keyword("block"), "width": length(wide),
-                                    "height": length(100, "%")}, [trough, thumb])
+    rail = group(f"{ident}-track", absolute(left=0, top=inset, width=w, bottom=inset), [trough, thumb])
+    ends = [tex(f"{ident}-cap-top", "guis/assets/scrollbarv_cap", (0, 0, w, 4)),
+            tex(f"{ident}-cap-foot", "guis/assets/scrollbarv_cap", (0, h - 4, w, 4), flip_y=True)] if caps else []
     def lighted(on: float) -> list:
-        return [(f"{ident}-thumb-base", "opacity", number(1 - on)), (f"{ident}-thumb-lit", "opacity", number(on))]
+        return [(f"{ident}-thumb-base", "opacity", number(0.75 * (1 - on))), (f"{ident}-thumb-lit", "opacity", number(on))]
     ids = doc.states(ident, {"default": lighted(0), "hover": lighted(1), "focus": lighted(1), "pressed": lighted(1),
-                             "disabled": [(f"{ident}-thumb-base", "opacity", number(0.4)), (f"{ident}-thumb-lit", "opacity", number(0))]},
+                             "disabled": [(f"{ident}-thumb-base", "opacity", number(0.3)), (f"{ident}-thumb-lit", "opacity", number(0))]},
                      enter=1, leave=1)
-    return group(ident, absolute(x, y, w, h), [rail],
+    return group(ident, absolute(x, y, w, h), [*ends, rail],
                  control={"role": "scrollbar", "label": key, "viewport": viewport, "orientation": "vertical",
                           "lineStep": round(step * U, 3), "minimumThumb": 36,
                           "parts": {"track": f"{ident}-track", "thumb": f"{ident}-thumb"}, "states": ids})
@@ -1528,7 +1486,7 @@ def load_game_document() -> dict:
         heads=[("#str_20128", (0, 0, 244, 20), -3), ("#str_20129", (245, 0, 69, 20), -3), ("#str_20130", (315, 0, 83, 20), -3)],
         boxes=[(0, 22, 244, 300), (245, 22, 69, 300), (315, 22, 69, 300)],
         frames=[(-2, -3, 403, 24), (-2, 21, 403, 300)],
-        viewport_box=(0, 25, 384, 292), bar_box=(384, 22, 16, 300),
+        viewport_box=(0, 25, 384, 292), bar_box=(384, 22, 16, 298),
         columns=[("name", 10, 232), ("date", 248, 66), ("time", 320, 62)], scale=0.31,
         chosen=[{"op": "call", "event": "loadRequested"}], list_key="#str_20127", verb=PROMPT_LOAD)
     chosen = {"op": ">=", "args": [{"state": "load.selected"}, 0]}
@@ -1861,9 +1819,6 @@ AUDIO_DEVICES = 16                       # RETAINED_AUDIO_DEVICES in the session
 OPTION_ROWS = 8                          # a choice's list shows this many options and scrolls the rest
 SEPARATOR = rgb("#BDCFE0")               # prey.separator
 TAB_TEXT, TAB_TEXT_HOVER = rgb("#B5C9E3", 0.7), rgb("#CCDEFA")   # prey.text.tab, prey.text.tabHover
-PAGE_SHADE = "#222A31"                   # the fadebg shading and the foot of an active tab
-PLATE_ROW = "#546579"                    # prey.plate.row
-SLIDER_RAIL, SLIDER_TICK, SLIDER_KNOB = rgb("#323C45"), rgb("#94B2CC"), rgb("#BBCDDE")   # prey.slider
 OPTION_H = 18                            # u: a row of a choice's list
 ELLIPSIS = {"text-overflow": keyword("ellipsis")}   # a name too long for its box ends in an ellipsis, not mid-letter
 # Each setting a row may change and how the engine takes it
@@ -1925,7 +1880,6 @@ VIDEO_PRESETS = 9                        # the Quality Preset row's values
 VIDEO_RESTART = ("r_mode", "r_customWidth", "r_customHeight", "r_screen", "r_fullscreenDesktop", "r_borderless",
                  "r_displayRefresh", "r_multiScreen", "r_windowWidth", "r_windowHeight", "r_multiSamples")
 APPLY_KEY, RESTART_NOTICE_KEY = "#str_20294", "#str_41073"
-PLATE_BOX = "#546579"                    # the group box, a horizontal fade
 # The Audio tab's rows the sound system has to act on: the session verb each
 # sends with its value (idSessionLocal::HandleRetainedSettingsPageRequest),
 # and what it reads: a CVar, or a state the session publishes. The volume
@@ -2119,28 +2073,26 @@ def stock_options(tab: str) -> dict:
     return result
 
 
-def row_d(w: float, h: float) -> str:
-    """A setting row's plate: a slanted cut at its leading end, wider at the
-    top, and a curved bracket at its trailing end."""
-    e, t, b = h / 2, 0.5, h - 0.5
-    return f"M{e * .06} {t}H{w - e * .8}C{w - e * .38} {t} {w - e * .24} {h * .45} {w - e * .25} {b}H{e * .65}Z"
+ROW_ART = tuple(MENU_ART + name for name in ("textbar_corner", "textbarstrip", "textbar_invcorner"))
+
+
+def row_plate(ident: str, w: float, h: float, **more) -> dict:
+    """A setting row's plate: textbar_corner, textbarstrip and
+    textbar_invcorner at the buttonDef's default edgeWidth, half its height."""
+    return segments(ident, (0, 0, w, h), *ROW_ART, h / 2, **more)
 
 
 def header_bar(ident: str, box, key: str | None, labels=()) -> list[dict]:
-    """A section header bar: rounded slanted ends, prey.plate.header, with
-    its heading in the display face at 0.45: its own `key` across the bar,
-    or `labels` (key, rect in the bar, textaligny), as the Controls pages
-    head their two columns."""
+    """A section header bar (text_titlebar_corner and text_titlebarstrip,
+    the corner mirrored at its trailing end), with its heading in the
+    display face at 0.45: its own `key` across the bar, or `labels` (key,
+    rect in the bar, textaligny), as the Controls pages head their two
+    columns."""
     x, y, w, h = box
-    e = h * 0.5
-    d = (f"M{e * .5} 0H{w - e * .5}Q{w - e * .04} 0 {w - e * .08} {h * .3}L{w - e * .75} {h}H{e * .75}"
-         f"L{e * .08} {h * .3}Q{e * .04} 0 {e * .5} 0Z")
     texts = label(f"{ident}-text", key, (x, y, w, h), DISPLAY, 0.45, TEXT_NAV, shadow=True, ty=-3) if key else []
     for index, (part, (lx, ly, lw, lh), lty) in enumerate(labels):
         texts += label(f"{ident}-text{index}", part, (x + lx, y + ly, lw, lh), DISPLAY, 0.45, TEXT_NAV, shadow=True, ty=lty)
-    return [vector(ident, {**absolute(x, y, w, h), **PASSIVE}, [
-                svg("bar", d, fill=solid(rgb("#111A25", 0.6)), stroke=stroke(solid(rgb("#6D7F95")), 1 * U, join="round"))]),
-            *texts]
+    return [segments(ident, box, MENU_ART + "text_titlebar_corner", MENU_ART + "text_titlebarstrip", None, h / 2), *texts]
 
 
 def setting_states(doc: Document, ident: str, value_node: str) -> dict:
@@ -2289,12 +2241,9 @@ def setting_row(doc: Document, ident: str, row: dict, origin) -> dict:
     x, y, w, h = row["rect"]
     setting = row_setting(doc, row)
     kind = setting["kind"]
-    d = row_d(w, h)
-    size = {**absolute(0, 0, w, h), **PASSIVE}
     children = [
-        vector(f"{ident}-plate", dict(size), [svg("plate", d, fill=linear([0, 0], [w * U, 0], [
-            (0, rgb(PLATE_ROW, 0.77)), (1, rgb(PLATE_ROW, 0.06))]), stroke=stroke(solid(rgb(PLATE_ROW)), 1 * U, join="round"))]),
-        vector(f"{ident}-rim", {**size, "opacity": number(0)}, [svg("rim", d, stroke=stroke(solid(RAIL), 1.5 * U, join="round"))]),
+        row_plate(f"{ident}-plate", w, h),
+        row_plate(f"{ident}-rim", w, h, glow=True, opacity=number(0)),
         *label(f"{ident}-label", row["label"], row["label_rect"], BODY, row.get("label_scale", 0.33), TEXT_LABEL, shadow=True,
                ty=row["label_ty"], align=row.get("label_align", "center"), centre=row.get("centre", False),
                **({"overflow": keyword("hidden"), **ELLIPSIS} if row.get("centre") else {})),
@@ -2361,18 +2310,17 @@ def setting_row(doc: Document, ident: str, row: dict, origin) -> dict:
             spec["columns"] = TILE_COLUMNS
     else:
         low, high, step = (setting.get(key, row[key]) for key in ("low", "high", "step"))
-        knob = 10 * U
-        ticks = [svg("rail", f"M3 {ch / 2 - 2.5}H{cw - 3}L{cw} {ch / 2}L{cw - 3} {ch / 2 + 2.5}H3L0 {ch / 2}Z", fill=solid(SLIDER_RAIL))]
-        for tick in range(0, 11):
-            at = 5 + (cw - 10) * tick / 10
-            ticks.append(svg(f"tick{tick}", ellipse_d(at, ch / 2, 0.9, 0.9), fill=solid(SLIDER_TICK)))
-        ring = [svg("ring", ellipse_d(5, ch / 2, 4, 4), fill=solid(rgb("#05080C")), stroke=stroke(solid(SLIDER_KNOB), 1.6 * U))]
+        # The stock slider (OGO_SmoothmouseBG and OGO_Smoothmouse):
+        # sliderbackground under the slider, and the sliderbutton thumb as
+        # tall as the slider. The stock slider has no fill.
+        knob = min(ch, 16)
         track_node = group(f"{ident}-track", absolute(cx, cy, cw, ch), [
-            vector(f"{ident}-rail", {**FULL, **PASSIVE}, ticks),
+            picture(f"{ident}-rail", "guis/assets/sliderbackground", {**FULL, **PASSIVE}),
             group(f"{ident}-fill", {"position": keyword("absolute"), "left": length(0), "top": ul(ch / 2 - 1), "width": length(0),
-                                    "height": ul(2), "background-color": colour(rgb("#94B2CC", 0.35)), **PASSIVE}),
-            group(f"{ident}-thumb", {"position": keyword("absolute"), "left": length(0), "top": length(0), "width": length(knob),
-                                     "height": ul(ch)}, [vector(f"{ident}-knob", {**FULL, **PASSIVE}, ring)]),
+                                    "height": ul(2), **PASSIVE}),
+            group(f"{ident}-thumb", {"position": keyword("absolute"), "left": length(0), "top": length(0), "width": ul(knob),
+                                     "height": ul(ch)}, [
+                picture(f"{ident}-knob", "guis/assets/sliderbutton", {**absolute(0, (ch - knob) / 2, knob, knob), **PASSIVE})]),
         ])
         number_x = cx + cw + row.get("number_gap", 6)
         value = label(f"{ident}-value", PLACEHOLDER, (number_x, 0, row.get("number_w", 40), h), BODY, row.get("number_scale", 0.28),
@@ -2439,10 +2387,8 @@ def plain_row(ident: str, row: dict, origin) -> tuple[dict, list[dict]]:
     """A setting row's plate and label without a control of its own, for a
     row that holds more than one field."""
     x, y, w, h = row["rect"]
-    size = {**absolute(0, 0, w, h), **PASSIVE}
     return ({"box": (origin[0] + x, origin[1] + y, w, h)}, [
-        vector(f"{ident}-plate", dict(size), [svg("plate", row_d(w, h), fill=linear([0, 0], [w * U, 0], [
-            (0, rgb(PLATE_ROW, 0.77)), (1, rgb(PLATE_ROW, 0.06))]), stroke=stroke(solid(rgb(PLATE_ROW)), 1 * U, join="round"))]),
+        row_plate(f"{ident}-plate", w, h),
         *label(f"{ident}-label", row["label"], row["label_rect"], BODY, row.get("label_scale", 0.33), TEXT_LABEL, shadow=True,
                ty=row["label_ty"], align=row.get("label_align", "center"), centre=row.get("centre", False))])
 
@@ -2466,13 +2412,12 @@ def size_row(doc: Document, ident: str, row: dict, origin) -> tuple[dict, str]:
 
 
 def detect_box(doc: Document, row: dict, origin) -> tuple[dict, str]:
-    """The Detect plate: the group box (rounded, a horizontal prey.plate.row
-    fade with its rim), its caption and the button that loads the
-    recommended preset."""
+    """The Detect plate: the group box (text_titlebox_left, text_titlebox and
+    text_titlebox_right, as OVN_Autodetect draws it), its caption and the
+    button that loads the recommended preset."""
     x, y, w, h = row["rect"]
-    d = f"M4 0.5H{w - 4}Q{w - .5} 0.5 {w - .5} 4V{h - 4}Q{w - .5} {h - .5} {w - 4} {h - .5}H4Q0.5 {h - .5} 0.5 {h - 4}V4Q0.5 0.5 4 0.5Z"
-    plate = vector("video-detect-plate", {**absolute(0, 0, w, h), **PASSIVE}, [svg("plate", d, fill=linear(
-        [0, 0], [w * U, 0], [(0, rgb(PLATE_BOX, 0.62)), (1, rgb(PLATE_BOX, 0.05))]), stroke=stroke(solid(rgb(PLATE_BOX)), 1 * U, join="round"))])
+    plate = segments("video-detect-plate", (0, 0, w, h), MENU_ART + "text_titlebox_left", MENU_ART + "text_titlebox",
+                     MENU_ART + "text_titlebox_right", h / 2)
     press = button(doc, "video_detect", row["button"], row["button_rect"], action=doc.session("videoDetect"),
                    scale=row.get("button_scale", 0.33))
     caption = label("video-detect-label", row["label"], row["label_rect"], BODY, row.get("label_scale", 0.33), TEXT_LABEL,
@@ -2545,7 +2490,6 @@ def bind_row(doc: Document, row: dict, origin) -> dict:
     doc.state[state] = {"type": "string", "initial": "", "keyBinding": row["bind"]}
     doc.state[f"{state}.more"] = {"type": "string", "initial": ""}
     x, y, w, h = row["rect"]
-    d = row_d(w, h)
     size = {**absolute(0, 0, w, h), **PASSIVE}
     kx, _, kw, _ = row["control_rect"]
     waiting = {"op": "==", "args": [{"state": CONTROLS_CAPTURE}, index]}
@@ -2567,9 +2511,8 @@ def bind_row(doc: Document, row: dict, origin) -> dict:
     for node in prompt:
         doc.bind(node["id"], "display", {"op": "select", "args": [waiting, "block", "none"]})
     children = [
-        vector(f"{ident}-plate", dict(size), [svg("plate", d, fill=linear([0, 0], [w * U, 0], [
-            (0, rgb(PLATE_ROW, 0.77)), (1, rgb(PLATE_ROW, 0.06))]), stroke=stroke(solid(rgb(PLATE_ROW)), 1 * U, join="round"))]),
-        vector(f"{ident}-rim", {**size, "opacity": number(0)}, [svg("rim", d, stroke=stroke(solid(RAIL), 1.5 * U, join="round"))]),
+        row_plate(f"{ident}-plate", w, h),
+        row_plate(f"{ident}-rim", w, h, glow=True, opacity=number(0)),
         *label(f"{ident}-label", row["label"], row["label_rect"], BODY, row.get("label_scale", 0.33), TEXT_LABEL, shadow=True,
                ty=row["label_ty"], align=row.get("label_align", "center"), centre=row.get("centre", False),
                overflow=keyword("hidden"), **ELLIPSIS),
@@ -2682,7 +2625,7 @@ def profiles_page(doc: Document, side: dict, origin) -> tuple[list[dict], str]:
         box_fill("profiles-ground", ground, [0, 0, 0, 0.5]),
         picture_frame("profiles-frame", ground),
         group("profiles-list", {**absolute(ground[0] + lx, ground[1] + ly, list_w, lh), "overflow": keyword("auto")}, [column]),
-        scrollbar(doc, "profiles_scroll", "profiles-list", (ground[0] + lx + list_w, ground[1] + ly, 16, lh), "#str_41166",
+        scrollbar(doc, "profiles_scroll", "profiles-list", (ground[0] + lx + list_w, ground[1] + ly - 3, 16, lh + 7), "#str_41166",
                   step=PROFILE_ROW_H),
         *text_of("OCP_ProfileNameEdit_text", TEXT_LABEL, "left"),
         picture_frame("profile-name-frame", field_box),
@@ -2695,31 +2638,26 @@ def profiles_page(doc: Document, side: dict, origin) -> tuple[list[dict], str]:
 # ------------------------------------------------------- Options: Reset Defaults
 
 RESET_SOURCE = ROOT / "content" / "basepr" / "pak0" / "guis" / "mainmenu" / "mainmenu_overlays.guifragment"
-CHECK_GROUND, CHECK_EDGE, CHECK_CROSS = rgb("#39424A"), rgb("#B8C9E6", 0.9), rgb("#ABC5DD")   # checkbox.tga, CHECKBOX_BORDERCOLOR
+CHECK_EDGE = rgb("#B8C9E6", 0.9)          # CHECKBOX_BORDERCOLOR
 
 
 def check_box(doc: Document, ident: str, key: str, box, caption_box, state: str) -> dict:
-    """A check box with its caption (section 6): the 12 u ground with its
-    border, the cross while it is ticked. The pointer whitens the border, as
-    the stock hover border does, and focus adds an outline at full
-    prey.rail. A press, or Accept, ticks or clears it. `box` and
-    `caption_box` are the stock windows' rects; the control spans both."""
+    """A check box with its caption (section 6), as RDChoice draws it: a 1 u
+    border in CHECKBOX_BORDERCOLOR, and checkbox.tga while it is ticked. The
+    pointer whitens the border, as the stock hover border does, and focus
+    adds an outline at full prey.rail. A press, or Accept, ticks or clears
+    it. `box` and `caption_box` are the stock windows' rects; the control
+    spans both."""
     bx, by, bw, bh = box
     cx, cy, cw, ch = caption_box
     left, top = bx, min(by, cy)
     right, foot = max(bx + bw, cx + cw), max(by + bh, cy + ch)
     at = (bx - left, by - top)
-    square = f"M0.5 0.5H{bw - .5}V{bh - .5}H0.5Z"
-    ground = vector(f"{ident}-box", {**absolute(*at, bw, bh), **PASSIVE}, [
-        svg("ground", square, fill=solid(CHECK_GROUND), stroke=stroke(solid(CHECK_EDGE), 1 * U))])
-    lit_edge = vector(f"{ident}-hot", {**absolute(*at, bw, bh), "opacity": number(0), **PASSIVE}, [
-        svg("edge", square, stroke=stroke(solid(TEXT_HOVER), 1 * U))])
-    cross = vector(f"{ident}-cross", {**absolute(*at, bw, bh), "opacity": number(0), **PASSIVE}, [
-        svg("a", f"M2.6 2.6L{bw - 2.6} {bh - 2.6}", stroke=stroke(solid(CHECK_CROSS), 2.6 * U)),
-        svg("b", f"M{bw - 2.6} 2.6L2.6 {bh - 2.6}", stroke=stroke(solid(CHECK_CROSS), 2.6 * U))])
+    cross = tex(f"{ident}-cross", MENU_ART + "checkbox", (*at, bw, bh), opacity=number(0))
     doc.bind(f"{ident}-cross", "opacity", {"op": "select", "args": [{"state": state}, 1, 0]})
-    rim = vector(f"{ident}-rim", {**absolute(at[0] - 2, at[1] - 2, bw + 4, bh + 4), "opacity": number(0), **PASSIVE}, [
-        svg("rim", f"M0.5 0.5H{bw + 3.5}V{bh + 3.5}H0.5Z", stroke=stroke(solid(RAIL), 1 * U))])
+    ground = box_fill(f"{ident}-box", (*at, bw, bh), [0, 0, 0, 0], border=CHECK_EDGE)
+    lit_edge = box_fill(f"{ident}-hot", (*at, bw, bh), [0, 0, 0, 0], border=TEXT_HOVER, opacity=number(0))
+    rim = box_fill(f"{ident}-rim", (at[0] - 2, at[1] - 2, bw + 4, bh + 4), [0, 0, 0, 0], border=RAIL, opacity=number(0))
     caption = label(f"{ident}-label", key, (cx - left, cy - top, cw, ch), BODY, 0.25, TEXT_LABEL, align="left")
 
     def lit(hot: float, rim_on: float) -> list:
@@ -2729,7 +2667,7 @@ def check_box(doc: Document, ident: str, key: str, box, caption_box, state: str)
     event = f"{ident}Toggle"
     doc.events[event] = [{"op": "action", "action": doc.session("soundTick")},
                          {"op": "setState", "values": {state: {"op": "!", "args": [{"state": state}]}}}]
-    return group(ident, absolute(left, top, right - left, foot - top), [ground, lit_edge, cross, rim, *caption],
+    return group(ident, absolute(left, top, right - left, foot - top), [cross, ground, lit_edge, rim, *caption],
                  control=control(key, ids, event=event))
 
 
@@ -2780,7 +2718,7 @@ def reset_dialog(doc: Document) -> dict:
         part = windows[window]
         contents.append(button(doc, name, script_value(part, "text"), script_rect(part), event=event,
                                scale=float(script_value(part, "textscale")), enabled=ticked if name == names[0] else None))
-    frame = group(f"{ident}-frame", absolute(fx, fy, fw, fh), [*frame_parts(doc, f"{ident}-frame", 0.7, 1), *contents])
+    frame = group(f"{ident}-frame", absolute(fx, fy, fw, fh), [*frame_parts(f"{ident}-frame", 0.7, 1), *contents])
     stage = group(f"{ident}-stage", STAGE,
                   [frame])
     veil = group(f"{ident}-scrim", {**FULL, "background-color": colour([0, 0, 0, 0.8])})
@@ -2789,32 +2727,51 @@ def reset_dialog(doc: Document) -> dict:
     return node
 
 
-def tab_face(ident: str, box, d: str, paint: dict, tint: list[float], key: str, scale: float, *, rim_d: str | None = None,
-             rim_tint: list[float] | None = None, ty: float | None = None) -> dict:
-    """One state of a tab: its plate, its rim along the free edges when it
-    is the active one, and its label."""
+# The tabs (DrawTabContainerTabs): a tab along the top of its page draws the
+# default tabedge and tabstrip, the edge mirrored at its trailing end; a tab
+# down the side of its page draws its tabDef's tabtop, tabhstrip and
+# tabbottom. The active tab draws the active forms.
+TOP_TAB_ART = (MENU_ART + "tabedge", MENU_ART + "tabstrip", None)
+TOP_TAB_LIT_ART = (MENU_ART + "tabedgeactive", MENU_ART + "tabstripactive", None)
+SIDE_TAB_ART = tuple(MENU_ART + name for name in ("tabtop", "tabhstrip", "tabbottom"))
+SIDE_TAB_LIT_ART = tuple(MENU_ART + name + "active" for name in ("tabtop", "tabhstrip", "tabbottom"))
+TOP_TAB_EDGE = 8                      # the tabDefs' default buttonEdgeWidth
+TAB_HOVER_SHADE = 0.7                 # TABTOP_HOVERMAT_COLOR and TAB_HOVERMAT_COLOR
+
+
+def tab_face(ident: str, box, tint: list[float], key: str, scale: float, *, side: bool = False, active: bool = False,
+             edge: float = TOP_TAB_EDGE, ty: float | None = None) -> dict:
+    """One state of a tab: its plate, the plate again for focus, and its
+    label. A tab down the side of its page (`side`) runs its segments down
+    the tab."""
     _, _, w, h = box
-    paths = [svg("plate", d, fill=paint)]
-    if rim_d:
-        paths.append(svg("rim", rim_d, stroke=stroke(solid(rim_tint), 1 * U, join="round")))
+    art = (SIDE_TAB_LIT_ART if active else SIDE_TAB_ART) if side else (TOP_TAB_LIT_ART if active else TOP_TAB_ART)
+    plate = segments(f"{ident}-plate", (0, 0, w, h), *art, edge, vertical=side)
+    for part in plate["children"]:
+        part["properties"]["image-color"] = colour([1, 1, 1, 1])
+    rim = segments(f"{ident}-rim", (0, 0, w, h), *art, edge, vertical=side, glow=True, opacity=number(0))
     text_nodes = label(f"{ident}-label", key, (0, 0, w, h), BODY, scale, tint, **({"centre": True} if ty is None else {"ty": ty}))
-    return group(ident, {**absolute(0, 0, w, h), **PASSIVE}, [vector(f"{ident}-plate", {**FULL, **PASSIVE}, paths), *text_nodes])
+    return group(ident, {**absolute(0, 0, w, h), **PASSIVE}, [plate, rim, *text_nodes])
 
 
 def tab_button(doc: Document, ident: str, box, key: str, faces: tuple, event: str, active) -> dict:
     """A tab (section 6). Idle it is a separate plate with prey.text.tab; the
-    pointer or focus turns its label prey.text.tabHover, and focus adds a
-    hairline in prey.rail. Active it is the page's own surface with a white
-    label. `active` is True, False or a condition over state; `faces` are the
-    idle and active tab_face builders' results."""
+    pointer or focus turns its label prey.text.tabHover and shades its
+    plate to 0.7, as the stock hoverMatColor does, and focus draws the plate
+    a second time. Active it is the page's own surface with a white label.
+    `active` is True, False or a condition over state; `faces` are the idle
+    and active tab_face builders' results."""
     x, y, w, h = box
     idle, lit_face = faces
-    rim = vector(f"{ident}-focus", {**absolute(6, h - 3, w - 12, 2), "opacity": number(0), **PASSIVE}, [
-        svg("rail", f"M0 1H{w - 12}", stroke=stroke(solid(RAIL), 1 * U))])
-    def lit(tint: list[float], rim_on: float) -> list:
-        return [(f"{idle['id']}-label", "color", colour(tint)), (f"{ident}-focus", "opacity", number(rim_on))]
-    ids = doc.states(ident, {"default": lit(TAB_TEXT, 0), "hover": lit(TAB_TEXT_HOVER, 0), "focus": lit(TAB_TEXT_HOVER, 1),
-                             "pressed": lit(TEXT_HOVER, 0), "disabled": lit(rgb("#B5C9E3", 0.3), 0)}, enter=1, leave=1)
+    shaded = [part["id"] for part in idle["children"][0]["children"]]
+
+    def lit(tint: list[float], rim_on: float, shade: float) -> list:
+        return [(f"{idle['id']}-label", "color", colour(tint)), (f"{idle['id']}-rim", "opacity", number(rim_on)),
+                (f"{lit_face['id']}-rim", "opacity", number(rim_on)),
+                *[(part, "image-color", colour([shade, shade, shade, 1])) for part in shaded]]
+    ids = doc.states(ident, {"default": lit(TAB_TEXT, 0, 1), "hover": lit(TAB_TEXT_HOVER, 0, TAB_HOVER_SHADE),
+                             "focus": lit(TAB_TEXT_HOVER, 1, TAB_HOVER_SHADE), "pressed": lit(TEXT_HOVER, 0, TAB_HOVER_SHADE),
+                             "disabled": lit(rgb("#B5C9E3", 0.3), 0, 1)}, enter=1, leave=1)
     if active is True:
         idle["properties"]["display"] = keyword("none")
     elif active is False:
@@ -2822,7 +2779,7 @@ def tab_button(doc: Document, ident: str, box, key: str, faces: tuple, event: st
     else:
         shown_when(doc, lit_face, active)
         shown_when(doc, idle, {"op": "!", "args": [active]})
-    return group(ident, absolute(x, y, w, h), [idle, lit_face, rim], control=control(key, ids, event=event))
+    return group(ident, absolute(x, y, w, h), [idle, lit_face], control=control(key, ids, event=event))
 
 
 def line(ident: str, box) -> dict:
@@ -3086,24 +3043,16 @@ def options_document() -> dict:
     bx, by, bw, bh = OPTIONS_BOOK
     tx, ty, tw_all, th = OPTIONS_TOP_TABS
     tw = tw_all / len(options_tree.TABS)
-    shade = [(0, rgb(PAGE_SHADE, 0.93)), (0.125, rgb(PAGE_SHADE, 0.81)), (0.25, rgb(PAGE_SHADE, 0.64)),
-             (0.5, rgb(PAGE_SHADE, 0.28)), (0.75, rgb(PAGE_SHADE, 0.06)), (1, rgb(PAGE_SHADE, 0))]
-    fade_h = bh / 4
     # The page: its wash, the shading from its top, and its outline, which
     # runs whole beside the top tabs and under every inactive one.
     contents = [
         box_fill("book-wash", OPTIONS_BOOK, PAGE_WASH),
-        vector("book-shade-top", {**absolute(bx, by, bw, fade_h), **PASSIVE}, [
-            svg("shade", f"M0 0H{bw}V{fade_h}H0Z", fill=linear([0, 0], [0, fade_h * U], shade))]),
+        tex("book-shade-top", MENU_ART + "fadebg_top", OPTIONS_BOOK),
         line("book-right", (bx + bw - 1, by, 1, bh)), line("book-foot", (bx, by + bh - 1, bw, 1)), line("book-left", (bx, by, 1, bh)),
         line("book-top-lead", (bx, by, tx - bx, 1)), line("book-top-trail", (tx + tw_all, by, bx + bw - tx - tw_all, 1)),
     ]
 
     # The top tabs, and the keys that page them: Q and E, or the bumpers.
-    top_on = f"M0 {th}C3 {th} 4 0 11 0H{tw - 3}L{tw - 1} {th}V{th + .6}H0Z"
-    top_rim = f"M0 {th}C3 {th} 4 0 11 0H{tw - 3}L{tw - 1} {th}"
-    top_off = f"M0 {th - .5}C3 {th - .5} 4 0 11 0H{tw - 3}L{tw - 1} {th - .5}Z"
-    active_paint = linear([0, 0], [0, th * U], [(0, rgb("#7F95AA")), (0.5, rgb("#3E4C5A")), (1, rgb(PAGE_SHADE))])
     contents += [
         group("tabs-previous", {**absolute(tx - 26, ty + 1, 24, th - 2), "display": keyword("flex"), "align-items": keyword("center"),
                                 **PASSIVE}, [glyphs.prompt_glyph(doc, "tabs-previous-glyph", key_name=glyphs.LABEL_KEYS["Q"], shoulder=0, size_dp=18)]),
@@ -3116,8 +3065,8 @@ def options_document() -> dict:
     names = options_setting_names()
     for index, (key, sides) in enumerate(options_tree.TABS):
         ident, box = f"tab_top{index}", (tx + index * tw, ty, tw, th + 1)
-        faces = (tab_face(f"{ident}-idle", box, top_off, solid(rgb("#252831")), TAB_TEXT, key, 0.28),
-                 tab_face(f"{ident}-active", box, top_on, active_paint, TEXT_HOVER, key, 0.28, rim_d=top_rim, rim_tint=RAIL))
+        faces = (tab_face(f"{ident}-idle", box, TAB_TEXT, key, 0.28),
+                 tab_face(f"{ident}-active", box, TEXT_HOVER, key, 0.28, active=True))
         under = line(f"book-top{index}", (tx + index * tw, by, tw, 1))
         chosen = {"op": "==", "args": [{"state": "tab.top"}, index]}
         contents.append(shown_when(doc, under, {"op": "!", "args": [chosen]}))
@@ -3129,10 +3078,8 @@ def options_document() -> dict:
         if has_sides:
             doc.state[side_state] = {"type": "number", "initial": 0}
             inner_x = bx + OPTIONS_SIDE_W
-            fade_w = (bw - OPTIONS_SIDE_W) / 4
             book += [
-                vector(f"book{index}-shade-side", {**absolute(inner_x, by, fade_w, bh), **PASSIVE}, [
-                    svg("shade", f"M0 0H{fade_w}V{bh}H0Z", fill=linear([0, 0], [fade_w * U, 0], shade))]),
+                tex(f"book{index}-shade-side", MENU_ART + "fadebg", (inner_x, by, bw - OPTIONS_SIDE_W, bh)),
                 line(f"book{index}-divider-head", (inner_x, by, 1, OPTIONS_SIDE_MARGIN)),
                 # The triggers page the side tabs.
                 group(f"book{index}-sections", {**absolute(bx + 8, by + 11, OPTIONS_SIDE_W - 16, 18), "display": keyword("flex"),
@@ -3143,10 +3090,6 @@ def options_document() -> dict:
                     glyphs.prompt_glyph(doc, f"book{index}-sections-down", shoulder=1, trigger=True, size_dp=18)]),
             ]
             sh, sw = (bh - OPTIONS_SIDE_MARGIN) / len(sides), OPTIONS_SIDE_W
-            side_on = f"M9 1.5H{sw + .6}V{sh - 1.5}H0V10.5Z"
-            side_rim = f"M{sw} 1.5H9L0 10.5V{sh - 1.5}H{sw}"
-            side_off = f"M9 1.5H{sw - .5}V{sh - 1.5}H0V10.5Z"
-            side_paint = linear([0, 0], [sw * U, 0], [(0, rgb("#5A6E80")), (0.55, rgb("#3B4854")), (1, rgb(PAGE_SHADE))])
             x0, width = inner_x, bw - OPTIONS_SIDE_W
         else:
             x0, width = bx, bw
@@ -3177,9 +3120,9 @@ def options_document() -> dict:
                 continue
             picked = {"op": "==", "args": [{"state": side_state}, number_of]}
             side_box = (bx, by + OPTIONS_SIDE_MARGIN + number_of * sh, sw + 1, sh)
-            side_faces = (tab_face(f"{ident_side}-idle", side_box, side_off, solid(rgb("#3E4C61", 0.45)), TAB_TEXT, page["key"], 0.31),
-                          tab_face(f"{ident_side}-active", side_box, side_on, side_paint, TEXT_HOVER, page["key"], 0.31,
-                                   rim_d=side_rim, rim_tint=rgb("#A7BFD7")))
+            side_faces = (tab_face(f"{ident_side}-idle", side_box, TAB_TEXT, page["key"], 0.31, side=True, edge=16),
+                          tab_face(f"{ident_side}-active", side_box, TEXT_HOVER, page["key"], 0.31, side=True, active=True,
+                                   edge=16))
             doc.events[f"{ident_side}Pick"] = [{"op": "action", "action": flip}, {"op": "setState", "values": {side_state: number_of}}]
             if page.get("profiles"):
                 # As the stock tab's onTabActivate: list the profiles afresh.
@@ -3368,8 +3311,7 @@ def mp_row(rect, label_key, label_rect, control_rect, cvar, *, choices=None, val
 
 def mp_plate(ident: str, w: float, h: float) -> dict:
     """A setting row's plate (textbar_corner, textbarstrip, textbar_invcorner)."""
-    return vector(f"{ident}-plate", {**absolute(0, 0, w, h), **PASSIVE}, [svg("plate", row_d(w, h), fill=linear([0, 0], [w * U, 0], [
-        (0, rgb(PLATE_ROW, 0.77)), (1, rgb(PLATE_ROW, 0.06))]), stroke=stroke(solid(rgb(PLATE_ROW)), 1 * U, join="round"))])
+    return row_plate(f"{ident}-plate", w, h)
 
 
 def mp_text_row(doc: Document, ident: str, box, label_key: str, label_rect, field_rect, state: str, verb: str, max_bytes: int,
@@ -3413,25 +3355,21 @@ def mp_number_row(doc: Document, ident: str, box, label_key: str, field_rect, st
 
 
 def mp_side_tabs(doc: Document, prefix: str, column, sides: list[tuple], state: str, margin: float,
-                 ty: float | None = None, scale: float = 0.33) -> tuple[list[dict], list[dict]]:
+                 ty: float | None = None, scale: float = 0.33, edge: float = 14) -> tuple[list[dict], list[dict]]:
     """A column of side tabs joined to the page beside it (section 6), as the
     Options page draws its own: the tabs share the column's height below
-    `margin`. Returns the furniture (dividers) and the tabs."""
+    `margin`, each drawn with an `edge` u buttonEdgeWidth (MCS_Normal's 14).
+    Returns the furniture (dividers) and the tabs."""
     cx, cy, cw, ch = column
     sh = (ch - margin) / len(sides)
-    side_on = f"M9 1.5H{cw + .6}V{sh - 1.5}H0V10.5Z"
-    side_rim = f"M{cw} 1.5H9L0 10.5V{sh - 1.5}H{cw}"
-    side_off = f"M9 1.5H{cw - .5}V{sh - 1.5}H0V10.5Z"
-    paint = linear([0, 0], [cw * U, 0], [(0, rgb("#5A6E80")), (0.55, rgb("#3B4854")), (1, rgb(PAGE_SHADE))])
     furniture = [line(f"{prefix}-divider-head", (cx + cw, cy, 1, margin))] if margin else []
     tabs = []
     for index, (key, events) in enumerate(sides):
         ident = f"{prefix}_side{index}"
         box = (cx, cy + margin + index * sh, cw + 1, sh)
         picked = {"op": "==", "args": [{"state": state}, index]}
-        faces = (tab_face(f"{ident}-idle", box, side_off, solid(rgb("#3E4C61", 0.45)), TAB_TEXT, key, scale, ty=ty),
-                 tab_face(f"{ident}-active", box, side_on, paint, TEXT_HOVER, key, scale, rim_d=side_rim, rim_tint=rgb("#A7BFD7"),
-                          ty=ty))
+        faces = (tab_face(f"{ident}-idle", box, TAB_TEXT, key, scale, side=True, edge=edge, ty=ty),
+                 tab_face(f"{ident}-active", box, TEXT_HOVER, key, scale, side=True, active=True, edge=edge, ty=ty))
         doc.events[f"{ident}Pick"] = [{"op": "action", "action": doc.session("soundTabFlip")},
                                      {"op": "setState", "values": {state: index}}, *events]
         tabs.append(tab_button(doc, ident, box, key, faces, f"{ident}Pick", picked))
@@ -3446,10 +3384,6 @@ def mp_top_tabs(doc: Document, prefix: str, book, tabs_box, keys: list[str], sta
     bx, by, bw, bh = book
     tx, ty, tw_all, th = tabs_box
     tw = tw_all / len(keys)
-    top_on = f"M0 {th}C3 {th} 4 0 11 0H{tw - 3}L{tw - 1} {th}V{th + .6}H0Z"
-    top_rim = f"M0 {th}C3 {th} 4 0 11 0H{tw - 3}L{tw - 1} {th}"
-    top_off = f"M0 {th - .5}C3 {th - .5} 4 0 11 0H{tw - 3}L{tw - 1} {th - .5}Z"
-    paint = linear([0, 0], [0, th * U], [(0, rgb("#7F95AA")), (0.5, rgb("#3E4C5A")), (1, rgb(PAGE_SHADE))])
     furniture = [line(f"{prefix}-right", (bx + bw - 1, by, 1, bh)), line(f"{prefix}-foot", (bx, by + bh - 1, bw, 1)),
                  line(f"{prefix}-left", (bx, by, 1, bh))]
     if tx > bx:
@@ -3460,8 +3394,8 @@ def mp_top_tabs(doc: Document, prefix: str, book, tabs_box, keys: list[str], sta
     for index, key in enumerate(keys):
         ident, box = f"{prefix}_tab{index}", (tx + index * tw, ty, tw, th + 1)
         chosen = {"op": "==", "args": [{"state": state}, index]}
-        faces = (tab_face(f"{ident}-idle", box, top_off, solid(rgb("#252831")), TAB_TEXT, key, scale),
-                 tab_face(f"{ident}-active", box, top_on, paint, TEXT_HOVER, key, scale, rim_d=top_rim, rim_tint=RAIL))
+        faces = (tab_face(f"{ident}-idle", box, TAB_TEXT, key, scale),
+                 tab_face(f"{ident}-active", box, TEXT_HOVER, key, scale, active=True))
         furniture.append(shown_when(doc, line(f"{prefix}-top{index}", (tx + index * tw, by, tw, 1)), {"op": "!", "args": [chosen]}))
         doc.events[f"{ident}Pick"] = [{"op": "action", "action": doc.session("soundTabFlip")},
                                      {"op": "setState", "values": {state: index}}, *events[index]]
@@ -3470,13 +3404,8 @@ def mp_top_tabs(doc: Document, prefix: str, book, tabs_box, keys: list[str], sta
 
 
 def mp_page_shade(ident: str, box) -> list[dict]:
-    """A tab page's wash and its shading from the top (fadebg_top)."""
-    x, y, w, h = box
-    shade = [(0, rgb(PAGE_SHADE, 0.93)), (0.125, rgb(PAGE_SHADE, 0.81)), (0.25, rgb(PAGE_SHADE, 0.64)),
-             (0.5, rgb(PAGE_SHADE, 0.28)), (0.75, rgb(PAGE_SHADE, 0.06)), (1, rgb(PAGE_SHADE, 0))]
-    return [box_fill(f"{ident}-wash", box, PAGE_WASH),
-            vector(f"{ident}-shade", {**absolute(x, y, w, h / 4), **PASSIVE}, [
-                svg("shade", f"M0 0H{w}V{h / 4}H0Z", fill=linear([0, 0], [0, h / 4 * U], shade))])]
+    """A tab page's wash (TAB_PAGE_BACKCOLOR) and its background, fadebg_top."""
+    return [box_fill(f"{ident}-wash", box, PAGE_WASH), tex(f"{ident}-shade", MENU_ART + "fadebg_top", box)]
 
 
 def mp_settings_page(doc: Document) -> tuple[list[dict], str]:
@@ -3693,7 +3622,7 @@ def mp_create_page(doc: Document) -> tuple[list[dict], str]:
     map_list = [box_fill("create-maps-wash", (cx, cy + 155, 170, 155), [0, 0, 0, 0.5]),
                 picture_frame("create-maps-frame", (cx, cy + 155, 170, 155)),
                 group("create-maps", {**absolute(cx + 2, cy + 159, 150, 146), "overflow": keyword("auto")}, [column_node]),
-                scrollbar(doc, "create_maps_scroll", "create-maps", (cx + 153, cy + 156, 16, 152), "#str_20146", MP_MAP_ROW_H)]
+                scrollbar(doc, "create_maps_scroll", "create-maps", (cx + 153, cy + 156, 16, 153), "#str_20146", MP_MAP_ROW_H)]
     normal = [name, shot, picture_frame("create-shot-frame", (cx, cy + 9, 170, 120)),
               *label("create-map-title", "#str_20146", (cx, cy + 133, 170, 25), BODY, 0.33, TEXT_LABEL, align="left", shadow=True),
               *map_list]
@@ -3783,7 +3712,7 @@ MP_FIND_COLUMNS = (   # header rect, key, sort verb, the row's cell (state field
     ((361, 7, 95, 25), "#str_20175", "joinSortGameType", ("type", 357, 93, "left")),
     ((458, 7, 106, 25), "#str_20176", "joinSortMap", ("map", 454, 88, "left")),
 )
-LOCK_D = "M3 6V4.2C3 2.4 4.2 1.2 6 1.2C7.8 1.2 9 2.4 9 4.2V6M1.8 6H10.2V11.4H1.8Z"   # the stock lock icon, traced
+LOCK_ICON = MENU_ART + "icons/locked"                # MFS_Header3 and the list's mtr_locked
 SWITCH_GLIDE_MS = 140                        # the switch's thumb crossing to the other side
 
 
@@ -3883,8 +3812,7 @@ def mp_find_page(doc: Document) -> tuple[list[dict], str]:
             cell += label(f"find-head{index}-text", key, (head[0] + 3, head[1], head[2] - 3, head[3]), BODY, 0.33, TEXT_HOVER,
                           align="left", shadow=True, ty=-2)
         if index == 0:
-            cell.append(vector("find-head-lock", {**absolute(head[0] + 0.5, head[1] + 6, 12, 13), **PASSIVE}, [
-                svg("lock", LOCK_D, stroke=stroke(solid(rgb("#E0C060")), 1 * U, join="round"))]))
+            cell.append(tex("find-head-lock", LOCK_ICON, (head[0], head[1] + 6, 13, 13)))
         if verb:
             doc.events[f"{verb}Pick"] = [{"op": "action", "action": tick}, {"op": "action", "action": doc.session(verb)}]
             rim = box_fill(f"find_head{index}-rim", (0, 0, head[2], head[3]), [0, 0, 0, 0], border=RAIL, opacity=number(0))
@@ -3918,8 +3846,8 @@ def mp_find_page(doc: Document) -> tuple[list[dict], str]:
         cells = [(cell[0], f"join.row{index}.{cell[0]}", cell[1], cell[2], cell[3]) for _, _, _, cell in MP_FIND_COLUMNS if cell]
         row = mp_list_row(doc, f"server-{index}", 543, MP_SERVER_ROW_H, cells, selected, f"server{index}Pick",
                           {"op": "<", "args": [at, {"state": "join.count"}]})
-        row["children"].append(shown_when(doc, vector(f"server-{index}-lock", {**absolute(3.5, 2, 12, 13), **PASSIVE}, [
-            svg("lock", LOCK_D, stroke=stroke(solid(rgb("#E0C060")), 1 * U, join="round"))]), {"state": f"join.row{index}.lock"}))
+        row["children"].append(shown_when(doc, tex(f"server-{index}-lock", LOCK_ICON, (3, 1.5, 13, 13)),
+                                          {"state": f"join.row{index}.lock"}))
         rows.append(row)
     doc.events["joinRowsReveal"] = []
     newer = pager_row(doc, "join-newer", "#str_231425", doc.session("joinNewer"), 543, 0.25,
@@ -3929,7 +3857,7 @@ def mp_find_page(doc: Document) -> tuple[list[dict], str]:
     column_node = group("find-column", {"position": keyword("relative"), "display": keyword("flex"),
                                        "flex-direction": keyword("column")}, [newer, *rows, older])
     nodes.append(group("find-list", {**absolute(*place((5, 38, 543, 169))), "overflow": keyword("auto")}, [column_node]))
-    nodes.append(scrollbar(doc, "find_scroll", "find-list", place((548, 34, 16, 173)), "#str_20171", MP_SERVER_ROW_H))
+    nodes.append(scrollbar(doc, "find_scroll", "find-list", place((548, 34, 16, 177)), "#str_20171", MP_SERVER_ROW_H))
     # While the list is empty, the scan's notice says why.
     nodes.append(shown_when(doc, group("find-notice", {**absolute(*place((60, 100, 440, 40))), **PASSIVE}, bound(doc, label(
         "find-notice-text", PLACEHOLDER, (0, 0, 440, 40), BODY, 0.28, TEXT_VALUE, wrap=True, shadow=True), "join.notice")),
@@ -4014,7 +3942,7 @@ def mp_find_page(doc: Document) -> tuple[list[dict], str]:
         group("find-players-column", {"position": keyword("relative"), "display": keyword("flex"),
                                       "flex-direction": keyword("column")}, pairs)]))
     players.append(shown_when(doc, scrollbar(doc, "find_players_scroll", "find-players-list", (ox + 284, oy + 16, 14, 78), "#str_20173",
-                                             15), {"op": ">", "args": [{"state": "join.sel.rows"}, 4]}))
+                                             15, caps=False), {"op": ">", "args": [{"state": "join.sel.rows"}, 4]}))
     players += label("find-players-title", "#str_20191", (ox + 310, oy + 15, 130, 25), BODY, 0.3, TEXT_LABEL, shadow=True)
     players += info("find-players-limit", "join.sel.players", (340, 40, 70, 20), 0.3)
     players.append(join_button("find_join2", (ox, oy)))
@@ -4205,7 +4133,7 @@ def card_document() -> dict:
                      "mp_currentmodelname")]
     doc.bind("player-model", "image", {"state": "mp_currentmodelportrait"})
     furniture, tabs = mp_side_tabs(doc, "models", book((170, 10, 30, 166)), [("#str_21001", []), ("#str_21002", [])], "card.models", 0,
-                                   scale=0.33)
+                                   scale=0.33, edge=TOP_TAB_EDGE)
     player += [box_fill("models-wash", book((200, 10, 272, 166)), PAGE_WASH), *furniture]
     for page in range(2):
         cells = []
@@ -4279,7 +4207,7 @@ def card_document() -> dict:
     # Call Vote: eight side tabs; each page's Call Vote is lit while the
     # server allows that vote and none is in progress.
     furniture, tabs = mp_side_tabs(doc, "votes", book((0, 0, 91, 230)), [(key, []) for key, _ in CARD_VOTES], "card.vote", 0,
-                                   scale=0.25)
+                                   scale=0.25, edge=TOP_TAB_EDGE)
     call = [*furniture]
     px, py = ox + 90, oy
     page_at = lambda box: (px + box[0], py + box[1], box[2], box[3])
@@ -4320,7 +4248,7 @@ def card_document() -> dict:
                                                  "flex-direction": keyword("column")}, rows)
             content += [box_fill("call5-wash", page_at((20, 42, 140, 155)), [0, 0, 0, 0.5]), picture_frame("call5-frame", page_at((20, 42, 140, 155))),
                         group("call5-list", {**absolute(*page_at((22, 45, 120, 149))), "overflow": keyword("auto")}, [column_node]),
-                        scrollbar(doc, "call5_scroll", "call5-list", page_at((143, 43, 16, 153)), "#str_20590", 14),
+                        scrollbar(doc, "call5_scroll", "call5-list", page_at((143, 41, 16, 154)), "#str_20590", 14),
                         *label("call5-none", "#str_20589", page_at((180, 22, 200, 160)), BODY, 0.33, TEXT_LABEL, shadow=True)]
             shot = picture("call5-shot", RETAINED_GENERIC_SHOT, {**absolute(*page_at((180, 22, 200, 160))), **PASSIVE}, fit="cover")
             doc.bind("call5-shot", "image", {"state": "current_levelshot"})
@@ -4417,7 +4345,7 @@ def death_document() -> dict:
     # The frame's two title bars carry no text on this screen; the bottom one
     # carries Select's prompt, centred, since the screen has no Back.
     frame = group("death-frame", {**absolute(172, 184, 280, 220), **PASSIVE}, [
-        *frame_parts(doc, "death-frame", 0.7, 7, ends=20),
+        *frame_parts("death-frame", 0.7, 7, ends=20),
         title_bar("death-bar-top", (32, 7, 215, 19)),
         title_bar("death-bar-foot", (32, 194, 215, 19), inverted=True)])
     accept = accept_prompt(doc, first=True)
@@ -4567,7 +4495,7 @@ def preset_check_document() -> dict:
                  navigation={"up": "check_apply", "down": "check_later", "left": "check_later", "right": "check_later"})
     contents += [shown_when(doc, node, idle) for node in (apply_button, keep_button, later)]
 
-    frame = group("check-frame", absolute(*CHECK_FRAME), [*frame_parts(doc, "check-frame", 0.7, 1), *contents])
+    frame = group("check-frame", absolute(*CHECK_FRAME), [*frame_parts("check-frame", 0.7, 1), *contents])
     doc.state["check.visible"] = {"type": "boolean", "initial": True}
     root = group("screen", {**FULL, "font-family": font(BODY), "font-size": length(EM * 0.33 * U),
                             "color": colour(TEXT_LABEL)}, [
@@ -4954,9 +4882,9 @@ def message_box_document() -> dict:
         {"op": "/", "args": [{"state": "progress"}, 100]}, 0, 1]}, 258 * U]})
     progress = shown_when(doc, group("msg-progress", {**absolute(0, 0, 320, 140), **PASSIVE}, [
         box_fill("msg-progress-back", (30, 94, 260, 12), [0, 0, 0, 0.5], border=MSG_BORDER), fill]), {"state": "visible_progress"})
-    box = group("msg-box", absolute(*MSG_BOX), [*frame_parts(doc, "msg-box", 0.7, 1), *title("msg", PLACEHOLDER, "title"),
+    box = group("msg-box", absolute(*MSG_BOX), [*frame_parts("msg-box", 0.7, 1), *title("msg", PLACEHOLDER, "title"),
                                                  *message_nodes, entry, progress, *plates])
-    wait = group("wait-box", absolute(*MSG_BOX), [*frame_parts(doc, "wait-box", 0.7, 1), *title("wait", MSG_WAIT_KEY, None),
+    wait = group("wait-box", absolute(*MSG_BOX), [*frame_parts("wait-box", 0.7, 1), *title("wait", MSG_WAIT_KEY, None),
                                                   title_bar("wait-foot-bar", (30, 115, 260, 19), inverted=True),
                                                   *message("wait", (30, 30, 260, 81))])
     stage = group("stage", STAGE, [shown_when(doc, box, {"state": "visible_msgbox"}),
@@ -5040,7 +4968,7 @@ def connecting_document() -> dict:
                               overflow=keyword("hidden")), "status")
     cancel_button = button(doc, "net_cancel", "#str_20328", (140, 125, 120, 25), event="netCancelPick", scale=0.25,
                            navigation={"left": "net_cancel", "right": "net_cancel", "up": "net_cancel", "down": "net_cancel"})
-    box = group("net-box", absolute(*NET_BOX), [*frame_parts(doc, "net-box", 0.7, 1), *title, *status, cancel_button])
+    box = group("net-box", absolute(*NET_BOX), [*frame_parts("net-box", 0.7, 1), *title, *status, cancel_button])
     stage = group("stage", STAGE, [box])
     wash = group("net-wash", {**FULL, "background-color": colour([0.2, 0.2, 0.2, 1]), **PASSIVE})
     root = group("screen", {**FULL, "font-family": font(BODY), "font-size": length(EM * 0.25 * U), "color": colour(TEXT_LABEL)},
