@@ -171,6 +171,12 @@
    }
   },
   {
+   "id": "prompt-accept-verb-shadow.text",
+   "node": "prompt-accept-verb-shadow",
+   "property": "text",
+   "value": {"state": "prompt.accept"}
+  },
+  {
    "id": "prompt-accept-verb.text",
    "node": "prompt-accept-verb",
    "property": "text",
@@ -1859,7 +1865,7 @@
      ]
     },
     {
-     "node": "prompt-accept-verb",
+     "node": "prompt-accept-words",
      "property": "transform",
      "keys": [
       {"atMs": 0, "value": {"type": "transform", "unit": "dp", "value": [0.0, 0.0, 1, 1, 0]}},
@@ -1894,7 +1900,7 @@
      ]
     },
     {
-     "node": "prompt-accept-verb",
+     "node": "prompt-accept-words",
      "property": "transform",
      "keys": [
       {"atMs": 0, "value": {"type": "transform", "unit": "dp", "value": [0.0, 0.0, 1, 1, 0]}},
@@ -1929,7 +1935,7 @@
      ]
     },
     {
-     "node": "prompt-accept-verb",
+     "node": "prompt-accept-words",
      "property": "transform",
      "keys": [
       {"atMs": 0, "value": {"type": "transform", "unit": "dp", "value": [0.0, 0.0, 1, 1, 0]}},
@@ -1964,7 +1970,7 @@
      ]
     },
     {
-     "node": "prompt-accept-verb",
+     "node": "prompt-accept-words",
      "property": "transform",
      "keys": [
       {"atMs": 0, "value": {"type": "transform", "unit": "dp", "value": [0.0, 1.5, 1, 1, 0]}},
@@ -2002,7 +2008,7 @@
      ]
     },
     {
-     "node": "prompt-accept-verb",
+     "node": "prompt-accept-words",
      "property": "transform",
      "keys": [
       {"atMs": 0, "value": {"type": "transform", "unit": "dp", "value": [0.0, 0.0, 1, 1, 0]}},
@@ -3306,22 +3312,49 @@
             ]
            },
            {
-            "id": "prompt-accept-verb",
-            "type": "text",
+            "id": "prompt-accept-words",
+            "type": "group",
             "properties": {
-             "text": {"type": "text", "value": "#str_122208"},
              "position": {"type": "keyword", "value": "relative"},
              "display": {"type": "keyword", "value": "block"},
-             "font-family": {"type": "font", "value": "menu"},
-             "font-size": {"type": "length", "value": 20.606, "unit": "dp"},
-             "line-height": {"type": "length", "value": 28.5, "unit": "dp"},
-             "color": {"type": "color", "value": [0.702, 0.8, 0.902, 1.0]},
-             "white-space": {"type": "keyword", "value": "nowrap"},
              "margin-left": {"type": "length", "value": 6, "unit": "dp"},
              "margin-top": {"type": "length", "value": -13.655, "unit": "dp"},
              "transform": {"type": "transform", "unit": "dp", "value": [0.0, 0.0, 1, 1, 0]},
              "pointer-events": {"type": "keyword", "value": "none"}
-            }
+            },
+            "children": [
+             {
+              "id": "prompt-accept-verb-shadow",
+              "type": "text",
+              "properties": {
+               "text": {"type": "text", "value": "#str_122208"},
+               "position": {"type": "keyword", "value": "absolute"},
+               "left": {"type": "length", "value": 1.5, "unit": "dp"},
+               "top": {"type": "length", "value": 1.5, "unit": "dp"},
+               "font-family": {"type": "font", "value": "menu"},
+               "font-size": {"type": "length", "value": 20.606, "unit": "dp"},
+               "line-height": {"type": "length", "value": 28.5, "unit": "dp"},
+               "white-space": {"type": "keyword", "value": "nowrap"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "color": {"type": "color", "value": [0, 0, 0, 0.95]}
+              }
+             },
+             {
+              "id": "prompt-accept-verb",
+              "type": "text",
+              "properties": {
+               "text": {"type": "text", "value": "#str_122208"},
+               "position": {"type": "keyword", "value": "relative"},
+               "display": {"type": "keyword", "value": "block"},
+               "font-family": {"type": "font", "value": "menu"},
+               "font-size": {"type": "length", "value": 20.606, "unit": "dp"},
+               "line-height": {"type": "length", "value": 28.5, "unit": "dp"},
+               "white-space": {"type": "keyword", "value": "nowrap"},
+               "pointer-events": {"type": "keyword", "value": "none"},
+               "color": {"type": "color", "value": [0.702, 0.8, 0.902, 1.0]}
+              }
+             }
+            ]
            }
           ],
           "control": {

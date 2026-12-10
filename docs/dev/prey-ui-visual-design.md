@@ -2068,8 +2068,8 @@ Game portraits, the save previews and the map shots.
   setting row or tab. The copy glows (`image-blend: glow`): its light is
   weighted by the texture's alpha, so a plate's faded end lights as faintly
   as it shows. A check box takes an outline in `prey.rail`, and a
-  bottom-bar action a hairline under it. While the
-  pointer leads, only the entry under it is lit.
+  bottom-bar action a hairline under it, which the pointer draws as well.
+  While the pointer leads, only the entry under it is lit.
 - The arrow keys and a controller step down the arc and wrap through the
   bottom bar; in a frame they step between its buttons and its bottom action.
   Back closes a frame, resumes the game from the pause and opens Exit from
@@ -2105,7 +2105,9 @@ Game portraits, the save previews and the map shots.
 Every retained menu names the keys it answers along its foot (principle 5
 of section 12.3), as the Options page did first. A prompt is the glyph of
 the device in use and a verb in the display face at 0.27 in
-`prey.text.bottom`; nothing adds a hue.
+`prey.text.bottom`, over the engine's drop shadow as the bar's actions have
+it; nothing adds a hue. On a bottom title bar the verb's baseline is its
+actions', the stock buttons' at textscale 0.4 (0.36 on the Options page).
 
 - **Device.** The engine publishes the device to each document that declares
   it (`UserInterfaceRetained.cpp` `PublishPromptGlyphs`), in the frame it
@@ -2137,7 +2139,9 @@ the device in use and a verb in the display face at 0.27 in
   claw and as wide as its prompts. It hides with the bar when a frame grows.
 - **Frames and pages.** A frame's or full page's bottom title bar sets Back's
   glyph before Return to Main Menu, which is Back's verb and target, and the
-  page's other prompts at its trailing end. Return to Main Menu is drawn at
+  page's other prompts at its trailing end. In a small frame Back's glyph
+  stands 8 u in from the bar's left end, as Select ends 8 u in from its
+  right. Return to Main Menu is drawn at
   the Options page's 0.30 wherever prompts share its bar. New Game, Mods,
   Exit and Quit Game carry Select; Save Game and MultiPrey carry Accept; Load
   Game carries Accept and, for a controller while a save is chosen, the west

@@ -80,6 +80,13 @@ BASELINE_LIFT = {DISPLAY: 0.11, BODY: 0.0}
 # the stock window at that scale draws it (stock captures at 3840x2160: 454.0
 # on the Options page at 0.36 and 455.8 on the others at 0.4).
 CAP_HEIGHT_STOCK, CAP_HEIGHT_DISPLAY = 0.35, 0.46
+
+
+def stock_baseline(ty: float, stock_scale: float) -> float:
+    """Where a stock window with textaligny `ty` draws a display line at
+    textscale `stock_scale`: its baseline, in u below the window's top (the
+    stock baseline lies half the atlas's capitals below their centre)."""
+    return ty + (CAP_STOCK[DISPLAY] + CAP_HEIGHT_STOCK / 2) * EM * stock_scale
 TEXT_INSET = 2                # the stock text window's inset, felt by leading-aligned text
 
 
@@ -304,9 +311,8 @@ def label(ident: str, key: str, box, face: str, scale: float, tint: list[float],
         y -= CAP_LINE[face] * em
     elif stock_scale is not None:
         assert face == DISPLAY and not wrap, "stock_scale places one display line"
-        # The stock baseline lies half the atlas's capitals below their
-        # centre; this line's capitals end half their own height above it.
-        baseline = y + ty + (CAP_STOCK[face] + CAP_HEIGHT_STOCK / 2) * EM * stock_scale
+        # This line's capitals end half their own height above the stock baseline.
+        baseline = y + stock_baseline(ty, stock_scale)
         y = baseline - (CAP_LINE[face] + CAP_HEIGHT_DISPLAY / 2) * em - line / 2
     else:
         y = y + ty + (CAP_STOCK[face] - CAP_LINE[face] - (BASELINE_LIFT[face] if lift else 0)) * em - line / 2
@@ -591,7 +597,8 @@ def button(doc: Document, ident: str, key: str, box, *, action: str | None = Non
 def link(doc: Document, ident: str, key: str, box, *, action: str | None = None, event: str | None = None,
          scale: float = 0.35, ty: float = 0.0, stock_scale: float | None = None, **more) -> dict:
     """A display-face action on a bottom bar: prey.text.bottom, brightening to
-    prey.text.navHover; focus adds a hairline in prey.rail under the label.
+    prey.text.navHover under the pointer or focus, which also draw a hairline
+    in prey.rail under the label.
     `stock_scale` is the stock button's textscale where `scale` is smaller:
     the label keeps the stock baseline (`label`)."""
     x, y, w, h = box
@@ -604,7 +611,7 @@ def link(doc: Document, ident: str, key: str, box, *, action: str | None = None,
     def lit(tint: list[float], rim_on: float) -> list:
         return [(f"{ident}-label", "color", colour(tint)), (f"{ident}-rim", "opacity", number(rim_on))]
     ids = doc.states(ident, {
-        "default": lit(TEXT_BOTTOM, 0), "hover": lit(TEXT_NAV_HOVER, 0), "focus": lit(TEXT_NAV_HOVER, 1),
+        "default": lit(TEXT_BOTTOM, 0), "hover": lit(TEXT_NAV_HOVER, 1), "focus": lit(TEXT_NAV_HOVER, 1),
         "pressed": lit(TEXT_HOVER, 0), "disabled": lit(rgb("#B3CCE6", 0.3), 0),
     }, enter=1, leave=1)
     return group(ident, absolute(x, y, w, h), [rim, *text_nodes],
@@ -643,19 +650,60 @@ def unless_touch(doc: Document, ident: str, shown: str = "flex") -> None:
     doc.bind(ident, "display", {"op": "select", "args": [{"state": PROMPT_TOUCH}, "none", shown]})
 
 
-def prompt_verb(ident: str, key: str, tint: list[float] = TEXT_BOTTOM) -> dict:
-    """A prompt's verb: the bottom bars' display face, its capitals centred on
-    the glyph (the Options page's prompts)."""
-    size = EM * PROMPT_SCALE * U * FONT_FIT
-    return {"id": ident, "type": "text", "properties": {
-        "text": text(key), "position": keyword("relative"), "display": keyword("block"),
-        "font-family": font(DISPLAY), "font-size": length(size), "line-height": ul(19), "color": colour(tint),
-        "white-space": keyword("nowrap"), "margin-left": length(6), "margin-top": length(-2 * CAP_LINE[DISPLAY] * size - 5),
-        "transform": transform(), **PASSIVE}}
+PROMPT_ROW_H = 19                    # u: a prompt row, a bottom title bar's height
+# A bottom title bar's actions are stock buttons at textaligny -6 and
+# textscale 0.4 (0.36 on the Options page); a prompt beside them sets its
+# verb on their baseline.
+FOOT_BASELINE = stock_baseline(-6, 0.40)
+OPTIONS_FOOT_BASELINE = stock_baseline(-6, 0.36)
+
+
+def prompt_row_props(baseline: float | None) -> dict:
+    """A prompt's flex row: the glyph and its verb centred in it, or, with
+    `baseline`, laid from its top so the verb's baseline can be placed."""
+    return {"display": keyword("flex"), "flex-direction": keyword("row"),
+            "align-items": keyword("center" if baseline is None else "flex-start"), "height": ul(PROMPT_ROW_H)}
+
+
+def prompt_words(doc: Document, ident: str, key: str, *, scale: float = PROMPT_SCALE, baseline: float | None = None,
+                 verb_state: str | None = None) -> dict:
+    """A prompt's verb in the bottom bars' display face, over the engine's
+    drop shadow as their actions have it (`label`). In a row laid from its
+    top (`prompt_row_props`) `baseline` is the verb's baseline in u below the
+    row's top, the baseline of the actions beside it on a bottom title bar;
+    in a centred row (a riser's) its capitals stand just above the glyph's
+    centre. The verb is `ident`-verb and its shadow `ident`-verb-shadow, in
+    `ident`-words; `verb_state` binds both."""
+    em = EM * scale
+    size = em * U * FONT_FIT
+    face = {"font-family": font(DISPLAY), "font-size": length(size), "line-height": ul(PROMPT_ROW_H),
+            "white-space": keyword("nowrap"), **PASSIVE}
+    shadow = {"id": f"{ident}-verb-shadow", "type": "text",
+              "properties": {"text": text(key), **absolute(1, 1), **face, "color": colour(SHADOW)}}
+    verb = {"id": f"{ident}-verb", "type": "text", "properties": {
+        "text": text(key), "position": keyword("relative"), "display": keyword("block"), **face, "color": colour(TEXT_BOTTOM)}}
+    if verb_state:
+        for node in (shadow, verb):
+            doc.bind(node["id"], "text", {"state": verb_state})
+    if baseline is None:
+        top = length(-2 * CAP_LINE[DISPLAY] * size - 5)
+    else:
+        top = ul(baseline - (CAP_LINE[DISPLAY] + CAP_HEIGHT_DISPLAY / 2) * em - PROMPT_ROW_H / 2)
+    return group(f"{ident}-words", {"position": keyword("relative"), "display": keyword("block"), "margin-left": length(6),
+                                    "margin-top": top, "transform": transform(), **PASSIVE}, [shadow, verb])
+
+
+def prompt_glyph_place(glyph: dict, baseline: float | None) -> dict:
+    """In a row laid from its top, the glyph (1 em of PROMPT_GLYPH_DP) is
+    centred in it by its margin."""
+    if baseline is not None:
+        glyph["properties"]["margin-top"] = ul((PROMPT_ROW_H - PROMPT_GLYPH_DP / U) / 2)
+    return glyph
 
 
 def prompt(doc: Document, ident: str, verb: str, *, key: str | None = None, face: str | None = None,
-           input: str | None = None, event: str | None = None, verb_state: str | None = None, first: bool = False) -> dict:
+           input: str | None = None, event: str | None = None, verb_state: str | None = None, first: bool = False,
+           baseline: float | None = None) -> dict:
     """One bind key helper the mouse can click: the device's glyph (the
     keyboard's keycap `key`, else nothing on the keyboard; the controller
     family's `face` button, south and east trading places under
@@ -664,33 +712,33 @@ def prompt(doc: Document, ident: str, verb: str, *, key: str | None = None, face
     brightens the verb toward white and lights the glyph, as a bottom-bar
     action brightens, and a press whitens it and sinks it 1 u. A click gives
     `input` ("accept" to the focused control, or "back") as its key would, or
-    runs `event`. `verb_state` binds the verb (Accept's, which follows focus)."""
+    runs `event`. `verb_state` binds the verb (Accept's, which follows focus);
+    `baseline` places it on a bottom title bar's (`prompt_words`)."""
     glyph = glyphs.prompt_glyph(doc, f"{ident}-glyph", key_name=key, face=face, size_dp=PROMPT_GLYPH_DP)
     glyph["properties"].update({"opacity": number(0.85), "transform": transform()})
-    words = prompt_verb(f"{ident}-verb", verb)
-    if verb_state:
-        doc.bind(f"{ident}-verb", "text", {"state": verb_state})
+    prompt_glyph_place(glyph, baseline)
+    words = prompt_words(doc, ident, verb, baseline=baseline, verb_state=verb_state)
     rest, sunk = transform(), transform(ty=1)
 
     def lit(glyph_on: float, tint: list[float], moved: dict) -> list:
         return [(f"{ident}-glyph", "opacity", number(glyph_on)), (f"{ident}-glyph", "transform", moved),
-                (f"{ident}-verb", "color", colour(tint)), (f"{ident}-verb", "transform", moved)]
+                (f"{ident}-verb", "color", colour(tint)), (f"{ident}-words", "transform", moved)]
     ids = doc.states(ident, {"default": lit(0.85, TEXT_BOTTOM, rest), "hover": lit(1, TEXT_NAV_HOVER, rest),
                              "focus": lit(1, TEXT_NAV_HOVER, rest), "pressed": lit(1, TEXT_HOVER, sunk),
                              "disabled": lit(0.4, rgb("#B3CCE6", 0.3), rest)}, enter=1, leave=1)
     spec = {"role": "button", "label": verb, "states": ids, "focusable": False}
     spec.update({"input": input} if input else {"event": event})
-    return group(ident, {"position": keyword("relative"), "display": keyword("flex"), "flex-direction": keyword("row"),
-                         "align-items": keyword("center"), "height": ul(19), "flex-shrink": number(0),
+    return group(ident, {"position": keyword("relative"), **prompt_row_props(baseline), "flex-shrink": number(0),
                          "margin-left": ul(0 if first else PROMPT_GAP)}, [glyph, words], control=spec)
 
 
-def accept_prompt(doc: Document, ident: str = "prompt-accept", *, first: bool = False) -> dict:
+def accept_prompt(doc: Document, ident: str = "prompt-accept", *, first: bool = False, baseline: float | None = None) -> dict:
     """Accept on Enter or the confirm button, its verb the focused control's
     (a button's `prompt`, Select for any other); it leaves the strip while
     nothing focused can act."""
     doc.state[PROMPT_ACCEPT] = {"type": "string", "initial": PROMPT_SELECT}
-    node = prompt(doc, ident, PROMPT_SELECT, key=KEY_ENTER, face="south", input="accept", verb_state=PROMPT_ACCEPT, first=first)
+    node = prompt(doc, ident, PROMPT_SELECT, key=KEY_ENTER, face="south", input="accept", verb_state=PROMPT_ACCEPT, first=first,
+                  baseline=baseline)
     doc.bind(ident, "display", {"op": "select", "args": [{"op": "!=", "args": [{"state": PROMPT_ACCEPT}, ""]}, "flex", "none"]})
     return node
 
@@ -903,10 +951,13 @@ def small_frame(doc: Document, ident: str, title_key: str, title_scale: float, t
     foot_bar = title_bar(f"{ident}-foot-bar", (32, 243, 312, 19), inverted=True)
     # The bottom title bar's prompts: Back's glyph before Return to Main Menu,
     # set at the Options page's 0.30 to leave Select room at the trailing end.
-    back = link(doc, f"{ident}_back", RETURN_KEY, (58, 243, 160, 19), event=f"{ident}Hide", scale=OPT_FOOT_SCALE, ty=-6,
+    # Back's glyph stands 8 u in from the bar's left end (32), as Select ends
+    # 8 u in from its right (344).
+    back = link(doc, f"{ident}_back", RETURN_KEY, (64, 243, 160, 19), event=f"{ident}Hide", scale=OPT_FOOT_SCALE, ty=-6,
                 stock_scale=0.4, prompt=PROMPT_BACK)
-    prompts = [back_glyph(doc, 34, 243, f"{ident}-back-key"),
-               prompt_row(doc, f"{ident}-prompts", [accept_prompt(doc, f"{ident}-accept")], right=40, top=243)]
+    prompts = [back_glyph(doc, 40, 243, f"{ident}-back-key"),
+               prompt_row(doc, f"{ident}-prompts", [accept_prompt(doc, f"{ident}-accept", baseline=FOOT_BASELINE)],
+                          right=40, top=243)]
     inner = group(f"{ident}-contents", absolute(0, 0, sw, sh), [top_bar, *title, foot_bar, *contents, back, *prompts])
     return group(ident, {**absolute(bx, by, bw, bh), "overflow": keyword("hidden"), "display": keyword("none")},
                  [*parts, inner], modal={"initialFocus": focus, "back": f"{ident}Hide"})
@@ -1581,7 +1632,7 @@ def load_game_document() -> dict:
     # controller's alone, as the keyboard has Delete's button, and gives way
     # while Accept names Delete itself.
     doc.events["onSecondary"] = [{"op": "if", "condition": chosen, "then": [{"op": "call", "event": "deleteRequested"}]}]
-    remove = prompt(doc, "prompt-delete", PROMPT_DELETE, face="west", event="deleteRequested")
+    remove = prompt(doc, "prompt-delete", PROMPT_DELETE, face="west", event="deleteRequested", baseline=FOOT_BASELINE)
     doc.bind("prompt-delete", "display", {"op": "select", "args": [
         {"op": "&&", "args": [chosen, {"op": "&&", "args": [{"op": "!=", "args": [{"state": glyphs.PROMPT_GLYPHS}, 0]},
                                                             {"op": "!=", "args": [{"state": PROMPT_ACCEPT}, PROMPT_DELETE]}]}]},
@@ -1595,7 +1646,7 @@ def load_game_document() -> dict:
               "then": [{"op": "focus", "control": "row-0"}]}]
     contents = [box_fill("load-wash", (page_x, page_y, 555, 370), PAGE_WASH), *table, shot,
                 picture_frame("load-shot-frame", shot_box), info, load, delete, error]
-    page = full_page(doc, "#str_20127", contents, "loadBack", focus, foot=page_foot(doc, [remove, accept_prompt(doc)]),
+    page = full_page(doc, "#str_20127", contents, "loadBack", focus, foot=page_foot(doc, [remove, accept_prompt(doc, baseline=FOOT_BASELINE)]),
                      back_box=PAGE_BACK_BOX, back_scale=OPT_FOOT_SCALE)
     dialogs = [confirm(doc, "loadModal", "#str_20329", "#str_20260", "save"),
                confirm(doc, "deleteModal", "#str_20330", "#str_20132", "delete")]
@@ -1677,7 +1728,7 @@ def save_game_document() -> dict:
     contents = [*table, picture_frame("save-name-frame", (page_x + 9, page_y + 334, 262, 22)), field, *caption, save]
     # Each arrival focuses the name, ready for typing, as the stock page's field is.
     page = full_page(doc, "#str_20333", contents, "saveBack", [{"op": "focus", "control": "save-name"}],
-                     foot=page_foot(doc, [accept_prompt(doc)]), back_box=PAGE_BACK_BOX, back_scale=OPT_FOOT_SCALE)
+                     foot=page_foot(doc, [accept_prompt(doc, baseline=FOOT_BASELINE)]), back_box=PAGE_BACK_BOX, back_scale=OPT_FOOT_SCALE)
     doc.events["noticeModalNo"] = [{"op": "action", "action": click}, {"op": "call", "event": "noticeModalHide"}]
     dialogs = [confirm(doc, "overwriteModal", "#str_20331", "#str_20125", "overwrite", detail="save.target"),
                dialog(doc, "noticeModal", {"state": "save.notice"}, [("ok", OK_KEY, "noticeModalNo")])]
@@ -3005,21 +3056,15 @@ def options_page(doc: Document, page: dict, tab: int, side: int, x0: float, widt
 
 def foot_prompt(doc: Document, ident: str, x: float, glyph: dict, verb_key: str | None = None, *,
                 verb_state: str | None = None) -> dict:
-    """A prompt on the bottom bar: the device's glyph and its verb."""
-    children = [glyph]
-    size = EM * OPT_PROMPT_SCALE * U * FONT_FIT
+    """A prompt on the bottom bar: the device's glyph and its verb, on the
+    baseline of the bar's actions."""
+    children = [prompt_glyph_place(glyph, OPTIONS_FOOT_BASELINE)]
     if verb_key or verb_state:
-        verb_node = {"id": f"{ident}-verb", "type": "text", "properties": {
-            "text": text(verb_key or PLACEHOLDER), "position": keyword("relative"), "display": keyword("block"),
-            "font-family": font(DISPLAY), "font-size": length(size), "line-height": ul(19), "color": colour(TEXT_BOTTOM),
-            "white-space": keyword("nowrap"), "margin-left": length(6), "margin-top": length(-2 * CAP_LINE[DISPLAY] * size - 5),
-            **PASSIVE}}
-        if verb_state:
-            doc.bind(f"{ident}-verb", "text", {"state": verb_state})
-        children.append(verb_node)
+        children.append(prompt_words(doc, ident, verb_key or PLACEHOLDER, scale=OPT_PROMPT_SCALE,
+                                     baseline=OPTIONS_FOOT_BASELINE, verb_state=verb_state))
     # Like every prompt strip, it steps aside while a finger was the latest input.
-    keys = group(f"{ident}-keys", {"position": keyword("relative"), "display": keyword("flex"), "flex-direction": keyword("row"),
-                                   "align-items": keyword("center"), **PASSIVE}, children)
+    keys = group(f"{ident}-keys", {"position": keyword("relative"), **prompt_row_props(OPTIONS_FOOT_BASELINE), **PASSIVE},
+                 children)
     unless_touch(doc, f"{ident}-keys")
     return group(ident, {**absolute(x, 432, 150, 19), "display": keyword("flex"), "flex-direction": keyword("row"),
                          "align-items": keyword("center"), **PASSIVE}, [keys])
@@ -4098,7 +4143,7 @@ def multiprey_document() -> dict:
     contents = [*mp_page_shade("book", MP_BOOK), *books, *furniture, *tabs]
     page = full_page(doc, "#str_20135", contents, "multiplayerBack",
                      [{"op": "setState", "values": {"tab.top": MP_FIND_TAB}}, {"op": "focus", "control": find_first}],
-                     alpha=0.5, foot=page_foot(doc, [accept_prompt(doc)]), back_box=PAGE_BACK_BOX, back_scale=OPT_FOOT_SCALE)
+                     alpha=0.5, foot=page_foot(doc, [accept_prompt(doc, baseline=FOOT_BASELINE)]), back_box=PAGE_BACK_BOX, back_scale=OPT_FOOT_SCALE)
     return page_document(doc, page, [])
 
 
