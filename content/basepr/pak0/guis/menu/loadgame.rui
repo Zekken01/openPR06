@@ -18547,7 +18547,7 @@
               "id": "page-rail-foot",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/window_top"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/window_top"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": -255.0, "unit": "dp"},
@@ -18555,7 +18555,6 @@
                "width": {"type": "length", "value": 816.0, "unit": "dp"},
                "height": {"type": "length", "value": 6.0, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "opacity": {"type": "number", "value": 0.7},
                "image-scale-y": {"type": "number", "value": -1}
               }
              }
@@ -18565,7 +18564,7 @@
             "id": "page-claw-ll",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -18573,7 +18572,6 @@
              "height": {"type": "length", "value": 48.0, "unit": "dp"},
              "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
              "pointer-events": {"type": "keyword", "value": "none"},
-             "opacity": {"type": "number", "value": 0.7},
              "image-scale-y": {"type": "number", "value": -1}
             }
            }
@@ -18583,7 +18581,7 @@
           "id": "page-claw-lr",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "width": {"type": "length", "value": 57.0, "unit": "dp"},
@@ -18591,7 +18589,6 @@
            "right": {"type": "length", "value": 0.0, "unit": "dp"},
            "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
            "pointer-events": {"type": "keyword", "value": "none"},
-           "opacity": {"type": "number", "value": 0.7},
            "image-scale-x": {"type": "number", "value": -1},
            "image-scale-y": {"type": "number", "value": -1}
           }
@@ -18639,15 +18636,14 @@
                 "id": "page-rail-top",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/window_top"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/window_top"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": -255.0, "unit": "dp"},
                  "top": {"type": "length", "value": 0.0, "unit": "dp"},
                  "width": {"type": "length", "value": 816.0, "unit": "dp"},
                  "height": {"type": "length", "value": 6.0, "unit": "dp"},
-                 "pointer-events": {"type": "keyword", "value": "none"},
-                 "opacity": {"type": "number", "value": 0.7}
+                 "pointer-events": {"type": "keyword", "value": "none"}
                 }
                }
               ]
@@ -18656,15 +18652,14 @@
               "id": "page-claw-ul",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
                "top": {"type": "length", "value": 0.0, "unit": "dp"},
                "width": {"type": "length", "value": 57.0, "unit": "dp"},
                "height": {"type": "length", "value": 48.0, "unit": "dp"},
-               "pointer-events": {"type": "keyword", "value": "none"},
-               "opacity": {"type": "number", "value": 0.7}
+               "pointer-events": {"type": "keyword", "value": "none"}
               }
              }
             ]
@@ -18685,7 +18680,7 @@
               "id": "page-claw-ur",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "top": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -18693,7 +18688,6 @@
                "height": {"type": "length", "value": 48.0, "unit": "dp"},
                "right": {"type": "length", "value": 0.0, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "opacity": {"type": "number", "value": 0.7},
                "image-scale-x": {"type": "number", "value": -1}
               }
              }
@@ -18741,7 +18735,7 @@
                 "id": "page-title-bar-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/titlebar_corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -18755,7 +18749,7 @@
                 "id": "page-title-bar-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/titlebarstrip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/titlebarstrip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -18769,7 +18763,7 @@
                 "id": "page-title-bar-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/titlebar_corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 816.0, "unit": "dp"},
@@ -18838,7 +18832,7 @@
               "id": "page-foot-bar-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner_inv"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/titlebar_corner_inv"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -18852,7 +18846,7 @@
               "id": "page-foot-bar-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/titlebarstrip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/titlebarstrip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 12.0, "unit": "dp"},
@@ -18866,7 +18860,7 @@
               "id": "page-foot-bar-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner_inv"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/titlebar_corner_inv"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 822.0, "unit": "dp"},
@@ -19118,7 +19112,7 @@
               "id": "load-frame0-ul",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -19132,7 +19126,7 @@
               "id": "load-frame0-ur",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 598.5, "unit": "dp"},
@@ -19147,7 +19141,7 @@
               "id": "load-frame0-ll",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -19162,7 +19156,7 @@
               "id": "load-frame0-lr",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 598.5, "unit": "dp"},
@@ -19178,7 +19172,7 @@
               "id": "load-frame0-top",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 6.0, "unit": "dp"},
@@ -19192,7 +19186,7 @@
               "id": "load-frame0-foot",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 6.0, "unit": "dp"},
@@ -19207,7 +19201,7 @@
               "id": "load-frame0-left",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_left"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_left"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -19221,7 +19215,7 @@
               "id": "load-frame0-right",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_left"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_left"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 598.5, "unit": "dp"},
@@ -19250,7 +19244,7 @@
               "id": "load-frame1-ul",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -19264,7 +19258,7 @@
               "id": "load-frame1-ur",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 598.5, "unit": "dp"},
@@ -19279,7 +19273,7 @@
               "id": "load-frame1-ll",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -19294,7 +19288,7 @@
               "id": "load-frame1-lr",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 598.5, "unit": "dp"},
@@ -19310,7 +19304,7 @@
               "id": "load-frame1-top",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 6.0, "unit": "dp"},
@@ -19324,7 +19318,7 @@
               "id": "load-frame1-foot",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 6.0, "unit": "dp"},
@@ -19339,7 +19333,7 @@
               "id": "load-frame1-left",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_left"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_left"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -19353,7 +19347,7 @@
               "id": "load-frame1-right",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_left"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_left"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 598.5, "unit": "dp"},
@@ -27720,7 +27714,7 @@
               "id": "load_scroll-cap-top",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/scrollbarv_cap"},
+               "image": {"type": "image", "value": "guis/assets/retained/scrollbarv_cap"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -27734,7 +27728,7 @@
               "id": "load_scroll-cap-foot",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/scrollbarv_cap"},
+               "image": {"type": "image", "value": "guis/assets/retained/scrollbarv_cap"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -27864,7 +27858,7 @@
               "id": "load-shot-frame-ul",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -27878,7 +27872,7 @@
               "id": "load-shot-frame-ur",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 151.5, "unit": "dp"},
@@ -27893,7 +27887,7 @@
               "id": "load-shot-frame-ll",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -27908,7 +27902,7 @@
               "id": "load-shot-frame-lr",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 151.5, "unit": "dp"},
@@ -27924,7 +27918,7 @@
               "id": "load-shot-frame-top",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 6.0, "unit": "dp"},
@@ -27938,7 +27932,7 @@
               "id": "load-shot-frame-foot",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 6.0, "unit": "dp"},
@@ -27953,7 +27947,7 @@
               "id": "load-shot-frame-left",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_left"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_left"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -27967,7 +27961,7 @@
               "id": "load-shot-frame-right",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_left"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_left"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 151.5, "unit": "dp"},
@@ -28188,7 +28182,7 @@
                 "id": "load_go-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -28202,7 +28196,7 @@
                 "id": "load_go-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -28216,7 +28210,7 @@
                 "id": "load_go-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 139.5, "unit": "dp"},
@@ -28245,7 +28239,7 @@
                 "id": "load_go-hot-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -28259,7 +28253,7 @@
                 "id": "load_go-hot-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -28273,7 +28267,7 @@
                 "id": "load_go-hot-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 139.5, "unit": "dp"},
@@ -28302,7 +28296,7 @@
                 "id": "load_go-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -28318,7 +28312,7 @@
                 "id": "load_go-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -28334,7 +28328,7 @@
                 "id": "load_go-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 139.5, "unit": "dp"},
@@ -28430,7 +28424,7 @@
                 "id": "load_delete-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -28444,7 +28438,7 @@
                 "id": "load_delete-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -28458,7 +28452,7 @@
                 "id": "load_delete-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 139.5, "unit": "dp"},
@@ -28487,7 +28481,7 @@
                 "id": "load_delete-hot-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -28501,7 +28495,7 @@
                 "id": "load_delete-hot-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -28515,7 +28509,7 @@
                 "id": "load_delete-hot-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 139.5, "unit": "dp"},
@@ -28544,7 +28538,7 @@
                 "id": "load_delete-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -28560,7 +28554,7 @@
                 "id": "load_delete-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -28576,7 +28570,7 @@
                 "id": "load_delete-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 139.5, "unit": "dp"},
@@ -29428,7 +29422,7 @@
           "id": "loadModal-frame-rail-foot",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/window_top"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/window_top"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 57.0, "unit": "dp"},
@@ -29436,7 +29430,6 @@
            "right": {"type": "length", "value": 57.0, "unit": "dp"},
            "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
            "pointer-events": {"type": "keyword", "value": "none"},
-           "opacity": {"type": "number", "value": 0.7},
            "image-scale-y": {"type": "number", "value": -1}
           }
          },
@@ -29444,7 +29437,7 @@
           "id": "loadModal-frame-claw-ll",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -29452,7 +29445,6 @@
            "height": {"type": "length", "value": 48.0, "unit": "dp"},
            "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
            "pointer-events": {"type": "keyword", "value": "none"},
-           "opacity": {"type": "number", "value": 0.7},
            "image-scale-y": {"type": "number", "value": -1}
           }
          },
@@ -29460,7 +29452,7 @@
           "id": "loadModal-frame-claw-lr",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "width": {"type": "length", "value": 57.0, "unit": "dp"},
@@ -29468,7 +29460,6 @@
            "right": {"type": "length", "value": 0.0, "unit": "dp"},
            "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
            "pointer-events": {"type": "keyword", "value": "none"},
-           "opacity": {"type": "number", "value": 0.7},
            "image-scale-x": {"type": "number", "value": -1},
            "image-scale-y": {"type": "number", "value": -1}
           }
@@ -29490,37 +29481,35 @@
             "id": "loadModal-frame-rail-top",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/window_top"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/window_top"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 57.0, "unit": "dp"},
              "top": {"type": "length", "value": 0.0, "unit": "dp"},
              "height": {"type": "length", "value": 6.0, "unit": "dp"},
              "right": {"type": "length", "value": 57.0, "unit": "dp"},
-             "pointer-events": {"type": "keyword", "value": "none"},
-             "opacity": {"type": "number", "value": 0.7}
+             "pointer-events": {"type": "keyword", "value": "none"}
             }
            },
            {
             "id": "loadModal-frame-claw-ul",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
              "top": {"type": "length", "value": 0.0, "unit": "dp"},
              "width": {"type": "length", "value": 57.0, "unit": "dp"},
              "height": {"type": "length", "value": 48.0, "unit": "dp"},
-             "pointer-events": {"type": "keyword", "value": "none"},
-             "opacity": {"type": "number", "value": 0.7}
+             "pointer-events": {"type": "keyword", "value": "none"}
             }
            },
            {
             "id": "loadModal-frame-claw-ur",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "top": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -29528,7 +29517,6 @@
              "height": {"type": "length", "value": 48.0, "unit": "dp"},
              "right": {"type": "length", "value": 0.0, "unit": "dp"},
              "pointer-events": {"type": "keyword", "value": "none"},
-             "opacity": {"type": "number", "value": 0.7},
              "image-scale-x": {"type": "number", "value": -1}
             }
            }
@@ -29600,7 +29588,7 @@
               "id": "loadModal_yes-plate-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -29614,7 +29602,7 @@
               "id": "loadModal_yes-plate-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -29628,7 +29616,7 @@
               "id": "loadModal_yes-plate-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 102.0, "unit": "dp"},
@@ -29657,7 +29645,7 @@
               "id": "loadModal_yes-hot-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -29671,7 +29659,7 @@
               "id": "loadModal_yes-hot-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -29685,7 +29673,7 @@
               "id": "loadModal_yes-hot-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 102.0, "unit": "dp"},
@@ -29714,7 +29702,7 @@
               "id": "loadModal_yes-rim-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -29730,7 +29718,7 @@
               "id": "loadModal_yes-rim-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -29746,7 +29734,7 @@
               "id": "loadModal_yes-rim-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 102.0, "unit": "dp"},
@@ -29841,7 +29829,7 @@
               "id": "loadModal_no-plate-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -29855,7 +29843,7 @@
               "id": "loadModal_no-plate-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -29869,7 +29857,7 @@
               "id": "loadModal_no-plate-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 102.0, "unit": "dp"},
@@ -29898,7 +29886,7 @@
               "id": "loadModal_no-hot-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -29912,7 +29900,7 @@
               "id": "loadModal_no-hot-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -29926,7 +29914,7 @@
               "id": "loadModal_no-hot-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 102.0, "unit": "dp"},
@@ -29955,7 +29943,7 @@
               "id": "loadModal_no-rim-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -29971,7 +29959,7 @@
               "id": "loadModal_no-rim-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -29987,7 +29975,7 @@
               "id": "loadModal_no-rim-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 102.0, "unit": "dp"},
@@ -30141,7 +30129,7 @@
           "id": "deleteModal-frame-rail-foot",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/window_top"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/window_top"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 57.0, "unit": "dp"},
@@ -30149,7 +30137,6 @@
            "right": {"type": "length", "value": 57.0, "unit": "dp"},
            "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
            "pointer-events": {"type": "keyword", "value": "none"},
-           "opacity": {"type": "number", "value": 0.7},
            "image-scale-y": {"type": "number", "value": -1}
           }
          },
@@ -30157,7 +30144,7 @@
           "id": "deleteModal-frame-claw-ll",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -30165,7 +30152,6 @@
            "height": {"type": "length", "value": 48.0, "unit": "dp"},
            "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
            "pointer-events": {"type": "keyword", "value": "none"},
-           "opacity": {"type": "number", "value": 0.7},
            "image-scale-y": {"type": "number", "value": -1}
           }
          },
@@ -30173,7 +30159,7 @@
           "id": "deleteModal-frame-claw-lr",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "width": {"type": "length", "value": 57.0, "unit": "dp"},
@@ -30181,7 +30167,6 @@
            "right": {"type": "length", "value": 0.0, "unit": "dp"},
            "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
            "pointer-events": {"type": "keyword", "value": "none"},
-           "opacity": {"type": "number", "value": 0.7},
            "image-scale-x": {"type": "number", "value": -1},
            "image-scale-y": {"type": "number", "value": -1}
           }
@@ -30203,37 +30188,35 @@
             "id": "deleteModal-frame-rail-top",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/window_top"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/window_top"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 57.0, "unit": "dp"},
              "top": {"type": "length", "value": 0.0, "unit": "dp"},
              "height": {"type": "length", "value": 6.0, "unit": "dp"},
              "right": {"type": "length", "value": 57.0, "unit": "dp"},
-             "pointer-events": {"type": "keyword", "value": "none"},
-             "opacity": {"type": "number", "value": 0.7}
+             "pointer-events": {"type": "keyword", "value": "none"}
             }
            },
            {
             "id": "deleteModal-frame-claw-ul",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
              "top": {"type": "length", "value": 0.0, "unit": "dp"},
              "width": {"type": "length", "value": 57.0, "unit": "dp"},
              "height": {"type": "length", "value": 48.0, "unit": "dp"},
-             "pointer-events": {"type": "keyword", "value": "none"},
-             "opacity": {"type": "number", "value": 0.7}
+             "pointer-events": {"type": "keyword", "value": "none"}
             }
            },
            {
             "id": "deleteModal-frame-claw-ur",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "top": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -30241,7 +30224,6 @@
              "height": {"type": "length", "value": 48.0, "unit": "dp"},
              "right": {"type": "length", "value": 0.0, "unit": "dp"},
              "pointer-events": {"type": "keyword", "value": "none"},
-             "opacity": {"type": "number", "value": 0.7},
              "image-scale-x": {"type": "number", "value": -1}
             }
            }
@@ -30313,7 +30295,7 @@
               "id": "deleteModal_yes-plate-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -30327,7 +30309,7 @@
               "id": "deleteModal_yes-plate-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -30341,7 +30323,7 @@
               "id": "deleteModal_yes-plate-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 102.0, "unit": "dp"},
@@ -30370,7 +30352,7 @@
               "id": "deleteModal_yes-hot-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -30384,7 +30366,7 @@
               "id": "deleteModal_yes-hot-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -30398,7 +30380,7 @@
               "id": "deleteModal_yes-hot-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 102.0, "unit": "dp"},
@@ -30427,7 +30409,7 @@
               "id": "deleteModal_yes-rim-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -30443,7 +30425,7 @@
               "id": "deleteModal_yes-rim-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -30459,7 +30441,7 @@
               "id": "deleteModal_yes-rim-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 102.0, "unit": "dp"},
@@ -30554,7 +30536,7 @@
               "id": "deleteModal_no-plate-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -30568,7 +30550,7 @@
               "id": "deleteModal_no-plate-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -30582,7 +30564,7 @@
               "id": "deleteModal_no-plate-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 102.0, "unit": "dp"},
@@ -30611,7 +30593,7 @@
               "id": "deleteModal_no-hot-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -30625,7 +30607,7 @@
               "id": "deleteModal_no-hot-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -30639,7 +30621,7 @@
               "id": "deleteModal_no-hot-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 102.0, "unit": "dp"},
@@ -30668,7 +30650,7 @@
               "id": "deleteModal_no-rim-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -30684,7 +30666,7 @@
               "id": "deleteModal_no-rim-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -30700,7 +30682,7 @@
               "id": "deleteModal_no-rim-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 102.0, "unit": "dp"},

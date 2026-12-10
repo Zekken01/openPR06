@@ -697,7 +697,7 @@
         "id": "chat-book-shade",
         "type": "image",
         "properties": {
-         "image": {"type": "image", "value": "guis/assets/menu/fadebg_top"},
+         "image": {"type": "image", "value": "guis/assets/retained/menu/fadebg_top"},
          "image-fit": {"type": "keyword", "value": "fill"},
          "position": {"type": "keyword", "value": "absolute"},
          "left": {"type": "length", "value": 135.0, "unit": "dp"},

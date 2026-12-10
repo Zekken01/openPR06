@@ -19293,7 +19293,7 @@
           "id": "card-status-frame-ul",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -19307,7 +19307,7 @@
           "id": "card-status-frame-ur",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 519.0, "unit": "dp"},
@@ -19322,7 +19322,7 @@
           "id": "card-status-frame-ll",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -19337,7 +19337,7 @@
           "id": "card-status-frame-lr",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 519.0, "unit": "dp"},
@@ -19353,7 +19353,7 @@
           "id": "card-status-frame-top",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/pictureframe_strip"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_strip"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 6.0, "unit": "dp"},
@@ -19367,7 +19367,7 @@
           "id": "card-status-frame-foot",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/pictureframe_strip"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_strip"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 6.0, "unit": "dp"},
@@ -19382,7 +19382,7 @@
           "id": "card-status-frame-left",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/pictureframe_left"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_left"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -19396,7 +19396,7 @@
           "id": "card-status-frame-right",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/pictureframe_left"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_left"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 519.0, "unit": "dp"},
@@ -19560,7 +19560,7 @@
         "id": "card-book-shade",
         "type": "image",
         "properties": {
-         "image": {"type": "image", "value": "guis/assets/menu/fadebg_top"},
+         "image": {"type": "image", "value": "guis/assets/retained/menu/fadebg_top"},
          "image-fit": {"type": "keyword", "value": "fill"},
          "position": {"type": "keyword", "value": "absolute"},
          "left": {"type": "length", "value": 105.0, "unit": "dp"},
@@ -19719,7 +19719,7 @@
             "id": "chat-frame-ul",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -19733,7 +19733,7 @@
             "id": "chat-frame-ur",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 714.0, "unit": "dp"},
@@ -19748,7 +19748,7 @@
             "id": "chat-frame-ll",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -19763,7 +19763,7 @@
             "id": "chat-frame-lr",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 714.0, "unit": "dp"},
@@ -19779,7 +19779,7 @@
             "id": "chat-frame-top",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/pictureframe_strip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_strip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 6.0, "unit": "dp"},
@@ -19793,7 +19793,7 @@
             "id": "chat-frame-foot",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/pictureframe_strip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_strip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 6.0, "unit": "dp"},
@@ -19808,7 +19808,7 @@
             "id": "chat-frame-left",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/pictureframe_left"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_left"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -19822,7 +19822,7 @@
             "id": "chat-frame-right",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/pictureframe_left"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_left"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 714.0, "unit": "dp"},
@@ -20489,7 +20489,7 @@
             "id": "player-model-frame-ul",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -20503,7 +20503,7 @@
             "id": "player-model-frame-ur",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 177.0, "unit": "dp"},
@@ -20518,7 +20518,7 @@
             "id": "player-model-frame-ll",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -20533,7 +20533,7 @@
             "id": "player-model-frame-lr",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 177.0, "unit": "dp"},
@@ -20549,7 +20549,7 @@
             "id": "player-model-frame-top",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/pictureframe_strip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_strip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 6.0, "unit": "dp"},
@@ -20563,7 +20563,7 @@
             "id": "player-model-frame-foot",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/pictureframe_strip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_strip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 6.0, "unit": "dp"},
@@ -20578,7 +20578,7 @@
             "id": "player-model-frame-left",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/pictureframe_left"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_left"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -20592,7 +20592,7 @@
             "id": "player-model-frame-right",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/pictureframe_left"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_left"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 177.0, "unit": "dp"},
@@ -22882,7 +22882,7 @@
                 "id": "models_side0-idle-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtop"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtop"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -22897,7 +22897,7 @@
                 "id": "models_side0-idle-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstrip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstrip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -22912,7 +22912,7 @@
                 "id": "models_side0-idle-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottom"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottom"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -22942,7 +22942,7 @@
                 "id": "models_side0-idle-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtop"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtop"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -22958,7 +22958,7 @@
                 "id": "models_side0-idle-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstrip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstrip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -22974,7 +22974,7 @@
                 "id": "models_side0-idle-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottom"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottom"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -23038,7 +23038,7 @@
                 "id": "models_side0-active-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtopactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtopactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -23053,7 +23053,7 @@
                 "id": "models_side0-active-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstripactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstripactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -23068,7 +23068,7 @@
                 "id": "models_side0-active-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottomactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottomactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -23098,7 +23098,7 @@
                 "id": "models_side0-active-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtopactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtopactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -23114,7 +23114,7 @@
                 "id": "models_side0-active-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstripactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstripactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -23130,7 +23130,7 @@
                 "id": "models_side0-active-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottomactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottomactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -23219,7 +23219,7 @@
                 "id": "models_side1-idle-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtop"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtop"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -23234,7 +23234,7 @@
                 "id": "models_side1-idle-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstrip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstrip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -23249,7 +23249,7 @@
                 "id": "models_side1-idle-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottom"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottom"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -23279,7 +23279,7 @@
                 "id": "models_side1-idle-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtop"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtop"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -23295,7 +23295,7 @@
                 "id": "models_side1-idle-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstrip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstrip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -23311,7 +23311,7 @@
                 "id": "models_side1-idle-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottom"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottom"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -23375,7 +23375,7 @@
                 "id": "models_side1-active-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtopactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtopactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -23390,7 +23390,7 @@
                 "id": "models_side1-active-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstripactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstripactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -23405,7 +23405,7 @@
                 "id": "models_side1-active-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottomactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottomactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -23435,7 +23435,7 @@
                 "id": "models_side1-active-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtopactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtopactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -23451,7 +23451,7 @@
                 "id": "models_side1-active-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstripactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstripactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -23467,7 +23467,7 @@
                 "id": "models_side1-active-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottomactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottomactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -24566,7 +24566,7 @@
                   "id": "vote_yes-plate-start",
                   "type": "image",
                   "properties": {
-                   "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+                   "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
                    "image-fit": {"type": "keyword", "value": "fill"},
                    "position": {"type": "keyword", "value": "absolute"},
                    "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -24580,7 +24580,7 @@
                   "id": "vote_yes-plate-middle",
                   "type": "image",
                   "properties": {
-                   "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+                   "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
                    "image-fit": {"type": "keyword", "value": "fill"},
                    "position": {"type": "keyword", "value": "absolute"},
                    "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -24594,7 +24594,7 @@
                   "id": "vote_yes-plate-end",
                   "type": "image",
                   "properties": {
-                   "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+                   "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
                    "image-fit": {"type": "keyword", "value": "fill"},
                    "position": {"type": "keyword", "value": "absolute"},
                    "left": {"type": "length", "value": 42.0, "unit": "dp"},
@@ -24623,7 +24623,7 @@
                   "id": "vote_yes-hot-start",
                   "type": "image",
                   "properties": {
-                   "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                   "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                    "image-fit": {"type": "keyword", "value": "fill"},
                    "position": {"type": "keyword", "value": "absolute"},
                    "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -24637,7 +24637,7 @@
                   "id": "vote_yes-hot-middle",
                   "type": "image",
                   "properties": {
-                   "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                   "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                    "image-fit": {"type": "keyword", "value": "fill"},
                    "position": {"type": "keyword", "value": "absolute"},
                    "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -24651,7 +24651,7 @@
                   "id": "vote_yes-hot-end",
                   "type": "image",
                   "properties": {
-                   "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                   "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                    "image-fit": {"type": "keyword", "value": "fill"},
                    "position": {"type": "keyword", "value": "absolute"},
                    "left": {"type": "length", "value": 42.0, "unit": "dp"},
@@ -24680,7 +24680,7 @@
                   "id": "vote_yes-rim-start",
                   "type": "image",
                   "properties": {
-                   "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                   "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                    "image-fit": {"type": "keyword", "value": "fill"},
                    "position": {"type": "keyword", "value": "absolute"},
                    "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -24696,7 +24696,7 @@
                   "id": "vote_yes-rim-middle",
                   "type": "image",
                   "properties": {
-                   "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                   "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                    "image-fit": {"type": "keyword", "value": "fill"},
                    "position": {"type": "keyword", "value": "absolute"},
                    "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -24712,7 +24712,7 @@
                   "id": "vote_yes-rim-end",
                   "type": "image",
                   "properties": {
-                   "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                   "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                    "image-fit": {"type": "keyword", "value": "fill"},
                    "position": {"type": "keyword", "value": "absolute"},
                    "left": {"type": "length", "value": 42.0, "unit": "dp"},
@@ -24806,7 +24806,7 @@
                   "id": "vote_no-plate-start",
                   "type": "image",
                   "properties": {
-                   "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+                   "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
                    "image-fit": {"type": "keyword", "value": "fill"},
                    "position": {"type": "keyword", "value": "absolute"},
                    "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -24820,7 +24820,7 @@
                   "id": "vote_no-plate-middle",
                   "type": "image",
                   "properties": {
-                   "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+                   "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
                    "image-fit": {"type": "keyword", "value": "fill"},
                    "position": {"type": "keyword", "value": "absolute"},
                    "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -24834,7 +24834,7 @@
                   "id": "vote_no-plate-end",
                   "type": "image",
                   "properties": {
-                   "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+                   "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
                    "image-fit": {"type": "keyword", "value": "fill"},
                    "position": {"type": "keyword", "value": "absolute"},
                    "left": {"type": "length", "value": 42.0, "unit": "dp"},
@@ -24863,7 +24863,7 @@
                   "id": "vote_no-hot-start",
                   "type": "image",
                   "properties": {
-                   "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                   "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                    "image-fit": {"type": "keyword", "value": "fill"},
                    "position": {"type": "keyword", "value": "absolute"},
                    "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -24877,7 +24877,7 @@
                   "id": "vote_no-hot-middle",
                   "type": "image",
                   "properties": {
-                   "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                   "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                    "image-fit": {"type": "keyword", "value": "fill"},
                    "position": {"type": "keyword", "value": "absolute"},
                    "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -24891,7 +24891,7 @@
                   "id": "vote_no-hot-end",
                   "type": "image",
                   "properties": {
-                   "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                   "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                    "image-fit": {"type": "keyword", "value": "fill"},
                    "position": {"type": "keyword", "value": "absolute"},
                    "left": {"type": "length", "value": 42.0, "unit": "dp"},
@@ -24920,7 +24920,7 @@
                   "id": "vote_no-rim-start",
                   "type": "image",
                   "properties": {
-                   "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                   "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                    "image-fit": {"type": "keyword", "value": "fill"},
                    "position": {"type": "keyword", "value": "absolute"},
                    "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -24936,7 +24936,7 @@
                   "id": "vote_no-rim-middle",
                   "type": "image",
                   "properties": {
-                   "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                   "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                    "image-fit": {"type": "keyword", "value": "fill"},
                    "position": {"type": "keyword", "value": "absolute"},
                    "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -24952,7 +24952,7 @@
                   "id": "vote_no-rim-end",
                   "type": "image",
                   "properties": {
-                   "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                   "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                    "image-fit": {"type": "keyword", "value": "fill"},
                    "position": {"type": "keyword", "value": "absolute"},
                    "left": {"type": "length", "value": 42.0, "unit": "dp"},
@@ -25302,7 +25302,7 @@
                 "id": "call0_go-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -25316,7 +25316,7 @@
                 "id": "call0_go-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -25330,7 +25330,7 @@
                 "id": "call0_go-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -25359,7 +25359,7 @@
                 "id": "call0_go-hot-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -25373,7 +25373,7 @@
                 "id": "call0_go-hot-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -25387,7 +25387,7 @@
                 "id": "call0_go-hot-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -25416,7 +25416,7 @@
                 "id": "call0_go-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -25432,7 +25432,7 @@
                 "id": "call0_go-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -25448,7 +25448,7 @@
                 "id": "call0_go-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -25761,7 +25761,7 @@
                 "id": "call1_go-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -25775,7 +25775,7 @@
                 "id": "call1_go-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -25789,7 +25789,7 @@
                 "id": "call1_go-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -25818,7 +25818,7 @@
                 "id": "call1_go-hot-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -25832,7 +25832,7 @@
                 "id": "call1_go-hot-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -25846,7 +25846,7 @@
                 "id": "call1_go-hot-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -25875,7 +25875,7 @@
                 "id": "call1_go-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -25891,7 +25891,7 @@
                 "id": "call1_go-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -25907,7 +25907,7 @@
                 "id": "call1_go-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -26220,7 +26220,7 @@
                 "id": "call2_go-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -26234,7 +26234,7 @@
                 "id": "call2_go-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -26248,7 +26248,7 @@
                 "id": "call2_go-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -26277,7 +26277,7 @@
                 "id": "call2_go-hot-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -26291,7 +26291,7 @@
                 "id": "call2_go-hot-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -26305,7 +26305,7 @@
                 "id": "call2_go-hot-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -26334,7 +26334,7 @@
                 "id": "call2_go-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -26350,7 +26350,7 @@
                 "id": "call2_go-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -26366,7 +26366,7 @@
                 "id": "call2_go-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -26812,7 +26812,7 @@
                 "id": "call3_go-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -26826,7 +26826,7 @@
                 "id": "call3_go-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -26840,7 +26840,7 @@
                 "id": "call3_go-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -26869,7 +26869,7 @@
                 "id": "call3_go-hot-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -26883,7 +26883,7 @@
                 "id": "call3_go-hot-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -26897,7 +26897,7 @@
                 "id": "call3_go-hot-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -26926,7 +26926,7 @@
                 "id": "call3_go-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -26942,7 +26942,7 @@
                 "id": "call3_go-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -26958,7 +26958,7 @@
                 "id": "call3_go-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -29623,7 +29623,7 @@
                 "id": "call4_go-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -29637,7 +29637,7 @@
                 "id": "call4_go-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -29651,7 +29651,7 @@
                 "id": "call4_go-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -29680,7 +29680,7 @@
                 "id": "call4_go-hot-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -29694,7 +29694,7 @@
                 "id": "call4_go-hot-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -29708,7 +29708,7 @@
                 "id": "call4_go-hot-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -29737,7 +29737,7 @@
                 "id": "call4_go-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -29753,7 +29753,7 @@
                 "id": "call4_go-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -29769,7 +29769,7 @@
                 "id": "call4_go-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -29916,7 +29916,7 @@
               "id": "call5-frame-ul",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -29930,7 +29930,7 @@
               "id": "call5-frame-ur",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 204.0, "unit": "dp"},
@@ -29945,7 +29945,7 @@
               "id": "call5-frame-ll",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -29960,7 +29960,7 @@
               "id": "call5-frame-lr",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 204.0, "unit": "dp"},
@@ -29976,7 +29976,7 @@
               "id": "call5-frame-top",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 6.0, "unit": "dp"},
@@ -29990,7 +29990,7 @@
               "id": "call5-frame-foot",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 6.0, "unit": "dp"},
@@ -30005,7 +30005,7 @@
               "id": "call5-frame-left",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_left"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_left"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -30019,7 +30019,7 @@
               "id": "call5-frame-right",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_left"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_left"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 204.0, "unit": "dp"},
@@ -35192,7 +35192,7 @@
               "id": "call5_scroll-cap-top",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/scrollbarv_cap"},
+               "image": {"type": "image", "value": "guis/assets/retained/scrollbarv_cap"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -35206,7 +35206,7 @@
               "id": "call5_scroll-cap-foot",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/scrollbarv_cap"},
+               "image": {"type": "image", "value": "guis/assets/retained/scrollbarv_cap"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -35374,7 +35374,7 @@
               "id": "call5-shot-frame-ul",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -35388,7 +35388,7 @@
               "id": "call5-shot-frame-ur",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 294.0, "unit": "dp"},
@@ -35403,7 +35403,7 @@
               "id": "call5-shot-frame-ll",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -35418,7 +35418,7 @@
               "id": "call5-shot-frame-lr",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 294.0, "unit": "dp"},
@@ -35434,7 +35434,7 @@
               "id": "call5-shot-frame-top",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 6.0, "unit": "dp"},
@@ -35448,7 +35448,7 @@
               "id": "call5-shot-frame-foot",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 6.0, "unit": "dp"},
@@ -35463,7 +35463,7 @@
               "id": "call5-shot-frame-left",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_left"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_left"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -35477,7 +35477,7 @@
               "id": "call5-shot-frame-right",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/pictureframe_left"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/pictureframe_left"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 294.0, "unit": "dp"},
@@ -35518,7 +35518,7 @@
                 "id": "call5_go-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -35532,7 +35532,7 @@
                 "id": "call5_go-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -35546,7 +35546,7 @@
                 "id": "call5_go-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -35575,7 +35575,7 @@
                 "id": "call5_go-hot-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -35589,7 +35589,7 @@
                 "id": "call5_go-hot-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -35603,7 +35603,7 @@
                 "id": "call5_go-hot-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -35632,7 +35632,7 @@
                 "id": "call5_go-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -35648,7 +35648,7 @@
                 "id": "call5_go-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -35664,7 +35664,7 @@
                 "id": "call5_go-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -35810,7 +35810,7 @@
                 "id": "call7_go-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -35824,7 +35824,7 @@
                 "id": "call7_go-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -35838,7 +35838,7 @@
                 "id": "call7_go-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -35867,7 +35867,7 @@
                 "id": "call7_go-hot-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -35881,7 +35881,7 @@
                 "id": "call7_go-hot-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -35895,7 +35895,7 @@
                 "id": "call7_go-hot-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -35924,7 +35924,7 @@
                 "id": "call7_go-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -35940,7 +35940,7 @@
                 "id": "call7_go-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -35956,7 +35956,7 @@
                 "id": "call7_go-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -36186,7 +36186,7 @@
                 "id": "call6_go-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -36200,7 +36200,7 @@
                 "id": "call6_go-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -36214,7 +36214,7 @@
                 "id": "call6_go-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -36243,7 +36243,7 @@
                 "id": "call6_go-hot-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -36257,7 +36257,7 @@
                 "id": "call6_go-hot-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -36271,7 +36271,7 @@
                 "id": "call6_go-hot-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -36300,7 +36300,7 @@
                 "id": "call6_go-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -36316,7 +36316,7 @@
                 "id": "call6_go-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -36332,7 +36332,7 @@
                 "id": "call6_go-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 192.0, "unit": "dp"},
@@ -36561,7 +36561,7 @@
                 "id": "votes_side0-idle-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtop"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtop"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -36576,7 +36576,7 @@
                 "id": "votes_side0-idle-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstrip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstrip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -36591,7 +36591,7 @@
                 "id": "votes_side0-idle-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottom"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottom"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -36621,7 +36621,7 @@
                 "id": "votes_side0-idle-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtop"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtop"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -36637,7 +36637,7 @@
                 "id": "votes_side0-idle-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstrip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstrip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -36653,7 +36653,7 @@
                 "id": "votes_side0-idle-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottom"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottom"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -36717,7 +36717,7 @@
                 "id": "votes_side0-active-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtopactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtopactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -36732,7 +36732,7 @@
                 "id": "votes_side0-active-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstripactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstripactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -36747,7 +36747,7 @@
                 "id": "votes_side0-active-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottomactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottomactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -36777,7 +36777,7 @@
                 "id": "votes_side0-active-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtopactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtopactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -36793,7 +36793,7 @@
                 "id": "votes_side0-active-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstripactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstripactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -36809,7 +36809,7 @@
                 "id": "votes_side0-active-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottomactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottomactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -36898,7 +36898,7 @@
                 "id": "votes_side1-idle-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtop"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtop"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -36913,7 +36913,7 @@
                 "id": "votes_side1-idle-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstrip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstrip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -36928,7 +36928,7 @@
                 "id": "votes_side1-idle-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottom"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottom"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -36958,7 +36958,7 @@
                 "id": "votes_side1-idle-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtop"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtop"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -36974,7 +36974,7 @@
                 "id": "votes_side1-idle-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstrip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstrip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -36990,7 +36990,7 @@
                 "id": "votes_side1-idle-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottom"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottom"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37054,7 +37054,7 @@
                 "id": "votes_side1-active-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtopactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtopactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37069,7 +37069,7 @@
                 "id": "votes_side1-active-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstripactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstripactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37084,7 +37084,7 @@
                 "id": "votes_side1-active-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottomactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottomactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37114,7 +37114,7 @@
                 "id": "votes_side1-active-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtopactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtopactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37130,7 +37130,7 @@
                 "id": "votes_side1-active-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstripactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstripactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37146,7 +37146,7 @@
                 "id": "votes_side1-active-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottomactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottomactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37235,7 +37235,7 @@
                 "id": "votes_side2-idle-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtop"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtop"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37250,7 +37250,7 @@
                 "id": "votes_side2-idle-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstrip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstrip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37265,7 +37265,7 @@
                 "id": "votes_side2-idle-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottom"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottom"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37295,7 +37295,7 @@
                 "id": "votes_side2-idle-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtop"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtop"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37311,7 +37311,7 @@
                 "id": "votes_side2-idle-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstrip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstrip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37327,7 +37327,7 @@
                 "id": "votes_side2-idle-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottom"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottom"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37391,7 +37391,7 @@
                 "id": "votes_side2-active-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtopactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtopactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37406,7 +37406,7 @@
                 "id": "votes_side2-active-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstripactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstripactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37421,7 +37421,7 @@
                 "id": "votes_side2-active-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottomactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottomactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37451,7 +37451,7 @@
                 "id": "votes_side2-active-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtopactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtopactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37467,7 +37467,7 @@
                 "id": "votes_side2-active-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstripactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstripactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37483,7 +37483,7 @@
                 "id": "votes_side2-active-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottomactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottomactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37572,7 +37572,7 @@
                 "id": "votes_side3-idle-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtop"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtop"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37587,7 +37587,7 @@
                 "id": "votes_side3-idle-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstrip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstrip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37602,7 +37602,7 @@
                 "id": "votes_side3-idle-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottom"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottom"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37632,7 +37632,7 @@
                 "id": "votes_side3-idle-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtop"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtop"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37648,7 +37648,7 @@
                 "id": "votes_side3-idle-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstrip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstrip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37664,7 +37664,7 @@
                 "id": "votes_side3-idle-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottom"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottom"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37728,7 +37728,7 @@
                 "id": "votes_side3-active-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtopactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtopactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37743,7 +37743,7 @@
                 "id": "votes_side3-active-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstripactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstripactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37758,7 +37758,7 @@
                 "id": "votes_side3-active-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottomactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottomactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37788,7 +37788,7 @@
                 "id": "votes_side3-active-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtopactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtopactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37804,7 +37804,7 @@
                 "id": "votes_side3-active-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstripactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstripactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37820,7 +37820,7 @@
                 "id": "votes_side3-active-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottomactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottomactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37909,7 +37909,7 @@
                 "id": "votes_side4-idle-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtop"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtop"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37924,7 +37924,7 @@
                 "id": "votes_side4-idle-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstrip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstrip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37939,7 +37939,7 @@
                 "id": "votes_side4-idle-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottom"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottom"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37969,7 +37969,7 @@
                 "id": "votes_side4-idle-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtop"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtop"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -37985,7 +37985,7 @@
                 "id": "votes_side4-idle-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstrip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstrip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38001,7 +38001,7 @@
                 "id": "votes_side4-idle-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottom"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottom"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38065,7 +38065,7 @@
                 "id": "votes_side4-active-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtopactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtopactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38080,7 +38080,7 @@
                 "id": "votes_side4-active-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstripactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstripactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38095,7 +38095,7 @@
                 "id": "votes_side4-active-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottomactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottomactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38125,7 +38125,7 @@
                 "id": "votes_side4-active-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtopactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtopactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38141,7 +38141,7 @@
                 "id": "votes_side4-active-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstripactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstripactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38157,7 +38157,7 @@
                 "id": "votes_side4-active-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottomactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottomactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38246,7 +38246,7 @@
                 "id": "votes_side5-idle-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtop"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtop"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38261,7 +38261,7 @@
                 "id": "votes_side5-idle-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstrip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstrip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38276,7 +38276,7 @@
                 "id": "votes_side5-idle-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottom"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottom"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38306,7 +38306,7 @@
                 "id": "votes_side5-idle-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtop"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtop"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38322,7 +38322,7 @@
                 "id": "votes_side5-idle-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstrip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstrip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38338,7 +38338,7 @@
                 "id": "votes_side5-idle-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottom"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottom"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38402,7 +38402,7 @@
                 "id": "votes_side5-active-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtopactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtopactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38417,7 +38417,7 @@
                 "id": "votes_side5-active-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstripactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstripactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38432,7 +38432,7 @@
                 "id": "votes_side5-active-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottomactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottomactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38462,7 +38462,7 @@
                 "id": "votes_side5-active-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtopactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtopactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38478,7 +38478,7 @@
                 "id": "votes_side5-active-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstripactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstripactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38494,7 +38494,7 @@
                 "id": "votes_side5-active-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottomactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottomactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38583,7 +38583,7 @@
                 "id": "votes_side6-idle-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtop"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtop"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38598,7 +38598,7 @@
                 "id": "votes_side6-idle-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstrip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstrip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38613,7 +38613,7 @@
                 "id": "votes_side6-idle-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottom"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottom"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38643,7 +38643,7 @@
                 "id": "votes_side6-idle-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtop"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtop"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38659,7 +38659,7 @@
                 "id": "votes_side6-idle-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstrip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstrip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38675,7 +38675,7 @@
                 "id": "votes_side6-idle-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottom"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottom"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38739,7 +38739,7 @@
                 "id": "votes_side6-active-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtopactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtopactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38754,7 +38754,7 @@
                 "id": "votes_side6-active-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstripactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstripactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38769,7 +38769,7 @@
                 "id": "votes_side6-active-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottomactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottomactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38799,7 +38799,7 @@
                 "id": "votes_side6-active-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtopactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtopactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38815,7 +38815,7 @@
                 "id": "votes_side6-active-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstripactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstripactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38831,7 +38831,7 @@
                 "id": "votes_side6-active-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottomactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottomactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38920,7 +38920,7 @@
                 "id": "votes_side7-idle-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtop"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtop"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38935,7 +38935,7 @@
                 "id": "votes_side7-idle-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstrip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstrip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38950,7 +38950,7 @@
                 "id": "votes_side7-idle-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottom"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottom"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38980,7 +38980,7 @@
                 "id": "votes_side7-idle-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtop"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtop"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -38996,7 +38996,7 @@
                 "id": "votes_side7-idle-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstrip"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstrip"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -39012,7 +39012,7 @@
                 "id": "votes_side7-idle-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottom"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottom"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -39076,7 +39076,7 @@
                 "id": "votes_side7-active-plate-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtopactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtopactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -39091,7 +39091,7 @@
                 "id": "votes_side7-active-plate-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstripactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstripactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -39106,7 +39106,7 @@
                 "id": "votes_side7-active-plate-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottomactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottomactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -39136,7 +39136,7 @@
                 "id": "votes_side7-active-rim-start",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabtopactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabtopactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -39152,7 +39152,7 @@
                 "id": "votes_side7-active-rim-middle",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabhstripactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabhstripactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -39168,7 +39168,7 @@
                 "id": "votes_side7-active-rim-end",
                 "type": "image",
                 "properties": {
-                 "image": {"type": "image", "value": "guis/assets/menu/tabbottomactive"},
+                 "image": {"type": "image", "value": "guis/assets/retained/menu/tabbottomactive"},
                  "image-fit": {"type": "keyword", "value": "fill"},
                  "position": {"type": "keyword", "value": "absolute"},
                  "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -40611,7 +40611,7 @@
             "id": "card_main-plate-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -40625,7 +40625,7 @@
             "id": "card_main-plate-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -40639,7 +40639,7 @@
             "id": "card_main-plate-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 222.0, "unit": "dp"},
@@ -40668,7 +40668,7 @@
             "id": "card_main-hot-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -40682,7 +40682,7 @@
             "id": "card_main-hot-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -40696,7 +40696,7 @@
             "id": "card_main-hot-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 222.0, "unit": "dp"},
@@ -40725,7 +40725,7 @@
             "id": "card_main-rim-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -40741,7 +40741,7 @@
             "id": "card_main-rim-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -40757,7 +40757,7 @@
             "id": "card_main-rim-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 222.0, "unit": "dp"},
@@ -40851,7 +40851,7 @@
             "id": "card_spectate-plate-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -40865,7 +40865,7 @@
             "id": "card_spectate-plate-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -40879,7 +40879,7 @@
             "id": "card_spectate-plate-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 222.0, "unit": "dp"},
@@ -40908,7 +40908,7 @@
             "id": "card_spectate-hot-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -40922,7 +40922,7 @@
             "id": "card_spectate-hot-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -40936,7 +40936,7 @@
             "id": "card_spectate-hot-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 222.0, "unit": "dp"},
@@ -40965,7 +40965,7 @@
             "id": "card_spectate-rim-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -40981,7 +40981,7 @@
             "id": "card_spectate-rim-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -40997,7 +40997,7 @@
             "id": "card_spectate-rim-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 222.0, "unit": "dp"},
@@ -41091,7 +41091,7 @@
             "id": "card_disconnect-plate-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -41105,7 +41105,7 @@
             "id": "card_disconnect-plate-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -41119,7 +41119,7 @@
             "id": "card_disconnect-plate-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 222.0, "unit": "dp"},
@@ -41148,7 +41148,7 @@
             "id": "card_disconnect-hot-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -41162,7 +41162,7 @@
             "id": "card_disconnect-hot-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -41176,7 +41176,7 @@
             "id": "card_disconnect-hot-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 222.0, "unit": "dp"},
@@ -41205,7 +41205,7 @@
             "id": "card_disconnect-rim-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -41221,7 +41221,7 @@
             "id": "card_disconnect-rim-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -41237,7 +41237,7 @@
             "id": "card_disconnect-rim-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 222.0, "unit": "dp"},

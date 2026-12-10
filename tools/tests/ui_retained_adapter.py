@@ -238,6 +238,9 @@ bool HasImageCoordinates(const Node& node) {
     return node.properties.contains("image-offset-x") || node.properties.contains("image-offset-y") ||
         node.properties.contains("image-scale-x") || node.properties.contains("image-scale-y");
 }
+bool ImageCoordinatesRepeat(const Node& node) {
+    return node.properties.contains("image-offset-x") || node.properties.contains("image-offset-y");
+}
 // This ordinary-input fixture has no native owner/provider. Abort if a native
 // endpoint is unexpectedly reached; ui_managed_native_owner compiles the real
 // Runtime/Interaction settlement path including allocation-free publication.

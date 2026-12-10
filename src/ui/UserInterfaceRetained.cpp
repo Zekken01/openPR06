@@ -842,7 +842,7 @@ void PrecacheImages(const Node& node) {
 	const auto image = node.properties.find("image");
 	if (image != node.properties.end() && image->second.type == ValueType::Image && !image->second.text.empty()) {
 		const auto blend = node.properties.find("image-blend");
-		RetainedUI_PrecacheImage((HasImageCoordinates(node) ? "_repeat/" : "")+image->second.text,
+		RetainedUI_PrecacheImage((ImageCoordinatesRepeat(node) ? "_repeat/" : "")+image->second.text,
 			blend != node.properties.end() && blend->second.text == "additive");
 	}
 	for (const auto& child : node.children) PrecacheImages(child);

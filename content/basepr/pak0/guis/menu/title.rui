@@ -12340,7 +12340,7 @@
         "id": "nav-arc",
         "type": "image",
         "properties": {
-         "image": {"type": "image", "value": "guis/assets/menu/curve_ig"},
+         "image": {"type": "image", "value": "guis/assets/retained/menu/curve_ig"},
          "image-fit": {"type": "keyword", "value": "fill"},
          "position": {"type": "keyword", "value": "absolute"},
          "left": {"type": "length", "value": 75.0, "unit": "dp"},
@@ -12379,7 +12379,7 @@
             "id": "nav_resume-bar",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/bar"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/bar"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 9.0, "unit": "dp"},
@@ -12394,7 +12394,7 @@
             "id": "nav_resume-rim",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/bar"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/bar"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 9.0, "unit": "dp"},
@@ -12472,7 +12472,7 @@
             "id": "nav_newgame-bar",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/bar"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/bar"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 9.0, "unit": "dp"},
@@ -12487,7 +12487,7 @@
             "id": "nav_newgame-rim",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/bar"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/bar"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 9.0, "unit": "dp"},
@@ -12565,7 +12565,7 @@
             "id": "nav_loadgame-bar",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/bar"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/bar"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 9.0, "unit": "dp"},
@@ -12580,7 +12580,7 @@
             "id": "nav_loadgame-rim",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/bar"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/bar"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 9.0, "unit": "dp"},
@@ -12658,7 +12658,7 @@
             "id": "nav_multiprey-bar",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/bar"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/bar"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 9.0, "unit": "dp"},
@@ -12673,7 +12673,7 @@
             "id": "nav_multiprey-rim",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/bar"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/bar"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 9.0, "unit": "dp"},
@@ -12751,7 +12751,7 @@
             "id": "nav_options-bar",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/bar2"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/bar2"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 9.0, "unit": "dp"},
@@ -12766,7 +12766,7 @@
             "id": "nav_options-rim",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/bar2"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/bar2"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 9.0, "unit": "dp"},
@@ -12844,7 +12844,7 @@
             "id": "nav_exit-bar",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/bar3"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/bar3"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 9.0, "unit": "dp"},
@@ -12859,7 +12859,7 @@
             "id": "nav_exit-rim",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/bar3"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/bar3"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 9.0, "unit": "dp"},
@@ -12937,7 +12937,7 @@
           "id": "bottom-rail-foot",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/window_top"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/window_top"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 57.0, "unit": "dp"},
@@ -12945,7 +12945,6 @@
            "right": {"type": "length", "value": 57.0, "unit": "dp"},
            "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
            "pointer-events": {"type": "keyword", "value": "none"},
-           "opacity": {"type": "number", "value": 0.5},
            "image-scale-y": {"type": "number", "value": -1}
           }
          },
@@ -12953,7 +12952,7 @@
           "id": "bottom-claw-ll",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -12961,7 +12960,6 @@
            "height": {"type": "length", "value": 48.0, "unit": "dp"},
            "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
            "pointer-events": {"type": "keyword", "value": "none"},
-           "opacity": {"type": "number", "value": 0.5},
            "image-scale-y": {"type": "number", "value": -1}
           }
          },
@@ -12969,7 +12967,7 @@
           "id": "bottom-claw-lr",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "width": {"type": "length", "value": 57.0, "unit": "dp"},
@@ -12977,7 +12975,6 @@
            "right": {"type": "length", "value": 0.0, "unit": "dp"},
            "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
            "pointer-events": {"type": "keyword", "value": "none"},
-           "opacity": {"type": "number", "value": 0.5},
            "image-scale-x": {"type": "number", "value": -1},
            "image-scale-y": {"type": "number", "value": -1}
           }
@@ -13798,7 +13795,7 @@
         "id": "newgame-rail-foot",
         "type": "image",
         "properties": {
-         "image": {"type": "image", "value": "guis/assets/menu/window_top"},
+         "image": {"type": "image", "value": "guis/assets/retained/menu/window_top"},
          "image-fit": {"type": "keyword", "value": "fill"},
          "position": {"type": "keyword", "value": "absolute"},
          "left": {"type": "length", "value": 57.0, "unit": "dp"},
@@ -13806,7 +13803,6 @@
          "right": {"type": "length", "value": 57.0, "unit": "dp"},
          "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
          "pointer-events": {"type": "keyword", "value": "none"},
-         "opacity": {"type": "number", "value": 0.7},
          "image-scale-y": {"type": "number", "value": -1}
         }
        },
@@ -13814,7 +13810,7 @@
         "id": "newgame-claw-ll",
         "type": "image",
         "properties": {
-         "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+         "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
          "image-fit": {"type": "keyword", "value": "fill"},
          "position": {"type": "keyword", "value": "absolute"},
          "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -13822,7 +13818,6 @@
          "height": {"type": "length", "value": 48.0, "unit": "dp"},
          "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
          "pointer-events": {"type": "keyword", "value": "none"},
-         "opacity": {"type": "number", "value": 0.7},
          "image-scale-y": {"type": "number", "value": -1}
         }
        },
@@ -13830,7 +13825,7 @@
         "id": "newgame-claw-lr",
         "type": "image",
         "properties": {
-         "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+         "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
          "image-fit": {"type": "keyword", "value": "fill"},
          "position": {"type": "keyword", "value": "absolute"},
          "width": {"type": "length", "value": 57.0, "unit": "dp"},
@@ -13838,7 +13833,6 @@
          "right": {"type": "length", "value": 0.0, "unit": "dp"},
          "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
          "pointer-events": {"type": "keyword", "value": "none"},
-         "opacity": {"type": "number", "value": 0.7},
          "image-scale-x": {"type": "number", "value": -1},
          "image-scale-y": {"type": "number", "value": -1}
         }
@@ -13860,37 +13854,35 @@
           "id": "newgame-rail-top",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/window_top"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/window_top"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 57.0, "unit": "dp"},
            "top": {"type": "length", "value": 0.0, "unit": "dp"},
            "height": {"type": "length", "value": 6.0, "unit": "dp"},
            "right": {"type": "length", "value": 57.0, "unit": "dp"},
-           "pointer-events": {"type": "keyword", "value": "none"},
-           "opacity": {"type": "number", "value": 0.7}
+           "pointer-events": {"type": "keyword", "value": "none"}
           }
          },
          {
           "id": "newgame-claw-ul",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 0.0, "unit": "dp"},
            "top": {"type": "length", "value": 0.0, "unit": "dp"},
            "width": {"type": "length", "value": 57.0, "unit": "dp"},
            "height": {"type": "length", "value": 48.0, "unit": "dp"},
-           "pointer-events": {"type": "keyword", "value": "none"},
-           "opacity": {"type": "number", "value": 0.7}
+           "pointer-events": {"type": "keyword", "value": "none"}
           }
          },
          {
           "id": "newgame-claw-ur",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "top": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -13898,7 +13890,6 @@
            "height": {"type": "length", "value": 48.0, "unit": "dp"},
            "right": {"type": "length", "value": 0.0, "unit": "dp"},
            "pointer-events": {"type": "keyword", "value": "none"},
-           "opacity": {"type": "number", "value": 0.7},
            "image-scale-x": {"type": "number", "value": -1}
           }
          }
@@ -13931,7 +13922,7 @@
             "id": "newgame-title-bar-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebar_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -13945,7 +13936,7 @@
             "id": "newgame-title-bar-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebarstrip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebarstrip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -13959,7 +13950,7 @@
             "id": "newgame-title-bar-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebar_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 450.0, "unit": "dp"},
@@ -14026,7 +14017,7 @@
             "id": "newgame-foot-bar-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner_inv"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebar_corner_inv"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -14040,7 +14031,7 @@
             "id": "newgame-foot-bar-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebarstrip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebarstrip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 12.0, "unit": "dp"},
@@ -14054,7 +14045,7 @@
             "id": "newgame-foot-bar-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner_inv"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebar_corner_inv"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 456.0, "unit": "dp"},
@@ -14163,7 +14154,7 @@
               "id": "skill_casino-plate-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -14177,7 +14168,7 @@
               "id": "skill_casino-plate-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -14191,7 +14182,7 @@
               "id": "skill_casino-plate-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 169.5, "unit": "dp"},
@@ -14220,7 +14211,7 @@
               "id": "skill_casino-hot-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -14234,7 +14225,7 @@
               "id": "skill_casino-hot-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -14248,7 +14239,7 @@
               "id": "skill_casino-hot-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 169.5, "unit": "dp"},
@@ -14277,7 +14268,7 @@
               "id": "skill_casino-rim-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -14293,7 +14284,7 @@
               "id": "skill_casino-rim-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -14309,7 +14300,7 @@
               "id": "skill_casino-rim-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 169.5, "unit": "dp"},
@@ -14459,7 +14450,7 @@
               "id": "skill_normal-plate-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -14473,7 +14464,7 @@
               "id": "skill_normal-plate-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -14487,7 +14478,7 @@
               "id": "skill_normal-plate-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 169.5, "unit": "dp"},
@@ -14516,7 +14507,7 @@
               "id": "skill_normal-hot-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -14530,7 +14521,7 @@
               "id": "skill_normal-hot-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -14544,7 +14535,7 @@
               "id": "skill_normal-hot-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 169.5, "unit": "dp"},
@@ -14573,7 +14564,7 @@
               "id": "skill_normal-rim-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -14589,7 +14580,7 @@
               "id": "skill_normal-rim-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -14605,7 +14596,7 @@
               "id": "skill_normal-rim-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 169.5, "unit": "dp"},
@@ -14755,7 +14746,7 @@
               "id": "skill_cherokee-plate-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -14769,7 +14760,7 @@
               "id": "skill_cherokee-plate-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -14783,7 +14774,7 @@
               "id": "skill_cherokee-plate-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 169.5, "unit": "dp"},
@@ -14812,7 +14803,7 @@
               "id": "skill_cherokee-hot-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -14826,7 +14817,7 @@
               "id": "skill_cherokee-hot-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -14840,7 +14831,7 @@
               "id": "skill_cherokee-hot-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 169.5, "unit": "dp"},
@@ -14869,7 +14860,7 @@
               "id": "skill_cherokee-rim-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -14885,7 +14876,7 @@
               "id": "skill_cherokee-rim-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -14901,7 +14892,7 @@
               "id": "skill_cherokee-rim-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 169.5, "unit": "dp"},
@@ -15588,7 +15579,7 @@
         "id": "modsModal-rail-foot",
         "type": "image",
         "properties": {
-         "image": {"type": "image", "value": "guis/assets/menu/window_top"},
+         "image": {"type": "image", "value": "guis/assets/retained/menu/window_top"},
          "image-fit": {"type": "keyword", "value": "fill"},
          "position": {"type": "keyword", "value": "absolute"},
          "left": {"type": "length", "value": 57.0, "unit": "dp"},
@@ -15596,7 +15587,6 @@
          "right": {"type": "length", "value": 57.0, "unit": "dp"},
          "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
          "pointer-events": {"type": "keyword", "value": "none"},
-         "opacity": {"type": "number", "value": 0.7},
          "image-scale-y": {"type": "number", "value": -1}
         }
        },
@@ -15604,7 +15594,7 @@
         "id": "modsModal-claw-ll",
         "type": "image",
         "properties": {
-         "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+         "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
          "image-fit": {"type": "keyword", "value": "fill"},
          "position": {"type": "keyword", "value": "absolute"},
          "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -15612,7 +15602,6 @@
          "height": {"type": "length", "value": 48.0, "unit": "dp"},
          "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
          "pointer-events": {"type": "keyword", "value": "none"},
-         "opacity": {"type": "number", "value": 0.7},
          "image-scale-y": {"type": "number", "value": -1}
         }
        },
@@ -15620,7 +15609,7 @@
         "id": "modsModal-claw-lr",
         "type": "image",
         "properties": {
-         "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+         "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
          "image-fit": {"type": "keyword", "value": "fill"},
          "position": {"type": "keyword", "value": "absolute"},
          "width": {"type": "length", "value": 57.0, "unit": "dp"},
@@ -15628,7 +15617,6 @@
          "right": {"type": "length", "value": 0.0, "unit": "dp"},
          "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
          "pointer-events": {"type": "keyword", "value": "none"},
-         "opacity": {"type": "number", "value": 0.7},
          "image-scale-x": {"type": "number", "value": -1},
          "image-scale-y": {"type": "number", "value": -1}
         }
@@ -15650,37 +15638,35 @@
           "id": "modsModal-rail-top",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/window_top"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/window_top"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 57.0, "unit": "dp"},
            "top": {"type": "length", "value": 0.0, "unit": "dp"},
            "height": {"type": "length", "value": 6.0, "unit": "dp"},
            "right": {"type": "length", "value": 57.0, "unit": "dp"},
-           "pointer-events": {"type": "keyword", "value": "none"},
-           "opacity": {"type": "number", "value": 0.7}
+           "pointer-events": {"type": "keyword", "value": "none"}
           }
          },
          {
           "id": "modsModal-claw-ul",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 0.0, "unit": "dp"},
            "top": {"type": "length", "value": 0.0, "unit": "dp"},
            "width": {"type": "length", "value": 57.0, "unit": "dp"},
            "height": {"type": "length", "value": 48.0, "unit": "dp"},
-           "pointer-events": {"type": "keyword", "value": "none"},
-           "opacity": {"type": "number", "value": 0.7}
+           "pointer-events": {"type": "keyword", "value": "none"}
           }
          },
          {
           "id": "modsModal-claw-ur",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "top": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -15688,7 +15674,6 @@
            "height": {"type": "length", "value": 48.0, "unit": "dp"},
            "right": {"type": "length", "value": 0.0, "unit": "dp"},
            "pointer-events": {"type": "keyword", "value": "none"},
-           "opacity": {"type": "number", "value": 0.7},
            "image-scale-x": {"type": "number", "value": -1}
           }
          }
@@ -15721,7 +15706,7 @@
             "id": "modsModal-title-bar-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebar_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -15735,7 +15720,7 @@
             "id": "modsModal-title-bar-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebarstrip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebarstrip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -15749,7 +15734,7 @@
             "id": "modsModal-title-bar-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebar_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 450.0, "unit": "dp"},
@@ -15816,7 +15801,7 @@
             "id": "modsModal-foot-bar-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner_inv"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebar_corner_inv"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -15830,7 +15815,7 @@
             "id": "modsModal-foot-bar-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebarstrip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebarstrip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 12.0, "unit": "dp"},
@@ -15844,7 +15829,7 @@
             "id": "modsModal-foot-bar-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner_inv"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebar_corner_inv"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 456.0, "unit": "dp"},
@@ -19078,7 +19063,7 @@
             "id": "mods_scroll-cap-top",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/scrollbarv_cap"},
+             "image": {"type": "image", "value": "guis/assets/retained/scrollbarv_cap"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -19092,7 +19077,7 @@
             "id": "mods_scroll-cap-foot",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/scrollbarv_cap"},
+             "image": {"type": "image", "value": "guis/assets/retained/scrollbarv_cap"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -19219,7 +19204,7 @@
               "id": "mods_load-plate-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -19233,7 +19218,7 @@
               "id": "mods_load-plate-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -19247,7 +19232,7 @@
               "id": "mods_load-plate-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 132.0, "unit": "dp"},
@@ -19276,7 +19261,7 @@
               "id": "mods_load-hot-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -19290,7 +19275,7 @@
               "id": "mods_load-hot-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -19304,7 +19289,7 @@
               "id": "mods_load-hot-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 132.0, "unit": "dp"},
@@ -19333,7 +19318,7 @@
               "id": "mods_load-rim-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -19349,7 +19334,7 @@
               "id": "mods_load-rim-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -19365,7 +19350,7 @@
               "id": "mods_load-rim-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 132.0, "unit": "dp"},
@@ -19996,7 +19981,7 @@
         "id": "exit-rail-foot",
         "type": "image",
         "properties": {
-         "image": {"type": "image", "value": "guis/assets/menu/window_top"},
+         "image": {"type": "image", "value": "guis/assets/retained/menu/window_top"},
          "image-fit": {"type": "keyword", "value": "fill"},
          "position": {"type": "keyword", "value": "absolute"},
          "left": {"type": "length", "value": 57.0, "unit": "dp"},
@@ -20004,7 +19989,6 @@
          "right": {"type": "length", "value": 57.0, "unit": "dp"},
          "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
          "pointer-events": {"type": "keyword", "value": "none"},
-         "opacity": {"type": "number", "value": 0.7},
          "image-scale-y": {"type": "number", "value": -1}
         }
        },
@@ -20012,7 +19996,7 @@
         "id": "exit-claw-ll",
         "type": "image",
         "properties": {
-         "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+         "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
          "image-fit": {"type": "keyword", "value": "fill"},
          "position": {"type": "keyword", "value": "absolute"},
          "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -20020,7 +20004,6 @@
          "height": {"type": "length", "value": 48.0, "unit": "dp"},
          "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
          "pointer-events": {"type": "keyword", "value": "none"},
-         "opacity": {"type": "number", "value": 0.7},
          "image-scale-y": {"type": "number", "value": -1}
         }
        },
@@ -20028,7 +20011,7 @@
         "id": "exit-claw-lr",
         "type": "image",
         "properties": {
-         "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+         "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
          "image-fit": {"type": "keyword", "value": "fill"},
          "position": {"type": "keyword", "value": "absolute"},
          "width": {"type": "length", "value": 57.0, "unit": "dp"},
@@ -20036,7 +20019,6 @@
          "right": {"type": "length", "value": 0.0, "unit": "dp"},
          "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
          "pointer-events": {"type": "keyword", "value": "none"},
-         "opacity": {"type": "number", "value": 0.7},
          "image-scale-x": {"type": "number", "value": -1},
          "image-scale-y": {"type": "number", "value": -1}
         }
@@ -20058,37 +20040,35 @@
           "id": "exit-rail-top",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/window_top"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/window_top"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 57.0, "unit": "dp"},
            "top": {"type": "length", "value": 0.0, "unit": "dp"},
            "height": {"type": "length", "value": 6.0, "unit": "dp"},
            "right": {"type": "length", "value": 57.0, "unit": "dp"},
-           "pointer-events": {"type": "keyword", "value": "none"},
-           "opacity": {"type": "number", "value": 0.7}
+           "pointer-events": {"type": "keyword", "value": "none"}
           }
          },
          {
           "id": "exit-claw-ul",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 0.0, "unit": "dp"},
            "top": {"type": "length", "value": 0.0, "unit": "dp"},
            "width": {"type": "length", "value": 57.0, "unit": "dp"},
            "height": {"type": "length", "value": 48.0, "unit": "dp"},
-           "pointer-events": {"type": "keyword", "value": "none"},
-           "opacity": {"type": "number", "value": 0.7}
+           "pointer-events": {"type": "keyword", "value": "none"}
           }
          },
          {
           "id": "exit-claw-ur",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "top": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -20096,7 +20076,6 @@
            "height": {"type": "length", "value": 48.0, "unit": "dp"},
            "right": {"type": "length", "value": 0.0, "unit": "dp"},
            "pointer-events": {"type": "keyword", "value": "none"},
-           "opacity": {"type": "number", "value": 0.7},
            "image-scale-x": {"type": "number", "value": -1}
           }
          }
@@ -20129,7 +20108,7 @@
             "id": "exit-title-bar-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebar_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -20143,7 +20122,7 @@
             "id": "exit-title-bar-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebarstrip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebarstrip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -20157,7 +20136,7 @@
             "id": "exit-title-bar-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebar_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 450.0, "unit": "dp"},
@@ -20224,7 +20203,7 @@
             "id": "exit-foot-bar-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner_inv"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebar_corner_inv"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -20238,7 +20217,7 @@
             "id": "exit-foot-bar-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebarstrip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebarstrip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 12.0, "unit": "dp"},
@@ -20252,7 +20231,7 @@
             "id": "exit-foot-bar-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner_inv"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebar_corner_inv"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 456.0, "unit": "dp"},
@@ -20369,7 +20348,7 @@
               "id": "exit_yes-plate-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -20383,7 +20362,7 @@
               "id": "exit_yes-plate-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -20397,7 +20376,7 @@
               "id": "exit_yes-plate-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 132.0, "unit": "dp"},
@@ -20426,7 +20405,7 @@
               "id": "exit_yes-hot-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -20440,7 +20419,7 @@
               "id": "exit_yes-hot-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -20454,7 +20433,7 @@
               "id": "exit_yes-hot-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 132.0, "unit": "dp"},
@@ -20483,7 +20462,7 @@
               "id": "exit_yes-rim-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -20499,7 +20478,7 @@
               "id": "exit_yes-rim-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -20515,7 +20494,7 @@
               "id": "exit_yes-rim-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 132.0, "unit": "dp"},
@@ -20610,7 +20589,7 @@
               "id": "exit_no-plate-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -20624,7 +20603,7 @@
               "id": "exit_no-plate-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -20638,7 +20617,7 @@
               "id": "exit_no-plate-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 132.0, "unit": "dp"},
@@ -20667,7 +20646,7 @@
               "id": "exit_no-hot-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -20681,7 +20660,7 @@
               "id": "exit_no-hot-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -20695,7 +20674,7 @@
               "id": "exit_no-hot-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 132.0, "unit": "dp"},
@@ -20724,7 +20703,7 @@
               "id": "exit_no-rim-start",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -20740,7 +20719,7 @@
               "id": "exit_no-rim-middle",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -20756,7 +20735,7 @@
               "id": "exit_no-rim-end",
               "type": "image",
               "properties": {
-               "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+               "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
                "image-fit": {"type": "keyword", "value": "fill"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 132.0, "unit": "dp"},

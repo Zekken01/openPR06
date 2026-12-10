@@ -177,7 +177,7 @@ void VectorElement::CopyArtworkFrom(const VectorElement& source) {
 	replayOpacity=source.replayOpacity ? std::make_shared<float>(*source.replayOpacity) : nullptr;
 	backdropFault=source.backdropFault ? std::make_shared<std::array<float,3>>(*source.backdropFault) : nullptr;
 	replayText=source.replayText;
-	imageTexture={}; imageGeometry={};
+	imageTexture={}; imageGeometry={}; repeatImage=source.repeatImage;
 }
 bool VectorGeometry::PrepareHitGeometry(Rml::Element& element, Rml::Vector2f& origin) {
 	if (!host || !element.GetContext()) return false;
@@ -649,7 +649,11 @@ bool VectorElement::UpdateReplayOpacity(float opacity) {
 void VectorElement::RenderImage() {
 	auto* manager=GetRenderManager();
 	if (!manager || imageSource.empty()) return;
-	if (!imageTexture) imageTexture=manager->LoadTexture(std::string("material:")+(additiveImage ? "q4-add/" : "")+"_repeat/"+imageSource);
+	// Clamp unless the coordinates sample outside the texture. Once a picture
+	// repeats it keeps repeating, so a scroll does not swap textures each lap.
+	const auto& coordinates=*imageCoordinates;
+	if (!repeatImage && ImageCoordinatesRepeat(coordinates[0],coordinates[1],coordinates[2],coordinates[3])) { repeatImage=true; imageTexture={}; }
+	if (!imageTexture) imageTexture=manager->LoadTexture(std::string("material:")+(additiveImage ? "q4-add/" : "")+(repeatImage ? "_repeat/" : "")+imageSource);
 	if (!imageTexture) return;
 	const auto size=GetBox().GetSize(Rml::BoxArea::Content);
 	if (size.x<=0 || size.y<=0) return;
@@ -779,7 +783,7 @@ void VectorElement::Configure(const Node& node, Host& owner, RuntimeStatistics& 
 	replayText=replayOpacity && node.type=="text" && !node.properties.contains("image");
 	additiveImage=node.properties.contains("image-blend") && node.properties.at("image-blend").text=="additive";
 	imageSource=node.properties.contains("image") ? node.properties.at("image").text : "";
-	imageCoordinates=std::make_shared<ImageCoordinates>(ImageCoordinates{0,0,1,1}); imageTexture={}; imageGeometry={};
+	imageCoordinates=std::make_shared<ImageCoordinates>(ImageCoordinates{0,0,1,1}); imageTexture={}; imageGeometry={}; repeatImage=ImageCoordinatesRepeat(node);
 	if (node.model) (*imageCoordinates)[3]=-1; // Engine targets have their origin at the lower edge.
 	for (const auto* property : {"image-offset-x","image-offset-y","image-scale-x","image-scale-y"})
 		if (const auto found=node.properties.find(property);found!=node.properties.end()) SetImageCoordinate(property,found->second.data[0]);

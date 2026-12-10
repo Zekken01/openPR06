@@ -2096,7 +2096,7 @@
           "id": "death-frame-rail-foot",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/window_top"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/window_top"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 57.0, "unit": "dp"},
@@ -2104,7 +2104,6 @@
            "right": {"type": "length", "value": 57.0, "unit": "dp"},
            "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
            "pointer-events": {"type": "keyword", "value": "none"},
-           "opacity": {"type": "number", "value": 0.7},
            "image-scale-y": {"type": "number", "value": -1}
           }
          },
@@ -2112,7 +2111,7 @@
           "id": "death-frame-claw-ll",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -2120,7 +2119,6 @@
            "height": {"type": "length", "value": 48.0, "unit": "dp"},
            "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
            "pointer-events": {"type": "keyword", "value": "none"},
-           "opacity": {"type": "number", "value": 0.7},
            "image-scale-y": {"type": "number", "value": -1}
           }
          },
@@ -2128,7 +2126,7 @@
           "id": "death-frame-claw-lr",
           "type": "image",
           "properties": {
-           "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+           "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "width": {"type": "length", "value": 57.0, "unit": "dp"},
@@ -2136,7 +2134,6 @@
            "right": {"type": "length", "value": 0.0, "unit": "dp"},
            "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
            "pointer-events": {"type": "keyword", "value": "none"},
-           "opacity": {"type": "number", "value": 0.7},
            "image-scale-x": {"type": "number", "value": -1},
            "image-scale-y": {"type": "number", "value": -1}
           }
@@ -2158,37 +2155,35 @@
             "id": "death-frame-rail-top",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/window_top"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/window_top"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 57.0, "unit": "dp"},
              "top": {"type": "length", "value": 0.0, "unit": "dp"},
              "height": {"type": "length", "value": 6.0, "unit": "dp"},
              "right": {"type": "length", "value": 57.0, "unit": "dp"},
-             "pointer-events": {"type": "keyword", "value": "none"},
-             "opacity": {"type": "number", "value": 0.7}
+             "pointer-events": {"type": "keyword", "value": "none"}
             }
            },
            {
             "id": "death-frame-claw-ul",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
              "top": {"type": "length", "value": 0.0, "unit": "dp"},
              "width": {"type": "length", "value": 57.0, "unit": "dp"},
              "height": {"type": "length", "value": 48.0, "unit": "dp"},
-             "pointer-events": {"type": "keyword", "value": "none"},
-             "opacity": {"type": "number", "value": 0.7}
+             "pointer-events": {"type": "keyword", "value": "none"}
             }
            },
            {
             "id": "death-frame-claw-ur",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/window_cornerUL"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/window_cornerul"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "top": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -2196,7 +2191,6 @@
              "height": {"type": "length", "value": 48.0, "unit": "dp"},
              "right": {"type": "length", "value": 0.0, "unit": "dp"},
              "pointer-events": {"type": "keyword", "value": "none"},
-             "opacity": {"type": "number", "value": 0.7},
              "image-scale-x": {"type": "number", "value": -1}
             }
            }
@@ -2218,7 +2212,7 @@
             "id": "death-bar-top-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebar_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -2232,7 +2226,7 @@
             "id": "death-bar-top-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebarstrip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebarstrip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -2246,7 +2240,7 @@
             "id": "death-bar-top-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebar_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 304.5, "unit": "dp"},
@@ -2275,7 +2269,7 @@
             "id": "death-bar-foot-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner_inv"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebar_corner_inv"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -2289,7 +2283,7 @@
             "id": "death-bar-foot-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebarstrip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebarstrip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 12.0, "unit": "dp"},
@@ -2303,7 +2297,7 @@
             "id": "death-bar-foot-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/titlebar_corner_inv"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/titlebar_corner_inv"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 310.5, "unit": "dp"},
@@ -2346,7 +2340,7 @@
             "id": "death_load-plate-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -2360,7 +2354,7 @@
             "id": "death_load-plate-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -2374,7 +2368,7 @@
             "id": "death_load-plate-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 207.0, "unit": "dp"},
@@ -2403,7 +2397,7 @@
             "id": "death_load-hot-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -2417,7 +2411,7 @@
             "id": "death_load-hot-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -2431,7 +2425,7 @@
             "id": "death_load-hot-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 207.0, "unit": "dp"},
@@ -2460,7 +2454,7 @@
             "id": "death_load-rim-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -2476,7 +2470,7 @@
             "id": "death_load-rim-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -2492,7 +2486,7 @@
             "id": "death_load-rim-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 207.0, "unit": "dp"},
@@ -2607,7 +2601,7 @@
             "id": "death_restart-plate-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -2621,7 +2615,7 @@
             "id": "death_restart-plate-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -2635,7 +2629,7 @@
             "id": "death_restart-plate-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 207.0, "unit": "dp"},
@@ -2664,7 +2658,7 @@
             "id": "death_restart-hot-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -2678,7 +2672,7 @@
             "id": "death_restart-hot-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -2692,7 +2686,7 @@
             "id": "death_restart-hot-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 207.0, "unit": "dp"},
@@ -2721,7 +2715,7 @@
             "id": "death_restart-rim-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -2737,7 +2731,7 @@
             "id": "death_restart-rim-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -2753,7 +2747,7 @@
             "id": "death_restart-rim-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 207.0, "unit": "dp"},
@@ -2868,7 +2862,7 @@
             "id": "death_menu-plate-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -2882,7 +2876,7 @@
             "id": "death_menu-plate-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/strip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/strip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -2896,7 +2890,7 @@
             "id": "death_menu-plate-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/invcorner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/invcorner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 207.0, "unit": "dp"},
@@ -2925,7 +2919,7 @@
             "id": "death_menu-hot-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -2939,7 +2933,7 @@
             "id": "death_menu-hot-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -2953,7 +2947,7 @@
             "id": "death_menu-hot-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 207.0, "unit": "dp"},
@@ -2982,7 +2976,7 @@
             "id": "death_menu-rim-start",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_corner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_corner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
@@ -2998,7 +2992,7 @@
             "id": "death_menu-rim-middle",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_strip"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_strip"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 18.0, "unit": "dp"},
@@ -3014,7 +3008,7 @@
             "id": "death_menu-rim-end",
             "type": "image",
             "properties": {
-             "image": {"type": "image", "value": "guis/assets/menu/button/rollover_invcorner"},
+             "image": {"type": "image", "value": "guis/assets/retained/menu/button/rollover_invcorner"},
              "image-fit": {"type": "keyword", "value": "fill"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 207.0, "unit": "dp"},

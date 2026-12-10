@@ -331,6 +331,12 @@ struct Node {
 };
 // UV translation and centre scaling use normalized texture coordinates.
 bool HasImageCoordinates(const Node& node);
+// Whether coordinates sample outside the texture and so need a repeating
+// material. A mirror (scale -1) stays inside it and keeps the clamped one,
+// whose edges do not pick up the opposite edge's texels. A node with an
+// offset always repeats.
+bool ImageCoordinatesRepeat(double offsetX, double offsetY, double scaleX, double scaleY);
+bool ImageCoordinatesRepeat(const Node& node);
 struct Easing {
 	double x1 = 0, y1 = 0, x2 = 1, y2 = 1;
 	double Evaluate(double fraction) const;

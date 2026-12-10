@@ -514,13 +514,15 @@ The frame (`superWindowDef`) draws:
    rectangle by its `margins` (left, right, top, bottom: 25, 25, 1 or 7, 0).
    The body therefore stops 25 u inside each end and the claws stand clear of
    it.
-2. Four copies of `window_cornerUL`, 38x32 u, mirrored into each corner. Each
+2. Four copies of `window_cornerUL`, 38x32 u, mirrored into each corner and
+   drawn opaque, whatever the `matcolor` alpha: retail PREY's home bottom bar
+   shows solid claws that hide the scene and the arc's foot behind them. Each
    is a hook-shaped bracket: a pale rim about 2 u wide around a slate body,
    with a dark oval socket (34x44 texels of the 128x128 art, so about
    10x11 u) in its lower half. Its beak runs along the outer edge and joins
    the edge rail; its foot curls toward the inside.
 3. Top and bottom edges of `window_top` stretched between the corners, 4 u
-   tall, of which the top 1.5 u is opaque `prey.rail`.
+   tall, of which the top 1.5 u is opaque `prey.rail`. They are opaque too.
 4. No side edges.
 
 When a frame is no taller than its corner height, only the lower pair of
@@ -1887,10 +1889,9 @@ Any future vector or retained-UI replacement of the Prey front end must:
 1. Keep the portal: the rim on the leading edge, the tear through the frozen
    frame when the menu opens in game, and the view of the Sphere over Earth.
 2. Keep steel glass: translucent graded plates, pale rails, cool text, claw
-   corners. Draw the furniture from the stock menu textures, which openPR06
-   ships as traces at four times the retail size (`pak1`), composed as the
-   stock windows compose them (section 6); draw vectors only where the stock
-   has no texture.
+   corners. Draw the furniture from the stock menu textures, traced at four
+   times the retail size, composed as the stock windows compose them
+   (section 6); draw vectors only where the stock has no texture.
 3. Keep the growth from the bar and the hiding of the wordmark under full
    pages.
 4. Keep the two faces in their roles, Title Case and centred labels.
@@ -1990,9 +1991,13 @@ the entrance, when `Main_Menu` shows.
 
 #### Construction
 
-The furniture is the stock menu art: the textures under `guis/assets/menu/`
-and `guis/assets/`, traced at four times the retail size, placed at the stock
-rects and composed as `src/ui/Window.cpp` composes them. A 3-slice draws its
+The furniture is the stock menu art, placed at the stock rects and composed
+as `src/ui/Window.cpp` composes them. `pak1` ships traces of 39 of its
+textures at four times the retail size under `guis/assets/retained/`, at each
+stock texture's path below it, and the retained menus draw those; the stock
+GUIs keep the retail art. The others (`tabedge`, `tabstrip` and their active
+forms, `scrollbarv`, `scrollbar_thumb`, the lock icon) are drawn as the stock
+draws them. A 3-slice draws its
 start piece, stretches its middle and mirrors the start piece for a missing
 end (`DrawRetailSegments`); a frame mirrors one corner into four and
 stretches its strips between them (`DrawRetailSuperWindowFrame`). A mirrored

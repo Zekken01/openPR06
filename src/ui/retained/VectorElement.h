@@ -165,7 +165,7 @@ private:
 	bool textLayoutValid=false;
 	void RenderLegacyText();
 	void RenderImage();
-	bool coordinatesImage = false, additiveImage = false;
+	bool coordinatesImage = false, additiveImage = false, repeatImage = false;
 	std::string imageSource;
 	std::shared_ptr<ImageCoordinates> imageCoordinates=std::make_shared<ImageCoordinates>(ImageCoordinates{0,0,1,1});
 	ImageSamplingInterface* imageSampling=nullptr;

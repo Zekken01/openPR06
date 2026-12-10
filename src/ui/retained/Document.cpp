@@ -2206,6 +2206,24 @@ bool HasImageCoordinates(const Node& node) {
 	return node.type=="model" || node.properties.contains("image-offset-x") || node.properties.contains("image-offset-y") ||
 		node.properties.contains("image-scale-x") || node.properties.contains("image-scale-y");
 }
+bool ImageCoordinatesRepeat(double offsetX, double offsetY, double scaleX, double scaleY) {
+	const auto outside=[](double offset, double scale) {
+		const double start=.5+offset-.5*scale, end=start+scale;
+		return std::min(start,end)<0 || std::max(start,end)>1;
+	};
+	return outside(offsetX,scaleX) || outside(offsetY,scaleY);
+}
+bool ImageCoordinatesRepeat(const Node& node) {
+	// An authored offset is a scroll, which repeats as it moves.
+	if (!HasImageCoordinates(node)) return false;
+	if (node.properties.contains("image-offset-x") || node.properties.contains("image-offset-y")) return true;
+	const auto coordinate=[&](const char* name, double fallback) {
+		const auto found=node.properties.find(name);
+		return found!=node.properties.end() && found->second.type==ValueType::Number ? found->second.data[0] : fallback;
+	};
+	return ImageCoordinatesRepeat(coordinate("image-offset-x",0),coordinate("image-offset-y",0),
+		coordinate("image-scale-x",1),coordinate("image-scale-y",1));
+}
 std::string ImageDecorator(const Node& node, const std::string& source) {
 	if (source.empty() || !ValidImageSource(source)) return "none";
 	auto keyword = [&](const char* name, const char* fallback) {

@@ -8,8 +8,10 @@
 The documents are the Prey front end's navigation rebuilt for the retained
 interface (docs/dev/ui/document-format.md), drawn to the measurements of
 docs/dev/prey-ui-visual-design.md and its Interface Atlas. The furniture is
-the stock menu art, composed as the stock windows compose it; vectors draw
-only what has no stock texture. Section 12.5 of
+the stock menu art, composed as the stock windows compose it, from the
+traces at four times the retail size under guis/assets/retained/ where they
+exist (the stock GUIs keep the retail art); vectors draw only what has no
+stock texture. Section 12.5 of
 that specification describes what they replace and how the session presents
 them. They are committed under content/basepr/pak0/guis/menu/ (the loading
 screen under guis/loading/) and present only
@@ -398,6 +400,22 @@ def control(key: str, ids: dict, *, action: str | None = None, event: str | None
 # the plate stands out more than under the pointer without art of its own.
 
 MENU_ART = "guis/assets/menu/"
+# The stock menu art traced at four times the retail size, which only the
+# retained menus draw: pak1 ships each trace under guis/assets/retained/ at
+# the stock texture's path, and the stock GUIs keep the retail art. Keyed by
+# the lower-case stock name, as the engine finds files.
+TRACED_ROOT = ROOT / "content/basepr/pak1/guis/assets/retained"
+TRACED_ART = {path.relative_to(TRACED_ROOT).with_suffix("").as_posix().lower():
+              path.relative_to(TRACED_ROOT).with_suffix("").as_posix() for path in TRACED_ROOT.rglob("*.tga")}
+
+
+def stock_art(source: str) -> str:
+    """A stock texture as the retained menus draw it: its trace where pak1
+    ships one, else the stock texture itself."""
+    stem = source.removeprefix("guis/assets/")
+    traced = TRACED_ART.get(stem.lower()) if stem != source else None
+    return f"guis/assets/retained/{traced}" if traced else source
+
 # Focus, which the stock never shows: a texture's copy added over it at half
 # strength, so its traced rim lights along the stock silhouette and its text
 # keeps its contrast. Hover is the stock's own.
@@ -417,7 +435,7 @@ def tex(ident: str, source: str, place, *, flip_x: bool = False, flip_y: bool = 
         props["image-scale-x"] = number(-1)
     if flip_y:
         props["image-scale-y"] = number(-1)
-    return picture(ident, source, props)
+    return picture(ident, stock_art(source), props)
 
 
 def segments(ident: str, box, start: str, middle: str, end: str | None, edge: float, *, vertical: bool = False,
@@ -445,20 +463,21 @@ def segments(ident: str, box, start: str, middle: str, end: str | None, edge: fl
     return group(ident, {**absolute(x, y, w, h), **PASSIVE, **more}, parts)
 
 
-def claw(ident: str, corner: str, alpha: float = 1.0) -> dict:
+def claw(ident: str, corner: str) -> dict:
     """One corner of a frame (window_cornerUL, the cornerSize of every menu
-    frame): "ul", "ur", "ll" or "lr", mirrored into place."""
+    frame): "ul", "ur", "ll" or "lr", mirrored into place. It is opaque, as
+    retail PREY draws it: the home bottom bar's claws hide the scene and the
+    arc's foot."""
     place = absolute(width=CLAW_W, height=CLAW_H,
                      left=0 if corner[1] == "l" else None, right=0 if corner[1] == "r" else None,
                      top=0 if corner[0] == "u" else None, bottom=0 if corner[0] == "l" else None)
-    return tex(ident, MENU_ART + "window_cornerUL", place, flip_x=corner[1] == "r", flip_y=corner[0] == "l",
-               opacity=number(alpha))
+    return tex(ident, MENU_ART + "window_cornerUL", place, flip_x=corner[1] == "r", flip_y=corner[0] == "l")
 
 
-def frame_strip(ident: str, place, alpha: float, *, foot: bool) -> dict:
+def frame_strip(ident: str, place, *, foot: bool) -> dict:
     """A frame's top strip (window_top, edgeSize 4 deep), or its foot, the
-    same strip mirrored."""
-    return tex(ident, MENU_ART + "window_top", place, flip_y=foot, opacity=number(alpha))
+    same strip mirrored. Opaque, like the corners."""
+    return tex(ident, MENU_ART + "window_top", place, flip_y=foot)
 
 
 def frame_parts(ident: str, alpha: float, inset: float, *, upper: bool = True, ends: float = 25) -> list[dict]:
@@ -466,23 +485,23 @@ def frame_parts(ident: str, alpha: float, inset: float, *, upper: bool = True, e
     parent's box: a black body `ends` u inside each end (25 on every frame
     but the death screen's) and `inset` u below the top (the stock margins),
     the corners and the strips between them along the top and the foot.
-    There are no side strips. Every part takes the frame's matcolor alpha
-    `alpha`, as the stock frame draws its background, corners and strips.
+    There are no side strips. The body takes the frame's matcolor alpha
+    `alpha`; the corners and strips are opaque, as retail PREY draws them.
     `upper` is false for a frame no taller than its corners, which draws only
     the lower pair and the foot; a growing frame keeps its upper parts in
     "<ident>-upper" so that a timeline can bring them in."""
     parts = [
         group(f"{ident}-body", {**absolute(left=ends, right=ends, top=inset, bottom=0),
                                 "background-color": colour([0, 0, 0, alpha]), **PASSIVE}),
-        frame_strip(f"{ident}-rail-foot", absolute(left=CLAW_W, right=CLAW_W, bottom=0, height=FRAME_EDGE), alpha, foot=True),
-        claw(f"{ident}-claw-ll", "ll", alpha),
-        claw(f"{ident}-claw-lr", "lr", alpha),
+        frame_strip(f"{ident}-rail-foot", absolute(left=CLAW_W, right=CLAW_W, bottom=0, height=FRAME_EDGE), foot=True),
+        claw(f"{ident}-claw-ll", "ll"),
+        claw(f"{ident}-claw-lr", "lr"),
     ]
     if upper:
         parts.append(group(f"{ident}-upper", {**FULL, "opacity": number(1), **PASSIVE}, [
-            frame_strip(f"{ident}-rail-top", absolute(left=CLAW_W, right=CLAW_W, top=0, height=FRAME_EDGE), alpha, foot=False),
-            claw(f"{ident}-claw-ul", "ul", alpha),
-            claw(f"{ident}-claw-ur", "ur", alpha),
+            frame_strip(f"{ident}-rail-top", absolute(left=CLAW_W, right=CLAW_W, top=0, height=FRAME_EDGE), foot=False),
+            claw(f"{ident}-claw-ul", "ul"),
+            claw(f"{ident}-claw-ur", "ur"),
         ]))
     return parts
 
@@ -1205,8 +1224,8 @@ def full_page(doc: Document, title_key: str, contents: list[dict], back: str, fo
     # action's textscale and `foot` further actions on the bottom title bar.
     # frame_parts' frame for a box that keeps its size, drawn in its order:
     # the body (`ends` 25 u in from each end, 7 u below the top), the foot
-    # strip, the lower claws, then the top strip and the upper claws, all at
-    # the frame's matcolor alpha. In page-clip the frame's bottom-right
+    # strip, the lower claws, then the top strip and the upper claws; the
+    # body at the frame's matcolor alpha, the rest opaque. In page-clip the frame's bottom-right
     # corner is (big, big) and its top-left corner is (big - width,
     # big - height), where the "-lead" anchors stand.
     ends, inset = 25, 7
@@ -1228,15 +1247,15 @@ def full_page(doc: Document, title_key: str, contents: list[dict], back: str, fo
         group("page-frame-foot", {**anchor, **absolute(big - bw, 0, fw, big)}, [
             group("page-rail-foot-clip", {**absolute(left=CLAW_W, bottom=0, width=big, height=FRAME_EDGE),
                                           **CLIP_ALL, **PASSIVE}, [
-                frame_strip("page-rail-foot", absolute(bw - fw, 0, fw - 2 * CLAW_W, FRAME_EDGE), alpha, foot=True)]),
-            claw("page-claw-ll", "ll", alpha)]),
-        claw("page-claw-lr", "lr", alpha),
+                frame_strip("page-rail-foot", absolute(bw - fw, 0, fw - 2 * CLAW_W, FRAME_EDGE), foot=True)]),
+            claw("page-claw-ll", "ll")]),
+        claw("page-claw-lr", "lr"),
         group("page-upper", {**FULL, "opacity": number(0), **PASSIVE}, [
             group("page-upper-lead", {**absolute(big - bw, big - bh, fw, fh), **PASSIVE}, [
                 strip("page-rail-top", (CLAW_W, 0), (fw - 2 * CLAW_W, FRAME_EDGE),
-                      lambda ident, place: frame_strip(ident, place, alpha, foot=False)),
-                claw("page-claw-ul", "ul", alpha)]),
-            group("page-upper-trail", {**anchor, **absolute(0, big - bh, big, fh)}, [claw("page-claw-ur", "ur", alpha)])]),
+                      lambda ident, place: frame_strip(ident, place, foot=False)),
+                claw("page-claw-ul", "ul")]),
+            group("page-upper-trail", {**anchor, **absolute(0, big - bh, big, fh)}, [claw("page-claw-ur", "ur")])]),
     ]
     # A list unfolds within the page (setting rows place it in "page"); here
     # "page" is a clip larger than the frame, and "page-contents" is the frame.
@@ -1335,9 +1354,9 @@ def scrollbar(doc: Document, ident: str, viewport: str, box, key: str, step: flo
     wide = w * U
     whole = {"position": keyword("absolute"), "left": length(0), "top": length(0), "width": length(100, "%"),
              "height": length(100, "%"), **PASSIVE}
-    trough = picture(f"{ident}-trough", "guis/assets/scrollbarv", dict(whole))
-    base = picture(f"{ident}-thumb-base", "guis/assets/scrollbar_thumb", {**whole, "opacity": number(0.75)})
-    lit = picture(f"{ident}-thumb-lit", "guis/assets/scrollbar_thumb", {**whole, "opacity": number(0)})
+    trough = picture(f"{ident}-trough", stock_art("guis/assets/scrollbarv"), dict(whole))
+    base = picture(f"{ident}-thumb-base", stock_art("guis/assets/scrollbar_thumb"), {**whole, "opacity": number(0.75)})
+    lit = picture(f"{ident}-thumb-lit", stock_art("guis/assets/scrollbar_thumb"), {**whole, "opacity": number(0)})
     thumb = group(f"{ident}-thumb", {"position": keyword("absolute"), "left": length(0), "top": length(0),
                                      "width": length(wide), "height": length(36)}, [base, lit])
     rail = group(f"{ident}-track", absolute(left=0, top=inset, width=w, bottom=inset), [trough, thumb])
@@ -2315,12 +2334,12 @@ def setting_row(doc: Document, ident: str, row: dict, origin) -> dict:
         # tall as the slider. The stock slider has no fill.
         knob = min(ch, 16)
         track_node = group(f"{ident}-track", absolute(cx, cy, cw, ch), [
-            picture(f"{ident}-rail", "guis/assets/sliderbackground", {**FULL, **PASSIVE}),
+            picture(f"{ident}-rail", stock_art("guis/assets/sliderbackground"), {**FULL, **PASSIVE}),
             group(f"{ident}-fill", {"position": keyword("absolute"), "left": length(0), "top": ul(ch / 2 - 1), "width": length(0),
                                     "height": ul(2), **PASSIVE}),
             group(f"{ident}-thumb", {"position": keyword("absolute"), "left": length(0), "top": length(0), "width": ul(knob),
                                      "height": ul(ch)}, [
-                picture(f"{ident}-knob", "guis/assets/sliderbutton", {**absolute(0, (ch - knob) / 2, knob, knob), **PASSIVE})]),
+                picture(f"{ident}-knob", stock_art("guis/assets/sliderbutton"), {**absolute(0, (ch - knob) / 2, knob, knob), **PASSIVE})]),
         ])
         number_x = cx + cw + row.get("number_gap", 6)
         value = label(f"{ident}-value", PLACEHOLDER, (number_x, 0, row.get("number_w", 40), h), BODY, row.get("number_scale", 0.28),
