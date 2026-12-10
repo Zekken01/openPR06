@@ -16,7 +16,11 @@ one shows:
   menus') could not take focus, and the shuttle console's showed the arrow.
 
 The window under the pointer then sets its own cursor (RouteMouseCoords),
-which this check also pins, with the three cursor images' slots.
+which this check also pins, with the three cursor images' slots. A menu is
+back on the menu cursor before each frame is drawn, since the session sends
+it an empty event every frame, so the retained menus draw the menu cursor
+everywhere, as the stock menus' box: top-left corner on the pointer, 32
+texels at the caller's unit (UI_DrawStockMenuCursor).
 """
 from __future__ import annotations
 
@@ -99,6 +103,20 @@ def main() -> int:
         failures.append("Window.cpp has no idWindow::RouteMouseCoords")
     elif not re.search(r"dc->SetCursor\(\s*child->cursor\s*\)", route):
         failures.append("idWindow::RouteMouseCoords no longer shows the hovered window's cursor")
+
+    retained = strip_comments(read("src/ui/UserInterfaceRetained.cpp"))
+    draw = body(retained, "void idUserInterfaceRetained::DrawCursor(")
+    if draw is None or "UI_DrawStockMenuCursor(" not in draw or "UI_DrawPointerCursor(" in draw:
+        failures.append("the retained menus no longer draw the stock menu cursor (UI_DrawStockMenuCursor)")
+    pointer = strip_comments(read("src/ui/PointerCursor.cpp"))
+    stock = body(pointer, "void UI_DrawStockMenuCursor(")
+    if stock is None:
+        failures.append("PointerCursor.cpp has no UI_DrawStockMenuCursor")
+    else:
+        if 'FindMaterial( "guis/assets/guicursor_menu.tga" )' not in stock:
+            failures.append("UI_DrawStockMenuCursor no longer draws guis/assets/guicursor_menu.tga")
+        if not re.search(r"DrawStretchPic\(\s*x\*sx,\s*y\*sy,\s*32\*unit\*sx,\s*32\*unit\*sy,", stock):
+            failures.append("UI_DrawStockMenuCursor no longer puts a 32-texel box's top-left corner on the pointer")
 
     if failures:
         for failure in failures:

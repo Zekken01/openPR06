@@ -125,6 +125,24 @@ void UI_DrawPointerCursor( pointerCursor_t shape, float x, float y, float frameW
 	renderSystem->DrawStretchPic( vertices, indices, 4, 6, picture->material, false );
 }
 
+// The classic menus' cursor (idDeviceContext::DrawCursor): every event a menu
+// desktop handles sets CURSOR_MENU, and the session sends it one each frame
+// before the draw, so a menu shows the arrowhead over its controls too. Its box's
+// corner is the hotspot.
+void UI_DrawStockMenuCursor( float x, float y, float frameWidth, float frameHeight, float unit ) {
+	if ( declManager == NULL || renderSystem == NULL || !( frameWidth > 0 ) || !( frameHeight > 0 ) || !( unit > 0 ) || !std::isfinite( x ) || !std::isfinite( y ) ||
+			!std::isfinite( unit ) ) {
+		return;
+	}
+	const idMaterial* material = declManager->FindMaterial( "guis/assets/guicursor_menu.tga" );
+	if ( material == NULL ) {
+		return;
+	}
+	const float sx = SCREEN_WIDTH / frameWidth, sy = SCREEN_HEIGHT / frameHeight;
+	renderSystem->SetColor4( 1, 1, 1, 1 );
+	renderSystem->DrawStretchPic( x*sx, y*sy, 32*unit*sx, 32*unit*sy, 0, 0, 1, 1, material );
+}
+
 void UI_ShutdownPointerCursor() {
 	for ( PointerPicture& picture : pictures ) {
 		picture = {};
@@ -135,6 +153,7 @@ void UI_ShutdownPointerCursor() {
 #else
 
 void UI_DrawPointerCursor( pointerCursor_t, float, float, float, float, float ) {}
+void UI_DrawStockMenuCursor( float, float, float, float, float ) {}
 void UI_ShutdownPointerCursor() {}
 
 #endif

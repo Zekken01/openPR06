@@ -1290,8 +1290,13 @@ Doom 3's 32 and 64 (`idUserInterfaceLocal::DrawCursor` in `PREY.exe` 1.4). The
 hotspot is the box's top-left corner. With aspect correction the box stays
 square and scales with the canvas height, as the menu does.
 
-The retained menus and the console draw the arrow from vector art instead of
-the bitmap (`src/ui/retained/PointerArt.cpp`). It keeps the stock
+The retained menus draw the menu cursor as the stock menus do
+(`UI_DrawStockMenuCursor`): `guicursor_menu` in a 32-texel box at 16 units of
+the 480-unit menu, which is 0.75 dp a texel of the 720-dp canvas, its top-left
+corner on the pointer, over text fields too.
+
+The console draws the arrow from vector art instead of the bitmap
+(`src/ui/retained/PointerArt.cpp`). It keeps the stock
 arrowhead's shape: a vertical left edge, a 45-degree right edge to a blunt
 corner, a shallow return to the notch and a 45-degree edge down to a rounded
 foot, with no tail. Its bevel rises to a peak low on the body and is lit from

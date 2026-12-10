@@ -229,6 +229,7 @@ struct SoundSystem {
 } soundObject,*soundSystem=&soundObject;
 enum pointerCursor_t { POINTER_ARROW, POINTER_TEXT };
 void UI_DrawPointerCursor(pointerCursor_t,float,float,float,float,float) {}
+void UI_DrawStockMenuCursor(float,float,float,float,float) {}
 struct Decls { const void* FindMaterial(const char*) { return nullptr; } } decls,*declManager=&decls;
 '''
 
