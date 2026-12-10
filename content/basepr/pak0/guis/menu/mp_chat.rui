@@ -1075,7 +1075,7 @@
                "width": {"type": "length", "value": 12.0, "unit": "dp"},
                "height": {"type": "length", "value": 22.5, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              },
@@ -1091,7 +1091,7 @@
                "width": {"type": "length", "value": 171.0, "unit": "dp"},
                "height": {"type": "length", "value": 22.5, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              },
@@ -1107,7 +1107,7 @@
                "width": {"type": "length", "value": 12.0, "unit": "dp"},
                "height": {"type": "length", "value": 22.5, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]},
                "image-scale-x": {"type": "number", "value": -1}
               }
@@ -1233,7 +1233,7 @@
                "width": {"type": "length", "value": 12.0, "unit": "dp"},
                "height": {"type": "length", "value": 24.0, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              },
@@ -1249,7 +1249,7 @@
                "width": {"type": "length", "value": 171.0, "unit": "dp"},
                "height": {"type": "length", "value": 24.0, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              },
@@ -1265,7 +1265,7 @@
                "width": {"type": "length", "value": 12.0, "unit": "dp"},
                "height": {"type": "length", "value": 24.0, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]},
                "image-scale-x": {"type": "number", "value": -1}
               }
@@ -1416,7 +1416,7 @@
                "width": {"type": "length", "value": 12.0, "unit": "dp"},
                "height": {"type": "length", "value": 22.5, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              },
@@ -1432,7 +1432,7 @@
                "width": {"type": "length", "value": 171.0, "unit": "dp"},
                "height": {"type": "length", "value": 22.5, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              },
@@ -1448,7 +1448,7 @@
                "width": {"type": "length", "value": 12.0, "unit": "dp"},
                "height": {"type": "length", "value": 22.5, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]},
                "image-scale-x": {"type": "number", "value": -1}
               }
@@ -1574,7 +1574,7 @@
                "width": {"type": "length", "value": 12.0, "unit": "dp"},
                "height": {"type": "length", "value": 24.0, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              },
@@ -1590,7 +1590,7 @@
                "width": {"type": "length", "value": 171.0, "unit": "dp"},
                "height": {"type": "length", "value": 24.0, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              },
@@ -1606,7 +1606,7 @@
                "width": {"type": "length", "value": 12.0, "unit": "dp"},
                "height": {"type": "length", "value": 24.0, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]},
                "image-scale-x": {"type": "number", "value": -1}
               }

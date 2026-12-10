@@ -326,10 +326,13 @@ public:
 		}
 		// The spike's images are direct image paths/generated font pages. Full
 		// legacy multi-stage materials and movies need their own draw operation.
-		// Additive pictures (image-blend additive) add their light to the target.
+		// Additive pictures (image-blend additive) add their light to the target;
+		// glowing ones (image-blend glow) add it weighted by their alpha.
 		const bool additive = source.compare(0,7,"q4-add/") == 0;
+		const bool glow = source.compare(0,8,"q4-glow/") == 0;
 		if (additive) source = source.substr(7);
-		const idMaterial* material = declManager->FindMaterial(((additive ? "_retainedAdd/" : "_retained/") + source).c_str());
+		if (glow) source = source.substr(8);
+		const idMaterial* material = declManager->FindMaterial(((additive ? "_retainedAdd/" : glow ? "_retainedGlow/" : "_retained/") + source).c_str());
 		if (material == NULL || material->GetState() == DS_DEFAULTED) return 0;
 		width = material->GetImageWidth(); height = material->GetImageHeight();
 		if (width <= 0 || height <= 0) {
@@ -1425,11 +1428,14 @@ private:
 		// Additive pictures keep premultiplied tints: the tint scales their light.
 		// Light carries no coverage: its zero alpha keeps an add blend from
 		// writing a composition layer's alpha, which would otherwise
-		// composite the picture's whole rectangle as an opaque box.
+		// composite the picture's whole rectangle as an opaque box. A glowing
+		// picture's blend weights its light by the texture's alpha, so its
+		// vertex alpha is one; its material masks the alpha write instead.
 		const bool additiveImage = handle && idStr::Icmpn(material->GetName(),"_retainedAdd/",13) == 0;
+		const bool glowImage = handle && idStr::Icmpn(material->GetName(),"_retainedGlow/",14) == 0;
 		const bool straightImage = handle && idStr::Icmpn(material->GetName(),"_retainedLayer/",15) != 0 &&
 			idStr::Icmpn(material->GetName(),"_retainedGenerated/",19) != 0 &&
-			material != MultiplyMaterialDecl() && !additiveImage;
+			material != MultiplyMaterialDecl() && !additiveImage && !glowImage;
 		const float sx = 640.f / viewportWidth, sy = 480.f / viewportHeight;
 		mesh.vertices.resize(vertices.size());
 		for (size_t i = 0; i < vertices.size(); ++i) {
@@ -1439,7 +1445,8 @@ private:
 			v.st.Set(source.u, source.v);
 			v.normal.Set(0,0,1); v.tangents[0].Set(1,0,0); v.tangents[1].Set(0,1,0);
 			const float inverseAlpha = straightImage ? (source.a > 0 ? 1.f/source.a : 0) : 1.f;
-			const float components[4] = {source.r*inverseAlpha, source.g*inverseAlpha, source.b*inverseAlpha, additiveImage ? 0.f : source.a};
+			const float components[4] = {source.r*inverseAlpha, source.g*inverseAlpha, source.b*inverseAlpha,
+				additiveImage ? 0.f : glowImage ? 1.f : source.a};
 			for (int channel = 0; channel < 4; ++channel) {
 				v.color[channel] = static_cast<byte>(idMath::ClampFloat(0,1,components[channel]) * 255.f + .5f);
 				v.color2[channel] = 255;
@@ -2584,13 +2591,13 @@ int RetainedUI_PromptGlyphs() {
 	return family >= 1 && family <= 4 ? family : 5;
 }
 int RetainedUI_ViewCount() { return static_cast<int>(views.size()); }
-void RetainedUI_PrecacheImage(const std::string& source, bool additive) {
+void RetainedUI_PrecacheImage(const std::string& source, bool additive, bool glow) {
 	if (source.empty() || !openq4::ui::ValidImageSource(source)) return;
-	declManager->FindMaterial(((additive ? "_retainedAdd/" : "_retained/") + source).c_str());
+	declManager->FindMaterial(((glow ? "_retainedGlow/" : additive ? "_retainedAdd/" : "_retained/") + source).c_str());
 }
-void RetainedUI_ReloadImage(const std::string& source, bool additive) {
+void RetainedUI_ReloadImage(const std::string& source, bool additive, bool glow) {
 	if (source.empty() || !openq4::ui::ValidImageSource(source)) return;
-	if (const idMaterial* material = declManager->FindMaterial(((additive ? "_retainedAdd/" : "_retained/") + source).c_str()))
+	if (const idMaterial* material = declManager->FindMaterial(((glow ? "_retainedGlow/" : additive ? "_retainedAdd/" : "_retained/") + source).c_str()))
 		material->ReloadImages(false);
 }
 bool RetainedUI_ViewFailed(retainedUIView_t* view) { return !RegisteredView(view) || view->failed; }
@@ -2731,8 +2738,8 @@ void RetainedUI_Close() {}
 void RetainedUI_LanguageChanged() {}
 bool RetainedUI_IsOpen() { return false; }
 int RetainedUI_ViewCount() { return 0; }
-void RetainedUI_PrecacheImage(const std::string&, bool) {}
-void RetainedUI_ReloadImage(const std::string&, bool) {}
+void RetainedUI_PrecacheImage(const std::string&, bool, bool) {}
+void RetainedUI_ReloadImage(const std::string&, bool, bool) {}
 bool RetainedUI_ViewFailed(retainedUIView_t*) { return true; }
 unsigned RetainedUI_InputGeneration() { return 0; }
 void RetainedUI_FrameInput() {}

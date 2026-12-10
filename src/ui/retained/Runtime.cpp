@@ -679,7 +679,7 @@ public:
 		if (source == MultiplySource) { dimensions = {1,1}; return MultiplyTexture; }
 		if (source == CoverageSource) { dimensions = {1,1}; return CoverageTexture; }
 		const auto handle=host.LoadMaterial(source, dimensions.x, dimensions.y);
-		if (handle && source.starts_with("q4-add/")) additiveImages.insert(handle);
+		if (handle && (source.starts_with("q4-add/") || source.starts_with("q4-glow/"))) additiveImages.insert(handle);
 		return handle;
 	}
 	Rml::TextureHandle GenerateTexture(Rml::Span<const Rml::byte> pixels, Rml::Vector2i dimensions) override {

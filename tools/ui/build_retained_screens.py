@@ -72,6 +72,14 @@ CAP_LINE = {DISPLAY: 0.21, BODY: 0.05}
 # leaves 2 u between them. `label` lifts a display line by that much, which
 # puts its baseline on the stock's.
 BASELINE_LIFT = {DISPLAY: 0.11, BODY: 0.0}
+# A display line's capitals, in its em: the stock atlas's 0.35 and the traced
+# face's 0.46. The stock bottom bars' actions are set at textscale 0.36 or 0.4
+# and the retained ones smaller, to leave the prompts room; stock text hangs
+# from its window's top, so drawn at their own size they sat 4 to 6 u above
+# the stock baseline. Given the stock scale, `label` puts the baseline where
+# the stock window at that scale draws it (stock captures at 3840x2160: 454.0
+# on the Options page at 0.36 and 455.8 on the others at 0.4).
+CAP_HEIGHT_STOCK, CAP_HEIGHT_DISPLAY = 0.35, 0.46
 TEXT_INSET = 2                # the stock text window's inset, felt by leading-aligned text
 
 
@@ -275,7 +283,7 @@ def picture(ident: str, source: str, props: dict, fit: str = "fill") -> dict:
 
 def label(ident: str, key: str, box, face: str, scale: float, tint: list[float], *, align: str = "center",
           shadow: bool = False, wrap: bool = False, ty: float = 0.0, centre: bool = False, lift: bool = True,
-          **more) -> list[dict]:
+          stock_scale: float | None = None, **more) -> list[dict]:
     """A text window: `box` is its stock rect, `scale` its textscale and `ty`
     its textaligny. The first line's capitals land where the stock window
     draws them (CAP_STOCK, CAP_LINE), lifted by BASELINE_LIFT so a display
@@ -283,7 +291,10 @@ def label(ident: str, key: str, box, face: str, scale: float, tint: list[float],
     from the menus, passes `lift` False): one line is centred in a box of the
     window's height, moved to suit; wrapped text runs on 1.2 em lines from
     there. With `centre` the capitals sit in the middle of the box's height
-    instead, for rows and fields the stock draws with its own widgets. With
+    instead, for rows and fields the stock draws with its own widgets. A
+    display line drawn smaller than its stock window's textscale names that
+    scale as `stock_scale`: its baseline then lies on the stock window's at
+    that scale (CAP_HEIGHT_STOCK, CAP_HEIGHT_DISPLAY). With
     `shadow` the engine's drop shadow is drawn as a black copy 1 u down and
     across, under the label. Returns the nodes back to front."""
     x, y, w, h = box
@@ -291,6 +302,12 @@ def label(ident: str, key: str, box, face: str, scale: float, tint: list[float],
     line = em * 1.2 if wrap else h
     if centre:
         y -= CAP_LINE[face] * em
+    elif stock_scale is not None:
+        assert face == DISPLAY and not wrap, "stock_scale places one display line"
+        # The stock baseline lies half the atlas's capitals below their
+        # centre; this line's capitals end half their own height above it.
+        baseline = y + ty + (CAP_STOCK[face] + CAP_HEIGHT_STOCK / 2) * EM * stock_scale
+        y = baseline - (CAP_LINE[face] + CAP_HEIGHT_DISPLAY / 2) * em - line / 2
     else:
         y = y + ty + (CAP_STOCK[face] - CAP_LINE[face] - (BASELINE_LIFT[face] if lift else 0)) * em - line / 2
     if align == "left":
@@ -428,8 +445,11 @@ def stock_art(source: str) -> str:
 
 # Focus, which the stock never shows: a texture's copy added over it at half
 # strength, so its traced rim lights along the stock silhouette and its text
-# keeps its contrast. Hover is the stock's own.
-FOCUS_GLOW = {"image-blend": keyword("additive"), "image-color": colour([0.5, 0.5, 0.5, 1])}
+# keeps its contrast. Hover is the stock's own. The copy glows (image-blend
+# glow): its light is weighted by the texture's alpha, so a plate's faded
+# fill lights as faintly as it shows; plain additive light would add the
+# colour of every texel, however transparent, at full strength.
+FOCUS_GLOW = {"image-blend": keyword("glow"), "image-color": colour([0.5, 0.5, 0.5, 1])}
 CLAW_W, CLAW_H = 38, 32                       # every menu frame's cornerSize
 FRAME_EDGE = 4                                # and its edgeSize: the depth of the top and foot strips
 # window_cornerUL's rail is 7/128 of its 32 u deep where it meets the strip
@@ -569,14 +589,17 @@ def button(doc: Document, ident: str, key: str, box, *, action: str | None = Non
 
 
 def link(doc: Document, ident: str, key: str, box, *, action: str | None = None, event: str | None = None,
-         scale: float = 0.35, ty: float = 0.0, **more) -> dict:
+         scale: float = 0.35, ty: float = 0.0, stock_scale: float | None = None, **more) -> dict:
     """A display-face action on a bottom bar: prey.text.bottom, brightening to
-    prey.text.navHover; focus adds a hairline in prey.rail under the label."""
+    prey.text.navHover; focus adds a hairline in prey.rail under the label.
+    `stock_scale` is the stock button's textscale where `scale` is smaller:
+    the label keeps the stock baseline (`label`)."""
     x, y, w, h = box
     rim_w = min(w - 16, 110)
     rim = vector(f"{ident}-rim", {**absolute((w - rim_w) / 2, h - 3.5, rim_w, 2), "opacity": number(0), **PASSIVE}, [
         svg("rail", f"M0 1H{rim_w}", stroke=stroke(solid(RAIL), 1 * U))])
-    text_nodes = label(f"{ident}-label", key, (0, 0, w, h), DISPLAY, scale, TEXT_BOTTOM, shadow=True, ty=ty)
+    text_nodes = label(f"{ident}-label", key, (0, 0, w, h), DISPLAY, scale, TEXT_BOTTOM, shadow=True, ty=ty,
+                       stock_scale=stock_scale)
 
     def lit(tint: list[float], rim_on: float) -> list:
         return [(f"{ident}-label", "color", colour(tint)), (f"{ident}-rim", "opacity", number(rim_on))]
@@ -880,8 +903,8 @@ def small_frame(doc: Document, ident: str, title_key: str, title_scale: float, t
     foot_bar = title_bar(f"{ident}-foot-bar", (32, 243, 312, 19), inverted=True)
     # The bottom title bar's prompts: Back's glyph before Return to Main Menu,
     # set at the Options page's 0.30 to leave Select room at the trailing end.
-    back = link(doc, f"{ident}_back", RETURN_KEY, (58, 243, 160, 19), event=f"{ident}Hide", scale=OPT_FOOT_SCALE, ty=-5,
-                prompt=PROMPT_BACK)
+    back = link(doc, f"{ident}_back", RETURN_KEY, (58, 243, 160, 19), event=f"{ident}Hide", scale=OPT_FOOT_SCALE, ty=-6,
+                stock_scale=0.4, prompt=PROMPT_BACK)
     prompts = [back_glyph(doc, 34, 243, f"{ident}-back-key"),
                prompt_row(doc, f"{ident}-prompts", [accept_prompt(doc, f"{ident}-accept")], right=40, top=243)]
     inner = group(f"{ident}-contents", absolute(0, 0, sw, sh), [top_bar, *title, foot_bar, *contents, back, *prompts])
@@ -1177,7 +1200,7 @@ def navigate(nodes: list[dict], ident: str, **directions: str) -> None:
 
 def full_page(doc: Document, title_key: str, contents: list[dict], back: str, focus: list[dict], *, alpha: float = 0.7,
               back_scale: float = 0.40, foot: tuple = (), back_navigation: dict | None = None,
-              back_box: tuple = (32 + 8, 432, 250, 19)) -> dict:
+              back_box: tuple = (32 + 8, 432, 250, 19), back_stock_scale: float = 0.40) -> dict:
     """A full-screen page's frame (section 8). As the session presents the
     page it widens from the bottom bar to the full-width bar over 200 ms and
     then rises to 620x460 u at 10,10 over 500 ms with the even ease-in-out;
@@ -1245,7 +1268,8 @@ def full_page(doc: Document, title_key: str, contents: list[dict], back: str, fo
     ]
     doc.events["onBack"] = [{"op": "action", "action": back}]
     # `alpha` is the body's (0.50 on the Options page), `back_scale` the bottom
-    # action's textscale and `foot` further actions on the bottom title bar.
+    # action's textscale (`back_stock_scale` the stock button's, whose baseline
+    # it keeps) and `foot` further actions on the bottom title bar.
     # frame_parts' frame for a box that keeps its size, drawn in its order:
     # the body (`ends` 25 u in from each end, 7 u below the top), the foot
     # strip, the lower claws, then the top strip and the upper claws; the
@@ -1299,6 +1323,7 @@ def full_page(doc: Document, title_key: str, contents: list[dict], back: str, fo
         title_bar("page-foot-bar", (32, 432, 556, 19), inverted=True),
         *contents,
         link(doc, "page_back", RETURN_KEY, back_box, action=back, scale=back_scale, ty=-6, prompt=PROMPT_BACK,
+             stock_scale=back_stock_scale,
              **({"navigation": back_navigation} if back_navigation else {})),
         *foot,
     ])
@@ -3263,8 +3288,8 @@ def options_document() -> dict:
     # Reset to defaults, which the north face button also opens. The two
     # actions step to each other and stop at the bar's ends.
     doc.events["onTertiary"] = [{"op": "call", "event": "resetModalShow"}]
-    reset = link(doc, "page_reset", "#str_20209", (452, 432, 132, 19), event="resetModalShow", scale=OPT_FOOT_SCALE, ty=-5,
-                 navigation={"left": "page_back", "right": "page_reset"})
+    reset = link(doc, "page_reset", "#str_20209", (452, 432, 132, 19), event="resetModalShow", scale=OPT_FOOT_SCALE, ty=-6,
+                 stock_scale=0.36, navigation={"left": "page_back", "right": "page_reset"})
     binding = {"op": "==", "args": [{"state": "prompt.accept"}, VERB_CHANGE]}
     accept = foot_prompt(doc, "prompt-accept", 248, glyphs.prompt_glyph(doc, "prompt-accept-glyph", key_name=PROMPT_KEYS["accept"],
                                                                          face="south", size_dp=18), verb_state="prompt.accept")
@@ -3283,7 +3308,8 @@ def options_document() -> dict:
     # The top tabs come after the tab pages, whose boxes would take their hits.
     page = full_page(doc, "#str_20208", [*contents, *books, *outline, *tabs], "settingsBack",
                      focus_side(0), alpha=0.5, back_scale=OPT_FOOT_SCALE, foot=foot,
-                     back_navigation={"left": "page_back", "right": "page_reset"}, back_box=(66, 432, 160, 19))
+                     back_navigation={"left": "page_back", "right": "page_reset"}, back_box=(66, 432, 160, 19),
+                     back_stock_scale=0.36)
     # The tooltip card over everything, the root's last child.
     result = page_document(doc, page, [*dialogs, tooltip_card(doc)])
     result["tooltip"] = {"state": TIP_STATE, "card": TIP_CARD, "enter": TIP_ENTER}

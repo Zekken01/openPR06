@@ -2007,7 +2007,12 @@ end (`DrawRetailSegments`); a frame mirrors one corner into four and
 stretches its strips between them (`DrawRetailSuperWindowFrame`). A mirrored
 piece runs its texture coordinates backwards over the same quad
 (`image-scale-x` or `image-scale-y` of -1), so it meets its neighbour on the
-same pixel. Vectors remain only where the stock has no texture: focus
+same pixel. The traces keep one colour at every alpha, as the stock art
+does, and where the stock pieces disagree they agree: `tabhstrip` is filled
+at the alpha of `tabtop` and `tabbottom` (0.40, where the stock strip has
+0.46), so an idle side tab is one surface, and the corners of the setting
+rows and buttons carry their strip's rims to the joint. Vectors remain only
+where the stock has no texture: focus
 outlines, the choice and tile lists, pager arrows and dots, the two-way
 switch, prompts and their key glyphs, list selection bands, field wells and
 separators. The other bitmaps are pictures, not furniture: Tommy's three New
@@ -2046,8 +2051,13 @@ Game portraits, the save previews and the map shots.
   with their centres matched its baseline fell 0.11 em below the stock's and
   set each navigation label on its hook's underline, where retail PREY
   leaves about 2 u. The generator lifts display lines by that much
-  (`BASELINE_LIFT`), which puts their baseline on the stock's. The loading
-  screen keeps its own placement.
+  (`BASELINE_LIFT`), which puts their baseline on the stock's. The bottom
+  bars' actions are drawn at textscale 0.30, smaller than the stock buttons'
+  0.36 (Options) and 0.4 (the other pages and small frames), to leave the
+  prompts room. Stock text hangs from its window's top, so the generator
+  places each of them from the stock button's scale: its baseline lies where
+  the stock button draws its own, half the atlas's capitals below their
+  centre. The loading screen keeps its own placement.
 
 #### Interaction, motion and sound
 
@@ -2055,7 +2065,9 @@ Game portraits, the save previews and the map shots.
   the hover treatment with a copy of the texture added over it at half
   strength, so the traced rim lights along the stock silhouette: the bar for
   a navigation entry, the rollover plate for a button, the plate for a
-  setting row or tab. A check box takes an outline in `prey.rail`, and a
+  setting row or tab. The copy glows (`image-blend: glow`): its light is
+  weighted by the texture's alpha, so a plate's faded end lights as faintly
+  as it shows. A check box takes an outline in `prey.rail`, and a
   bottom-bar action a hairline under it. While the
   pointer leads, only the entry under it is lit.
 - The arrow keys and a controller step down the arc and wrap through the

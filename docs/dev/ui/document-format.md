@@ -182,7 +182,9 @@ An `image` node names a relative installed VFS image in its explicit `image`
 property. The default fit is `fill`; ordinary pictures also support `contain`,
 `cover`, `scale-none` and `scale-down`. `image-color` tints the picture and
 `image-blend: additive` adds premultiplied light without opaque rectangle
-coverage. Approved HUD bitmap exceptions reference installed art; no retail
+coverage. `image-blend: glow` adds a translucent picture's colour weighted by
+its alpha, as much light as the picture covers, and leaves the target's alpha
+unchanged. Approved HUD bitmap exceptions reference installed art; no retail
 image is copied into the repository.
 
 ### Model scenes

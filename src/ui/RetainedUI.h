@@ -133,9 +133,9 @@ int RetainedUI_ViewCount();
 // Resolve a picture's retained material ahead of its first draw. Called at
 // startup or inside a level load, so opening a screen neither reads the file
 // mid-frame nor warns about a non-precached declaration.
-void RetainedUI_PrecacheImage(const std::string& source, bool additive);
+void RetainedUI_PrecacheImage(const std::string& source, bool additive, bool glow = false);
 // Reread a picture's retained material if its file changed on disk.
-void RetainedUI_ReloadImage(const std::string& source, bool additive);
+void RetainedUI_ReloadImage(const std::string& source, bool additive, bool glow = false);
 // A view whose document failed to come back after a renderer or language
 // change: it draws nothing until its document is loaded again.
 bool RetainedUI_ViewFailed(retainedUIView_t* view);

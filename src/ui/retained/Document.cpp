@@ -43,7 +43,7 @@ bool ValidProperty(const std::string& name, const Value& value) {
 		static const std::unordered_map<std::string,std::unordered_set<std::string,StringViewHash,StringViewEqual>,StringViewHash,StringViewEqual> keywords = {
 			{"position",{"absolute","relative"}}, {"display",{"block","inline","inline-block","flex","none"}},
 			{"pointer-events",{"auto","none"}},
-			{"image-fit",{"fill","contain","cover","scale-none","scale-down"}}, {"image-blend",{"normal","additive"}},
+			{"image-fit",{"fill","contain","cover","scale-none","scale-down"}}, {"image-blend",{"normal","additive","glow"}},
 			{"image-align-x",{"left","center","right"}}, {"image-align-y",{"top","center","bottom"}},
 			{"overflow",{"visible","hidden","auto","scroll"}}, {"text-align",{"left","center","right"}},
 			{"white-space",{"normal","pre","nowrap","pre-wrap","pre-line"}},
@@ -2231,8 +2231,10 @@ std::string ImageDecorator(const Node& node, const std::string& source) {
 		return found != node.properties.end() ? found->second.text : std::string(fallback);
 	};
 	// material: names resolve from the VFS root, never relative to the document.
-	// Additive pictures (the stock wordmark's light) use the host's additive material.
-	const std::string prefix = keyword("image-blend","normal") == "additive" ? "material:q4-add/" : "material:";
+	// Additive pictures (the stock wordmark's light) use the host's additive
+	// material, glowing ones its alpha-weighted additive material.
+	const std::string blend = keyword("image-blend","normal");
+	const std::string prefix = blend == "additive" ? "material:q4-add/" : blend == "glow" ? "material:q4-glow/" : "material:";
 	return "image("+prefix+source+" none "+keyword("image-fit","fill")+" "+
 		keyword("image-align-x","center")+" "+keyword("image-align-y","center")+")";
 }

@@ -28304,7 +28304,7 @@
                  "width": {"type": "length", "value": 18.0, "unit": "dp"},
                  "height": {"type": "length", "value": 37.5, "unit": "dp"},
                  "pointer-events": {"type": "keyword", "value": "none"},
-                 "image-blend": {"type": "keyword", "value": "additive"},
+                 "image-blend": {"type": "keyword", "value": "glow"},
                  "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
                 }
                },
@@ -28320,7 +28320,7 @@
                  "width": {"type": "length", "value": 121.5, "unit": "dp"},
                  "height": {"type": "length", "value": 37.5, "unit": "dp"},
                  "pointer-events": {"type": "keyword", "value": "none"},
-                 "image-blend": {"type": "keyword", "value": "additive"},
+                 "image-blend": {"type": "keyword", "value": "glow"},
                  "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
                 }
                },
@@ -28336,7 +28336,7 @@
                  "width": {"type": "length", "value": 18.0, "unit": "dp"},
                  "height": {"type": "length", "value": 37.5, "unit": "dp"},
                  "pointer-events": {"type": "keyword", "value": "none"},
-                 "image-blend": {"type": "keyword", "value": "additive"},
+                 "image-blend": {"type": "keyword", "value": "glow"},
                  "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
                 }
                }
@@ -28546,7 +28546,7 @@
                  "width": {"type": "length", "value": 18.0, "unit": "dp"},
                  "height": {"type": "length", "value": 37.5, "unit": "dp"},
                  "pointer-events": {"type": "keyword", "value": "none"},
-                 "image-blend": {"type": "keyword", "value": "additive"},
+                 "image-blend": {"type": "keyword", "value": "glow"},
                  "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
                 }
                },
@@ -28562,7 +28562,7 @@
                  "width": {"type": "length", "value": 121.5, "unit": "dp"},
                  "height": {"type": "length", "value": 37.5, "unit": "dp"},
                  "pointer-events": {"type": "keyword", "value": "none"},
-                 "image-blend": {"type": "keyword", "value": "additive"},
+                 "image-blend": {"type": "keyword", "value": "glow"},
                  "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
                 }
                },
@@ -28578,7 +28578,7 @@
                  "width": {"type": "length", "value": 18.0, "unit": "dp"},
                  "height": {"type": "length", "value": 37.5, "unit": "dp"},
                  "pointer-events": {"type": "keyword", "value": "none"},
-                 "image-blend": {"type": "keyword", "value": "additive"},
+                 "image-blend": {"type": "keyword", "value": "glow"},
                  "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
                 }
                }
@@ -28734,7 +28734,7 @@
                "text": {"type": "text", "value": "#str_20018"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 1.5, "unit": "dp"},
-               "top": {"type": "length", "value": -10.572, "unit": "dp"},
+               "top": {"type": "length", "value": -2.094, "unit": "dp"},
                "width": {"type": "length", "value": 240.0, "unit": "dp"},
                "height": {"type": "length", "value": 28.5, "unit": "dp"},
                "font-family": {"type": "font", "value": "menu"},
@@ -28753,7 +28753,7 @@
                "text": {"type": "text", "value": "#str_20018"},
                "position": {"type": "keyword", "value": "absolute"},
                "left": {"type": "length", "value": 0.0, "unit": "dp"},
-               "top": {"type": "length", "value": -12.072, "unit": "dp"},
+               "top": {"type": "length", "value": -3.594, "unit": "dp"},
                "width": {"type": "length", "value": 240.0, "unit": "dp"},
                "height": {"type": "length", "value": 28.5, "unit": "dp"},
                "font-family": {"type": "font", "value": "menu"},
@@ -29710,7 +29710,7 @@
                "width": {"type": "length", "value": 18.0, "unit": "dp"},
                "height": {"type": "length", "value": 37.5, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              },
@@ -29726,7 +29726,7 @@
                "width": {"type": "length", "value": 84.0, "unit": "dp"},
                "height": {"type": "length", "value": 37.5, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              },
@@ -29742,7 +29742,7 @@
                "width": {"type": "length", "value": 18.0, "unit": "dp"},
                "height": {"type": "length", "value": 37.5, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              }
@@ -29951,7 +29951,7 @@
                "width": {"type": "length", "value": 18.0, "unit": "dp"},
                "height": {"type": "length", "value": 37.5, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              },
@@ -29967,7 +29967,7 @@
                "width": {"type": "length", "value": 84.0, "unit": "dp"},
                "height": {"type": "length", "value": 37.5, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              },
@@ -29983,7 +29983,7 @@
                "width": {"type": "length", "value": 18.0, "unit": "dp"},
                "height": {"type": "length", "value": 37.5, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              }
@@ -30417,7 +30417,7 @@
                "width": {"type": "length", "value": 18.0, "unit": "dp"},
                "height": {"type": "length", "value": 37.5, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              },
@@ -30433,7 +30433,7 @@
                "width": {"type": "length", "value": 84.0, "unit": "dp"},
                "height": {"type": "length", "value": 37.5, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              },
@@ -30449,7 +30449,7 @@
                "width": {"type": "length", "value": 18.0, "unit": "dp"},
                "height": {"type": "length", "value": 37.5, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              }
@@ -30658,7 +30658,7 @@
                "width": {"type": "length", "value": 18.0, "unit": "dp"},
                "height": {"type": "length", "value": 37.5, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              },
@@ -30674,7 +30674,7 @@
                "width": {"type": "length", "value": 84.0, "unit": "dp"},
                "height": {"type": "length", "value": 37.5, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              },
@@ -30690,7 +30690,7 @@
                "width": {"type": "length", "value": 18.0, "unit": "dp"},
                "height": {"type": "length", "value": 37.5, "unit": "dp"},
                "pointer-events": {"type": "keyword", "value": "none"},
-               "image-blend": {"type": "keyword", "value": "additive"},
+               "image-blend": {"type": "keyword", "value": "glow"},
                "image-color": {"type": "color", "value": [0.5, 0.5, 0.5, 1]}
               }
              }

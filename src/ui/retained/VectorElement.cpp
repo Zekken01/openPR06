@@ -172,7 +172,7 @@ void VectorElement::CopyArtworkFrom(const VectorElement& source) {
 	legacyText=source.legacyText; legacyTextClip=source.legacyTextClip; textHost=source.textHost; text=source.text;
 	textItems.clear(); textGeometry.clear(); textTextures.clear();
 	textLayoutValid=false;
-	coordinatesImage=source.coordinatesImage; additiveImage=source.additiveImage; imageSource=source.imageSource;
+	coordinatesImage=source.coordinatesImage; additiveImage=source.additiveImage; glowImage=source.glowImage; imageSource=source.imageSource;
 	imageCoordinates=std::make_shared<ImageCoordinates>(*source.imageCoordinates); imageSampling=source.imageSampling;
 	replayOpacity=source.replayOpacity ? std::make_shared<float>(*source.replayOpacity) : nullptr;
 	backdropFault=source.backdropFault ? std::make_shared<std::array<float,3>>(*source.backdropFault) : nullptr;
@@ -653,7 +653,7 @@ void VectorElement::RenderImage() {
 	// repeats it keeps repeating, so a scroll does not swap textures each lap.
 	const auto& coordinates=*imageCoordinates;
 	if (!repeatImage && ImageCoordinatesRepeat(coordinates[0],coordinates[1],coordinates[2],coordinates[3])) { repeatImage=true; imageTexture={}; }
-	if (!imageTexture) imageTexture=manager->LoadTexture(std::string("material:")+(additiveImage ? "q4-add/" : "")+(repeatImage ? "_repeat/" : "")+imageSource);
+	if (!imageTexture) imageTexture=manager->LoadTexture(std::string("material:")+(additiveImage ? "q4-add/" : glowImage ? "q4-glow/" : "")+(repeatImage ? "_repeat/" : "")+imageSource);
 	if (!imageTexture) return;
 	// The quad covers the box as RmlUi snaps a background to the pixel grid,
 	// from its rounded offset to its rounded far edge, so pictures laid edge
@@ -787,6 +787,7 @@ void VectorElement::Configure(const Node& node, Host& owner, RuntimeStatistics& 
 	replayOpacity=leaf && (picture || artwork) ? std::make_shared<float>(1.f) : nullptr;
 	replayText=replayOpacity && node.type=="text" && !node.properties.contains("image");
 	additiveImage=node.properties.contains("image-blend") && node.properties.at("image-blend").text=="additive";
+	glowImage=node.properties.contains("image-blend") && node.properties.at("image-blend").text=="glow";
 	imageSource=node.properties.contains("image") ? node.properties.at("image").text : "";
 	imageCoordinates=std::make_shared<ImageCoordinates>(ImageCoordinates{0,0,1,1}); imageTexture={}; imageGeometry={}; repeatImage=ImageCoordinatesRepeat(node);
 	if (node.model) (*imageCoordinates)[3]=-1; // Engine targets have their origin at the lower edge.
