@@ -7,6 +7,11 @@ over the view. Vulkan blurred the full-size view with taps weighted by the
 alpha itself, so fires and other glowStage effects drew as sharp, milky white
 copies of themselves (game/lotaa's spirit cave fire) that flickered with each
 particle. Verified in windowed runs on 2026-12-08; this pins the source shape.
+
+OpenGL's glow view also draws the view's skybox subview's glow stages first,
+as retail's full re-render does (RB_STD_DrawGlowView). Vulkan drew only the
+view's own surfaces, so a sky seen through skybox portals (game/lotab) lacked
+its glow. Verified in windowed runs on 2026-12-10.
 """
 from __future__ import annotations
 
@@ -53,6 +58,36 @@ def main() -> None:
 
     # OpenGL's glow images are 8-bit: every read of them is clamped
     require(shader, "return clamp( texture( Source, uv ).rgb, vec3( 0.0 ), vec3( 1.0 ) );", "post_glow.frag")
+
+    # the skybox subview's glow stages, under the view's own depth fill
+    executor = read("src/renderer/Vulkan/vk_GuiExecutor.cpp")
+    gl_view = function_body(draw, "static void RB_STD_DrawGlowView")
+    require(gl_view, "const viewDef_t *sky = RB_GlowSkyboxSubview( sourceView );", "RB_STD_DrawGlowView")
+    require(gl_view, "RB_STD_FillDepthBuffer( drawSurfs, numDrawSurfs );", "RB_STD_DrawGlowView")
+    gl_sky = function_body(draw, "static const viewDef_t *RB_GlowSkyboxSubview")
+    vk_sky = function_body(executor, "static const viewDef_t *VK_Exec_GlowSkyboxSubview")
+    sky_test = "sky == NULL || sky->superView != viewDef || sky->drawSurfs == NULL || sky->numDrawSurfs <= 0"
+    require(gl_sky, sky_test, "RB_GlowSkyboxSubview")
+    require(vk_sky, sky_test, "VK_Exec_GlowSkyboxSubview")
+    overlay = function_body(executor, "static bool VK_Exec_DrawGlowOverlay")
+    for token in (
+        "const viewDef_t *sky = VK_Exec_GlowSkyboxSubview( viewDef );",
+        "const bool skyGlow = sky != NULL && VK_Exec_ViewHasGlowStages( sky );",
+        "skyGlowView.viewport = viewDef->viewport;",
+        "if ( VK_Exec_DrawWorldDepth( &skyGlowView, VK_Exec_GlowFillAll ) ) {",
+        "VK_Exec_DrawGlowStages( &skyGlowView, sky, sceneViewport );",
+        "(void)VK_Exec_DrawWorldDepth( viewDef, VK_Exec_GlowFillAll, true );",
+        "VK_Exec_DrawGlowStages( viewDef, viewDef, sceneViewport );",
+    ):
+        require(overlay, token, "VK_Exec_DrawGlowOverlay")
+    if overlay.index("VK_Exec_DrawGlowStages( &skyGlowView") > overlay.index("VK_Exec_DrawGlowStages( viewDef, viewDef"):
+        raise AssertionError("VK_Exec_DrawGlowOverlay must draw the sky's glow before the view's own")
+    # the refill paints black but keeps the subview surfaces' colour (RB_STD_FillDepthBuffer)
+    depth = function_body(executor, "bool VK_Exec_DrawWorldDepth(")
+    require(depth, "VK_Exec_FillDepthSurface( cmd, slot, viewDef, drawSurf, fbHeight, fill, !writeColor );",
+            "VK_Exec_DrawWorldDepth")
+    fill = function_body(executor, "static bool VK_Exec_FillDepthSurface")
+    require(fill, "isSubview ? ( GLS_SRCBLEND_DST_COLOR | GLS_DSTBLEND_ZERO )", "VK_Exec_FillDepthSurface")
 
     print("Vulkan glow follows OpenGL contract: OK")
 

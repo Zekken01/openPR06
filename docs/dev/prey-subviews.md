@@ -202,16 +202,21 @@ All seven cases matched between OpenGL and Vulkan on 11 November 2026. The last 
 
 ## Known gaps
 
-- Vulkan's glow leaves out the portal sky's glow stages, so a sky seen through
-  skybox portals is brighter on OpenGL. OpenGL's glow pass draws the view's
-  skybox subview's glow stages first, as retail's full re-render does
-  (`levelshot-capture.md`); Vulkan's glow pass skips every portal-sky material
-  (`vk_GuiExecutor.cpp`). In `game/lotab` with `noclip` and
-  `setviewpos 552 -912 -500 90`, about a tenth of the view differs, with or
-  without `r_skipPostProcess 1`; with `r_skipGlowOverlay 1` the backends match.
+None known. The glow stages used to differ between OpenGL and Vulkan: Vulkan
+blurred its glow at full size and drew no glow for the view's skybox subview.
+Since 10 December 2026 Vulkan reduces and blurs the glow at 256x256 and, like
+OpenGL's `RB_STD_DrawGlowView`, draws the sky's glow stages under the view's
+own depth fill (`VK_Exec_DrawGlowOverlay`). With the glow on, these now match
+between the backends:
 
-Since Vulkan's glow has used the 256x256 image (10 December 2026), the glow
-portal's ring matches between the backends, and so does a sky drawn as the
-main view (camera inside the sky scene: `lotab`, `noclip`,
-`setviewpos -6096 -2920 668 90`), with `r_skipPostProcess 1` too. Lamps and
-Talon were not checked again.
+- the glow portal's ring;
+- a sky seen through skybox portals (`game/lotab`, `noclip`,
+  `setviewpos 552 -912 -500 90`), where about a tenth of the view was darker
+  on Vulkan; now under 0.1% of pixels differ, also with `r_skipPostProcess 1`;
+- a sky drawn as the main view (`lotab`, `noclip`,
+  `setviewpos -6096 -2920 668 90`), also with `r_skipPostProcess 1`;
+- the spirit cave fire in `game/lotaa`, whose view also shows the sky.
+
+Lamps and Talon were not checked again. `r_skipGlowOverlay` is archived, so a
+capture made after a run that set it keeps the glow off: set it to 0 in the
+capture's own commands.
