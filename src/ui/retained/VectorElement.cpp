@@ -655,7 +655,12 @@ void VectorElement::RenderImage() {
 	if (!repeatImage && ImageCoordinatesRepeat(coordinates[0],coordinates[1],coordinates[2],coordinates[3])) { repeatImage=true; imageTexture={}; }
 	if (!imageTexture) imageTexture=manager->LoadTexture(std::string("material:")+(additiveImage ? "q4-add/" : "")+(repeatImage ? "_repeat/" : "")+imageSource);
 	if (!imageTexture) return;
-	const auto size=GetBox().GetSize(Rml::BoxArea::Content);
+	// The quad covers the box as RmlUi snaps a background to the pixel grid,
+	// from its rounded offset to its rounded far edge, so pictures laid edge
+	// to edge (a frame's claws and strips) meet on one pixel at every scale.
+	// A fractional far edge left a column or row between them, or covered one
+	// twice.
+	const auto size=GetRenderBox(Rml::BoxArea::Content).GetFillSize();
 	if (size.x<=0 || size.y<=0) return;
 	const auto colour=GetComputedValues().image_color();
 	const float opacity=GetComputedValues().opacity();

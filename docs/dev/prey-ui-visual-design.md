@@ -523,6 +523,10 @@ The frame (`superWindowDef`) draws:
    the edge rail; its foot curls toward the inside.
 3. Top and bottom edges of `window_top` stretched between the corners, 4 u
    tall, of which the top 1.5 u is opaque `prey.rail`. They are opaque too.
+   The corner's rail is 1.75 u deep where it meets the edge, so at the stock
+   sizes the two rails differ by a pixel at each joint. The retained frames
+   draw the edge 4.57 u deep (32 x 7/49), which gives its rail the corner's
+   depth.
 4. No side edges.
 
 When a frame is no taller than its corner height, only the lower pair of
@@ -2037,7 +2041,13 @@ Game portraits, the save previews and the map shots.
   a stock window the centre of the capitals lies 0.84 em (display) or 0.76 em
   (body) below the window's top plus `textaligny`; in a retained line it lies
   0.21 em (display) or 0.05 em (body) below the line's centre. These figures
-  were measured from stock and retained captures at 1280x720.
+  were measured from stock and retained captures at 1280x720. The traced
+  display face's capitals stand taller than the atlas's (0.46 em to 0.35), so
+  with their centres matched its baseline fell 0.11 em below the stock's and
+  set each navigation label on its hook's underline, where retail PREY
+  leaves about 2 u. The generator lifts display lines by that much
+  (`BASELINE_LIFT`), which puts their baseline on the stock's. The loading
+  screen keeps its own placement.
 
 #### Interaction, motion and sound
 

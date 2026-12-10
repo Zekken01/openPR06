@@ -301,7 +301,9 @@ on the same quad, as a stock `DrawMaterial` with a negative width or height
 does. An image whose UVs stay inside the texture, such as a mirror, samples
 it clamped, so its edges do not pick up the opposite edge; one with an offset,
 or whose UVs leave the texture, samples it repeating. These images require
-`fill` sizing. UV properties
+`fill` sizing. Every image quad covers its box as RmlUi snaps a background to
+the pixel grid, from its rounded offset to its rounded far edge, so images
+laid edge to edge meet on one pixel at every scale. UV properties
 can bind and animate with explicit base values, without invalidating layout.
 This reproduces the legacy instrument material's scroll and centred scaling.
 

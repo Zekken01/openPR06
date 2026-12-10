@@ -5445,7 +5445,7 @@
            "text": {"type": "text", "value": "#str_20555"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 33.0, "unit": "dp"},
-           "top": {"type": "length", "value": -7.13, "unit": "dp"},
+           "top": {"type": "length", "value": -10.219, "unit": "dp"},
            "width": {"type": "length", "value": 450.0, "unit": "dp"},
            "height": {"type": "length", "value": 37.5, "unit": "dp"},
            "font-family": {"type": "font", "value": "menu"},
@@ -5538,7 +5538,7 @@
            "text": {"type": "text", "value": "#str_20556"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 37.5, "unit": "dp"},
-           "top": {"type": "length", "value": -7.13, "unit": "dp"},
+           "top": {"type": "length", "value": -10.219, "unit": "dp"},
            "width": {"type": "length", "value": 450.0, "unit": "dp"},
            "height": {"type": "length", "value": 37.5, "unit": "dp"},
            "font-family": {"type": "font", "value": "menu"},
@@ -5631,7 +5631,7 @@
            "text": {"type": "text", "value": "#str_20333"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 37.5, "unit": "dp"},
-           "top": {"type": "length", "value": -7.13, "unit": "dp"},
+           "top": {"type": "length", "value": -10.219, "unit": "dp"},
            "width": {"type": "length", "value": 450.0, "unit": "dp"},
            "height": {"type": "length", "value": 37.5, "unit": "dp"},
            "font-family": {"type": "font", "value": "menu"},
@@ -5724,7 +5724,7 @@
            "text": {"type": "text", "value": "#str_20127"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 36.0, "unit": "dp"},
-           "top": {"type": "length", "value": -7.13, "unit": "dp"},
+           "top": {"type": "length", "value": -10.219, "unit": "dp"},
            "width": {"type": "length", "value": 450.0, "unit": "dp"},
            "height": {"type": "length", "value": 37.5, "unit": "dp"},
            "font-family": {"type": "font", "value": "menu"},
@@ -5817,7 +5817,7 @@
            "text": {"type": "text", "value": "#str_20208"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 36.0, "unit": "dp"},
-           "top": {"type": "length", "value": -7.13, "unit": "dp"},
+           "top": {"type": "length", "value": -10.219, "unit": "dp"},
            "width": {"type": "length", "value": 450.0, "unit": "dp"},
            "height": {"type": "length", "value": 37.5, "unit": "dp"},
            "font-family": {"type": "font", "value": "menu"},
@@ -5910,7 +5910,7 @@
            "text": {"type": "text", "value": "#str_20554"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 39.0, "unit": "dp"},
-           "top": {"type": "length", "value": -6.678, "unit": "dp"},
+           "top": {"type": "length", "value": -9.846, "unit": "dp"},
            "width": {"type": "length", "value": 450.0, "unit": "dp"},
            "height": {"type": "length", "value": 37.5, "unit": "dp"},
            "font-family": {"type": "font", "value": "menu"},
@@ -5970,7 +5970,7 @@
            "image-fit": {"type": "keyword", "value": "fill"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 57.0, "unit": "dp"},
-           "height": {"type": "length", "value": 6.0, "unit": "dp"},
+           "height": {"type": "length", "value": 6.857, "unit": "dp"},
            "right": {"type": "length", "value": 57.0, "unit": "dp"},
            "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
            "pointer-events": {"type": "keyword", "value": "none"},
@@ -6052,7 +6052,7 @@
              "text": {"type": "text", "value": "#str_20017"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 1.5, "unit": "dp"},
-             "top": {"type": "length", "value": -1.437, "unit": "dp"},
+             "top": {"type": "length", "value": -4.209, "unit": "dp"},
              "width": {"type": "length", "value": 210.0, "unit": "dp"},
              "height": {"type": "length", "value": 37.5, "unit": "dp"},
              "font-family": {"type": "font", "value": "menu"},
@@ -6071,7 +6071,7 @@
              "text": {"type": "text", "value": "#str_20017"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
-             "top": {"type": "length", "value": -2.937, "unit": "dp"},
+             "top": {"type": "length", "value": -5.709, "unit": "dp"},
              "width": {"type": "length", "value": 210.0, "unit": "dp"},
              "height": {"type": "length", "value": 37.5, "unit": "dp"},
              "font-family": {"type": "font", "value": "menu"},
@@ -6116,7 +6116,50 @@
         },
         "children": [
          {
-          "id": "prompts-plate",
+          "id": "prompts-plate-clip",
+          "type": "group",
+          "properties": {
+           "position": {"type": "keyword", "value": "absolute"},
+           "left": {"type": "length", "value": 0, "unit": "dp"},
+           "top": {"type": "length", "value": 0, "unit": "dp"},
+           "width": {"type": "length", "value": 100, "unit": "%"},
+           "height": {"type": "length", "value": 100, "unit": "%"},
+           "overflow": {"type": "keyword", "value": "hidden"},
+           "clip": {"type": "keyword", "value": "always"},
+           "pointer-events": {"type": "keyword", "value": "none"}
+          },
+          "children": [
+           {
+            "id": "prompts-plate",
+            "type": "vector",
+            "properties": {
+             "position": {"type": "keyword", "value": "absolute"},
+             "left": {"type": "length", "value": 0, "unit": "dp"},
+             "top": {"type": "length", "value": 0, "unit": "dp"},
+             "width": {"type": "length", "value": 100, "unit": "%"},
+             "height": {"type": "length", "value": 100, "unit": "%"},
+             "pointer-events": {"type": "keyword", "value": "none"}
+            },
+            "paths": [
+             {
+              "id": "body",
+              "commands": [
+               {"id": "p0", "op": "move", "points": [[7.5, 0]]},
+               {"id": "p1", "op": "line", "points": [[{"fraction": 1, "dp": -7.5}, 0]]},
+               {"id": "p2", "op": "line", "points": [[{"fraction": 1}, {"fraction": 1}]]},
+               {"id": "p3", "op": "line", "points": [[{"fraction": 1}, {"fraction": 1, "dp": 6.0}]]},
+               {"id": "p4", "op": "line", "points": [[0, {"fraction": 1, "dp": 6.0}]]},
+               {"id": "p5", "op": "line", "points": [[0, {"fraction": 1}]]},
+               {"id": "z", "op": "close"}
+              ],
+              "fill": {"type": "solid", "color": {"type": "color", "value": [0, 0, 0, 0.5]}}
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "prompts-rail",
           "type": "vector",
           "properties": {
            "position": {"type": "keyword", "value": "absolute"},
@@ -6127,17 +6170,6 @@
            "pointer-events": {"type": "keyword", "value": "none"}
           },
           "paths": [
-           {
-            "id": "body",
-            "commands": [
-             {"id": "p0", "op": "move", "points": [[7.5, 0]]},
-             {"id": "p1", "op": "line", "points": [[{"fraction": 1, "dp": -7.5}, 0]]},
-             {"id": "p2", "op": "line", "points": [[{"fraction": 1}, {"fraction": 1}]]},
-             {"id": "p3", "op": "line", "points": [[0, {"fraction": 1}]]},
-             {"id": "z", "op": "close"}
-            ],
-            "fill": {"type": "solid", "color": {"type": "color", "value": [0, 0, 0, 0.5]}}
-           },
            {
             "id": "rail",
             "commands": [
@@ -6648,7 +6680,7 @@
          "image-fit": {"type": "keyword", "value": "fill"},
          "position": {"type": "keyword", "value": "absolute"},
          "left": {"type": "length", "value": 57.0, "unit": "dp"},
-         "height": {"type": "length", "value": 6.0, "unit": "dp"},
+         "height": {"type": "length", "value": 6.857, "unit": "dp"},
          "right": {"type": "length", "value": 57.0, "unit": "dp"},
          "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
          "pointer-events": {"type": "keyword", "value": "none"},
@@ -6708,7 +6740,7 @@
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 57.0, "unit": "dp"},
            "top": {"type": "length", "value": 0.0, "unit": "dp"},
-           "height": {"type": "length", "value": 6.0, "unit": "dp"},
+           "height": {"type": "length", "value": 6.857, "unit": "dp"},
            "right": {"type": "length", "value": 57.0, "unit": "dp"},
            "pointer-events": {"type": "keyword", "value": "none"}
           }
@@ -6819,7 +6851,7 @@
            "text": {"type": "text", "value": "#str_20332"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 49.5, "unit": "dp"},
-           "top": {"type": "length", "value": 9.072, "unit": "dp"},
+           "top": {"type": "length", "value": 5.904, "unit": "dp"},
            "width": {"type": "length", "value": 468.0, "unit": "dp"},
            "height": {"type": "length", "value": 36.0, "unit": "dp"},
            "font-family": {"type": "font", "value": "menu"},
@@ -6838,7 +6870,7 @@
            "text": {"type": "text", "value": "#str_20332"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 48.0, "unit": "dp"},
-           "top": {"type": "length", "value": 7.572, "unit": "dp"},
+           "top": {"type": "length", "value": 4.404, "unit": "dp"},
            "width": {"type": "length", "value": 468.0, "unit": "dp"},
            "height": {"type": "length", "value": 36.0, "unit": "dp"},
            "font-family": {"type": "font", "value": "menu"},
@@ -7471,7 +7503,7 @@
              "text": {"type": "text", "value": "#str_20018"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 1.5, "unit": "dp"},
-             "top": {"type": "length", "value": -6.696, "unit": "dp"},
+             "top": {"type": "length", "value": -9.072, "unit": "dp"},
              "width": {"type": "length", "value": 240.0, "unit": "dp"},
              "height": {"type": "length", "value": 28.5, "unit": "dp"},
              "font-family": {"type": "font", "value": "menu"},
@@ -7490,7 +7522,7 @@
              "text": {"type": "text", "value": "#str_20018"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
-             "top": {"type": "length", "value": -8.196, "unit": "dp"},
+             "top": {"type": "length", "value": -10.572, "unit": "dp"},
              "width": {"type": "length", "value": 240.0, "unit": "dp"},
              "height": {"type": "length", "value": 28.5, "unit": "dp"},
              "font-family": {"type": "font", "value": "menu"},
@@ -7996,7 +8028,7 @@
          "image-fit": {"type": "keyword", "value": "fill"},
          "position": {"type": "keyword", "value": "absolute"},
          "left": {"type": "length", "value": 57.0, "unit": "dp"},
-         "height": {"type": "length", "value": 6.0, "unit": "dp"},
+         "height": {"type": "length", "value": 6.857, "unit": "dp"},
          "right": {"type": "length", "value": 57.0, "unit": "dp"},
          "bottom": {"type": "length", "value": 0.0, "unit": "dp"},
          "pointer-events": {"type": "keyword", "value": "none"},
@@ -8056,7 +8088,7 @@
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 57.0, "unit": "dp"},
            "top": {"type": "length", "value": 0.0, "unit": "dp"},
-           "height": {"type": "length", "value": 6.0, "unit": "dp"},
+           "height": {"type": "length", "value": 6.857, "unit": "dp"},
            "right": {"type": "length", "value": 57.0, "unit": "dp"},
            "pointer-events": {"type": "keyword", "value": "none"}
           }
@@ -8167,7 +8199,7 @@
            "text": {"type": "text", "value": "#str_20554"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 49.5, "unit": "dp"},
-           "top": {"type": "length", "value": 9.072, "unit": "dp"},
+           "top": {"type": "length", "value": 5.904, "unit": "dp"},
            "width": {"type": "length", "value": 468.0, "unit": "dp"},
            "height": {"type": "length", "value": 36.0, "unit": "dp"},
            "font-family": {"type": "font", "value": "menu"},
@@ -8186,7 +8218,7 @@
            "text": {"type": "text", "value": "#str_20554"},
            "position": {"type": "keyword", "value": "absolute"},
            "left": {"type": "length", "value": 48.0, "unit": "dp"},
-           "top": {"type": "length", "value": 7.572, "unit": "dp"},
+           "top": {"type": "length", "value": 4.404, "unit": "dp"},
            "width": {"type": "length", "value": 468.0, "unit": "dp"},
            "height": {"type": "length", "value": 36.0, "unit": "dp"},
            "font-family": {"type": "font", "value": "menu"},
@@ -8857,7 +8889,7 @@
              "text": {"type": "text", "value": "#str_20018"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 1.5, "unit": "dp"},
-             "top": {"type": "length", "value": -6.696, "unit": "dp"},
+             "top": {"type": "length", "value": -9.072, "unit": "dp"},
              "width": {"type": "length", "value": 240.0, "unit": "dp"},
              "height": {"type": "length", "value": 28.5, "unit": "dp"},
              "font-family": {"type": "font", "value": "menu"},
@@ -8876,7 +8908,7 @@
              "text": {"type": "text", "value": "#str_20018"},
              "position": {"type": "keyword", "value": "absolute"},
              "left": {"type": "length", "value": 0.0, "unit": "dp"},
-             "top": {"type": "length", "value": -8.196, "unit": "dp"},
+             "top": {"type": "length", "value": -10.572, "unit": "dp"},
              "width": {"type": "length", "value": 240.0, "unit": "dp"},
              "height": {"type": "length", "value": 28.5, "unit": "dp"},
              "font-family": {"type": "font", "value": "menu"},

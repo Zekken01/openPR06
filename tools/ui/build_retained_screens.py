@@ -65,6 +65,13 @@ FONT_FIT = 1.06
 # measured from the same captures; `label` places a box from their difference.
 CAP_STOCK = {DISPLAY: 0.8375, BODY: 0.762}
 CAP_LINE = {DISPLAY: 0.21, BODY: 0.05}
+# The traced display face's capitals stand taller than the stock atlas's
+# (0.46 em to 0.35, measured on the arc's entries at 3840x2160), so with
+# their centres matched its baseline falls about 0.11 em below the stock's:
+# on the arc that sets a label on its hook's underline, where retail PREY
+# leaves 2 u between them. `label` lifts a display line by that much, which
+# puts its baseline on the stock's.
+BASELINE_LIFT = {DISPLAY: 0.11, BODY: 0.0}
 TEXT_INSET = 2                # the stock text window's inset, felt by leading-aligned text
 
 
@@ -267,10 +274,13 @@ def picture(ident: str, source: str, props: dict, fit: str = "fill") -> dict:
 
 
 def label(ident: str, key: str, box, face: str, scale: float, tint: list[float], *, align: str = "center",
-          shadow: bool = False, wrap: bool = False, ty: float = 0.0, centre: bool = False, **more) -> list[dict]:
+          shadow: bool = False, wrap: bool = False, ty: float = 0.0, centre: bool = False, lift: bool = True,
+          **more) -> list[dict]:
     """A text window: `box` is its stock rect, `scale` its textscale and `ty`
     its textaligny. The first line's capitals land where the stock window
-    draws them (CAP_STOCK, CAP_LINE): one line is centred in a box of the
+    draws them (CAP_STOCK, CAP_LINE), lifted by BASELINE_LIFT so a display
+    line's baseline lies on the stock's (the loading screen, placed apart
+    from the menus, passes `lift` False): one line is centred in a box of the
     window's height, moved to suit; wrapped text runs on 1.2 em lines from
     there. With `centre` the capitals sit in the middle of the box's height
     instead, for rows and fields the stock draws with its own widgets. With
@@ -282,7 +292,7 @@ def label(ident: str, key: str, box, face: str, scale: float, tint: list[float],
     if centre:
         y -= CAP_LINE[face] * em
     else:
-        y = y + ty + (CAP_STOCK[face] - CAP_LINE[face]) * em - line / 2
+        y = y + ty + (CAP_STOCK[face] - CAP_LINE[face] - (BASELINE_LIFT[face] if lift else 0)) * em - line / 2
     if align == "left":
         x += TEXT_INSET
     props = {
@@ -422,6 +432,12 @@ def stock_art(source: str) -> str:
 FOCUS_GLOW = {"image-blend": keyword("additive"), "image-color": colour([0.5, 0.5, 0.5, 1])}
 CLAW_W, CLAW_H = 38, 32                       # every menu frame's cornerSize
 FRAME_EDGE = 4                                # and its edgeSize: the depth of the top and foot strips
+# window_cornerUL's rail is 7/128 of its 32 u deep where it meets the strip
+# (1.75 u) and window_top's is 49/128 of edgeSize 4 (1.53 u), in the retail
+# art and in its traces alike, so drawn at the stock sizes the two rails
+# differ by a pixel at each joint. The retained frames draw the strip deeper
+# by their ratio, which gives its rail the claw's depth.
+STRIP_DEPTH = FRAME_EDGE * (7 / 128 * CLAW_H) / (49 / 128 * FRAME_EDGE)
 
 
 def tex(ident: str, source: str, place, *, flip_x: bool = False, flip_y: bool = False, **more) -> dict:
@@ -475,7 +491,7 @@ def claw(ident: str, corner: str) -> dict:
 
 
 def frame_strip(ident: str, place, *, foot: bool) -> dict:
-    """A frame's top strip (window_top, edgeSize 4 deep), or its foot, the
+    """A frame's top strip (window_top, STRIP_DEPTH deep), or its foot, the
     same strip mirrored. Opaque, like the corners."""
     return tex(ident, MENU_ART + "window_top", place, flip_y=foot)
 
@@ -493,13 +509,13 @@ def frame_parts(ident: str, alpha: float, inset: float, *, upper: bool = True, e
     parts = [
         group(f"{ident}-body", {**absolute(left=ends, right=ends, top=inset, bottom=0),
                                 "background-color": colour([0, 0, 0, alpha]), **PASSIVE}),
-        frame_strip(f"{ident}-rail-foot", absolute(left=CLAW_W, right=CLAW_W, bottom=0, height=FRAME_EDGE), foot=True),
+        frame_strip(f"{ident}-rail-foot", absolute(left=CLAW_W, right=CLAW_W, bottom=0, height=STRIP_DEPTH), foot=True),
         claw(f"{ident}-claw-ll", "ll"),
         claw(f"{ident}-claw-lr", "lr"),
     ]
     if upper:
         parts.append(group(f"{ident}-upper", {**FULL, "opacity": number(1), **PASSIVE}, [
-            frame_strip(f"{ident}-rail-top", absolute(left=CLAW_W, right=CLAW_W, top=0, height=FRAME_EDGE), foot=False),
+            frame_strip(f"{ident}-rail-top", absolute(left=CLAW_W, right=CLAW_W, top=0, height=STRIP_DEPTH), foot=False),
             claw(f"{ident}-claw-ul", "ul"),
             claw(f"{ident}-claw-ur", "ur"),
         ]))
@@ -677,18 +693,26 @@ def prompt_riser(doc: Document, ident: str, prompts: list[dict], *, right: float
     the bar it rises from (black at 0.5), standing on canvas y `bottom` with
     its trailing end `right` u from its parent's and as wide as its prompts.
     The section adds no hue and no motion: it arrives and leaves with its
-    bar (section 12.3 principles 3 and 5)."""
-    inset = 5 * U
-    shape = [(inset, 0), ({"fraction": 1, "dp": -inset}, 0), ({"fraction": 1}, {"fraction": 1}), (0, {"fraction": 1})]
-    plate = vector(f"{ident}-plate", {**FULL, **PASSIVE}, [
-        glyphs.path("body", shape, fill=glyphs.solid([0, 0, 0, 0.5])),
+    bar (section 12.3 principles 3 and 5).
+
+    The body runs on below the section's foot and a clip cuts it there. RmlUi
+    snaps a clip to the pixel grid as it snaps the bar body's box, so the two
+    meet on one pixel row at every resolution; an edge antialiased at a
+    fractional row would cover part of the bar's top row a second time, a
+    darker line along the joint."""
+    inset, below = 5 * U, 4 * U
+    shape = [(inset, 0), ({"fraction": 1, "dp": -inset}, 0), ({"fraction": 1}, {"fraction": 1}),
+             ({"fraction": 1}, {"fraction": 1, "dp": below}), (0, {"fraction": 1, "dp": below}), (0, {"fraction": 1})]
+    body = group(f"{ident}-plate-clip", {**FULL, **CLIP_ALL, **PASSIVE}, [
+        vector(f"{ident}-plate", {**FULL, **PASSIVE}, [glyphs.path("body", shape, fill=glyphs.solid([0, 0, 0, 0.5]))])])
+    rail = vector(f"{ident}-rail", {**FULL, **PASSIVE}, [
         glyphs.path("rail", [(inset, 0.75), ({"fraction": 1, "dp": -inset}, 0.75)], closed=False,
                     line=glyphs.stroke(RAIL, 1.53 * U))])
     prompts[0]["properties"]["margin-left"] = ul(0)
     unless_touch(doc, ident)
     return group(ident, {**absolute(right=right, top=bottom - 19, height=19), "display": keyword("flex"),
                          "flex-direction": keyword("row"), "align-items": keyword("center"),
-                         "padding-left": ul(14), "padding-right": ul(12)}, [plate, *prompts])
+                         "padding-left": ul(14), "padding-right": ul(12)}, [body, rail, *prompts])
 
 
 def back_glyph(doc: Document, x: float, y: float, ident: str = "prompt-back-key") -> dict:
@@ -1245,14 +1269,14 @@ def full_page(doc: Document, title_key: str, contents: list[dict], back: str, fo
         group("page-frame-lead", {**absolute(big - bw, big - bh, fw, fh), **PASSIVE}, [
             strip("page-body", (ends, inset), (fw - 2 * ends, fh - inset), body)]),
         group("page-frame-foot", {**anchor, **absolute(big - bw, 0, fw, big)}, [
-            group("page-rail-foot-clip", {**absolute(left=CLAW_W, bottom=0, width=big, height=FRAME_EDGE),
+            group("page-rail-foot-clip", {**absolute(left=CLAW_W, bottom=0, width=big, height=STRIP_DEPTH),
                                           **CLIP_ALL, **PASSIVE}, [
-                frame_strip("page-rail-foot", absolute(bw - fw, 0, fw - 2 * CLAW_W, FRAME_EDGE), foot=True)]),
+                frame_strip("page-rail-foot", absolute(bw - fw, 0, fw - 2 * CLAW_W, STRIP_DEPTH), foot=True)]),
             claw("page-claw-ll", "ll")]),
         claw("page-claw-lr", "lr"),
         group("page-upper", {**FULL, "opacity": number(0), **PASSIVE}, [
             group("page-upper-lead", {**absolute(big - bw, big - bh, fw, fh), **PASSIVE}, [
-                strip("page-rail-top", (CLAW_W, 0), (fw - 2 * CLAW_W, FRAME_EDGE),
+                strip("page-rail-top", (CLAW_W, 0), (fw - 2 * CLAW_W, STRIP_DEPTH),
                       lambda ident, place: frame_strip(ident, place, foot=False)),
                 claw("page-claw-ul", "ul")]),
             group("page-upper-trail", {**anchor, **absolute(0, big - bh, big, fh)}, [claw("page-claw-ur", "ur")])]),
@@ -2762,13 +2786,16 @@ def tab_face(ident: str, box, tint: list[float], key: str, scale: float, *, side
              edge: float = TOP_TAB_EDGE, ty: float | None = None) -> dict:
     """One state of a tab: its plate, the plate again for focus, and its
     label. A tab down the side of its page (`side`) runs its segments down
-    the tab."""
+    the tab. `box` reaches 1 u into the page, over the outline there: the
+    active plate fills it and joins the page, and an idle plate stops at the
+    page's edge, so the outline runs on under it as the stock draws it."""
     _, _, w, h = box
     art = (SIDE_TAB_LIT_ART if active else SIDE_TAB_ART) if side else (TOP_TAB_LIT_ART if active else TOP_TAB_ART)
-    plate = segments(f"{ident}-plate", (0, 0, w, h), *art, edge, vertical=side)
+    pw, ph = (w, h) if active else ((w - 1, h) if side else (w, h - 1))
+    plate = segments(f"{ident}-plate", (0, 0, pw, ph), *art, edge, vertical=side)
     for part in plate["children"]:
         part["properties"]["image-color"] = colour([1, 1, 1, 1])
-    rim = segments(f"{ident}-rim", (0, 0, w, h), *art, edge, vertical=side, glow=True, opacity=number(0))
+    rim = segments(f"{ident}-rim", (0, 0, pw, ph), *art, edge, vertical=side, glow=True, opacity=number(0))
     text_nodes = label(f"{ident}-label", key, (0, 0, w, h), BODY, scale, tint, **({"centre": True} if ty is None else {"ty": ty}))
     return group(ident, {**absolute(0, 0, w, h), **PASSIVE}, [plate, rim, *text_nodes])
 
@@ -3063,10 +3090,14 @@ def options_document() -> dict:
     tx, ty, tw_all, th = OPTIONS_TOP_TABS
     tw = tw_all / len(options_tree.TABS)
     # The page: its wash, the shading from its top, and its outline, which
-    # runs whole beside the top tabs and under every inactive one.
+    # runs whole beside the top tabs and under every inactive one. As the
+    # stock tab container draws it, the outline goes over the pages, whose
+    # shading and side tabs would dim it, and under the top tabs.
     contents = [
         box_fill("book-wash", OPTIONS_BOOK, PAGE_WASH),
         tex("book-shade-top", MENU_ART + "fadebg_top", OPTIONS_BOOK),
+    ]
+    outline = [
         line("book-right", (bx + bw - 1, by, 1, bh)), line("book-foot", (bx, by + bh - 1, bw, 1)), line("book-left", (bx, by, 1, bh)),
         line("book-top-lead", (bx, by, tx - bx, 1)), line("book-top-trail", (tx + tw_all, by, bx + bw - tx - tw_all, 1)),
     ]
@@ -3088,7 +3119,7 @@ def options_document() -> dict:
                  tab_face(f"{ident}-active", box, TEXT_HOVER, key, 0.28, active=True))
         under = line(f"book-top{index}", (tx + index * tw, by, tw, 1))
         chosen = {"op": "==", "args": [{"state": "tab.top"}, index]}
-        contents.append(shown_when(doc, under, {"op": "!", "args": [chosen]}))
+        outline.append(shown_when(doc, under, {"op": "!", "args": [chosen]}))
         tabs.append(tab_button(doc, ident, box, key, faces, f"{ident}Pick", chosen))
         book = []
         has_sides = sides[0]["key"] is not None
@@ -3250,7 +3281,7 @@ def options_document() -> dict:
         reset,
     )
     # The top tabs come after the tab pages, whose boxes would take their hits.
-    page = full_page(doc, "#str_20208", [*contents, *books, *tabs], "settingsBack",
+    page = full_page(doc, "#str_20208", [*contents, *books, *outline, *tabs], "settingsBack",
                      focus_side(0), alpha=0.5, back_scale=OPT_FOOT_SCALE, foot=foot,
                      back_navigation={"left": "page_back", "right": "page_reset"}, back_box=(66, 432, 160, 19))
     # The tooltip card over everything, the root's last child.
@@ -4037,7 +4068,8 @@ def multiprey_document() -> dict:
     books = [shown_when(doc, layer(f"book{index}", nodes),
                         {"op": "==", "args": [{"state": "tab.top"}, index]})
              for index, nodes in enumerate((settings_nodes, create_nodes, find_nodes))]
-    contents = [*mp_page_shade("book", MP_BOOK), *furniture, *books, *tabs]
+    # The outline goes over the pages and under the tabs, as Options draws it.
+    contents = [*mp_page_shade("book", MP_BOOK), *books, *furniture, *tabs]
     page = full_page(doc, "#str_20135", contents, "multiplayerBack",
                      [{"op": "setState", "values": {"tab.top": MP_FIND_TAB}}, {"op": "focus", "control": find_first}],
                      alpha=0.5, foot=page_foot(doc, [accept_prompt(doc)]), back_box=PAGE_BACK_BOX, back_scale=OPT_FOOT_SCALE)
@@ -4764,12 +4796,13 @@ def loading_document() -> dict:
     author = shown_when(doc, group("author", {**absolute(0, 0, None, 76), "width": length(100, "%"),
                                               "opacity": number(0), **PASSIVE},
                                    full_width(bound(doc, label("author-name", PLACEHOLDER, (0, 46, CANVAS_W, 20), DISPLAY, 0.3,
-                                                               LOAD_AUTHOR, shadow=True, ty=-2), "loading_author"))),
+                                                               LOAD_AUTHOR, shadow=True, ty=-2, lift=False),
+                                                         "loading_author"))),
                         {"op": "!=", "args": [{"state": "loading_author"}, ""]})
     objectives = shown_when(doc, group("objectives", absolute(0, 0, CANVAS_W, CANVAS_H), [
         box_fill("objectives-back", (20, 348, 430, 74), [0, 0, 0, 0.45]),
         *bound(doc, label("objectives-text", PLACEHOLDER, (32, 356, 406, 58), DISPLAY, 0.28, LOAD_OBJECTIVES,
-                          align="left", shadow=True, wrap=True), "loading_objectives"),
+                          align="left", shadow=True, wrap=True, lift=False), "loading_objectives"),
     ]), {"op": "!=", "args": [{"state": "loading_objectives"}, ""]})
     # The fill is clipped to the level's progress and lies under the outline,
     # whose wash darkens it, as the stock windows stack.
