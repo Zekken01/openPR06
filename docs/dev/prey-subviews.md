@@ -53,8 +53,21 @@ Rules that follow from retail and are easy to break:
   side walls slope inwards, and the glow portals' `portal_innerwarp` is a dish
   20 units deep. Culled the Doom 3 way, a 64-unit portal drew black from 32
   units off its axis plus half the viewer's distance in front of it.
+- A portal entity flattens its portal surface unless the viewer is close to
+  it. `object_portal` sets `"deformType" "20"` (`DEFORMTYPE_PORTAL`) and
+  `object_glowportal` inherits it. Retail runs the deform on the surface whose
+  material is a direct portal (`sub_6b3d30`, from the deform switch at
+  `sub_6b4490`). Within the surface's bounds it keeps its full depth; from
+  14.4 units outside them, every vertex more than half the depth behind the
+  front sits a tenth as far back. Without it, the view showed through the back
+  of the dish: beside the ring when seen nearly edge-on, and as a black
+  crescent from behind and to one side. `R_PreyDeformPortal` runs it as retail
+  does, when the model is instantiated for a view: in the md5 surface update
+  for the glow portal, and for a box portal's static model in a per-entity copy
+  made each frame (`idRenderModelStatic::InstantiateDynamicModel`, as retail's
+  `sub_6b4810`). `r_skipDeformations 1` turns it off, as in retail.
 
-Three deliberate differences from retail:
+Two deliberate differences from retail:
 
 - A portal or skybox view inherits `isMirror` from its parent. Both keep the
   parent's axes or rotate them rigidly, so a view nested in a mirror is still
@@ -62,19 +75,6 @@ Three deliberate differences from retail:
 - A skybox or remote-camera view clears the clip plane it copied from its
   parent. Retail's skybox view keeps it, but a mirror or portal's plane means
   nothing at another camera.
-- **A direct portal shows its view only through its opening.** The view draws
-  wherever the portal's surface writes depth, and a deep surface reaches past
-  its own rim on screen. Seen nearly edge-on, the back of the glow portal's
-  dish lay beside the ring, and the far room showed there too, as a second,
-  fatter disc. Seen from behind and to one side, the inside of the dish showed
-  through its own back, which is culled, and drew black, as a viewer behind a
-  portal gets no view. Retail does the same (`sub_481020` fills the surface's
-  depth, `sub_4f1100` crops the view to its bounds). `R_ClipDirectPortalToOpening`
-  now clips the surface, before its view is made, to the planes through the eye
-  and the edges of its opening: the outline of the surface seen along the
-  portal's axis, at its front. Straight on nothing is cut, a flat portal is
-  left alone, and a viewer behind the opening sees none of the surface unless
-  walking through it. `r_portalOpeningClip 0` restores retail's drawing.
 
 ## The clip plane
 
@@ -202,8 +202,8 @@ and SSAO paths are where the two backends differ. Use `noclip` and
 | Portal with world geometry behind it | `game/lotab` | `setviewpos -447 791 341 180`, then `spawn object_portal startActive 1 cameraTarget info_player_start_5 origin "-527 791 330"` |
 | Sky inside a portal, sky around it | `game/lotab` | `setviewpos 400 800 760 90`, then the same `spawn` with `origin "400 880 760"` |
 | Mirror swap and fade | `game/feedingtowera` | Let the slab ride play from the start (player bound, about 60 s at `com_maxfps 60`). `MirrorFlash` swaps the direct mirror for the fading render-map mirror and reveals the hunters behind it. Watch `com_speeds 1` for a long frame |
+| Glow portal edge-on and from behind | `game/feedingtowerc` | `trigger object_glowportal_11`, then `setviewpos 4486.9 -278.5 100.3 -69` (edge-on) and `setviewpos 4565 -469 100 105` (behind, 60 degrees off). Nothing of the far room or the dish shows outside the ring; compare with `r_skipDeformations 1` |
 | Portal clip plane | `game/shuttlea` | The glow portal above, from 60 to 500 units back and at 25 and 45 degrees. Compare with `r_skipSubviewClip 1`: unclipped, a body behind the exit draws across the view |
-| Glow portal edge-on and from behind | `game/feedingtowerc` | `trigger object_glowportal_11`, then `setviewpos 4486.9 -278.5 100.3 -69` (edge-on) and `setviewpos 4565 -469 100 105` (behind, 60 degrees off). Nothing of the far room or the dish shows outside the ring; compare with `r_portalOpeningClip 0` |
 | Portal seen from the side | `game/feedingtowerb` | `setviewpos 1431.6 -10606.5 76.3 -120.7` (50 degrees off `mainroom_boxportal`) and, with `noclip`, `setviewpos 720.2 188.2 783 -135` (45 degrees off `object_glowportal_2`). Both show the far room, not black |
 | Game portal PVS link | `game/feedingtowerb` | `setviewpos 10844 -5184 3412 0` on the mini asteroid, then `script "map_feedingtowerb::HugeHunterRun();"`. The giant hunter walks into the sky view, uses the console and opens a portal |
 
@@ -212,7 +212,7 @@ sound's length, and a zero length turns the wait into a runaway loop that drops
 the map (`game/feedingtowera`) or a cinematic that never ends
 (`game/roadhouse`). Mute with `+set s_volume 0` instead.
 
-All seven cases matched between OpenGL and Vulkan on 11 November 2026. The last three were added on 21 November 2026 with the clip plane and game portals. On 22 November 2026 the mirror, the self-facing portal and the glow portal matched again with the alpha-notch clip removed; before that, OpenGL drew neither Tommy nor alpha-tested decals in them. The side-on portal case was added on 28 November 2026 and checked on both backends. The edge-on and behind case was added on 10 December 2026 and checked on both backends; the side-on, direct portal and straight-on cases were unchanged by the opening clip.
+All seven cases matched between OpenGL and Vulkan on 11 November 2026. The last three were added on 21 November 2026 with the clip plane and game portals. On 22 November 2026 the mirror, the self-facing portal and the glow portal matched again with the alpha-notch clip removed; before that, OpenGL drew neither Tommy nor alpha-tested decals in them. The side-on portal case was added on 28 November 2026 and checked on both backends. The edge-on and behind case was added on 10 December 2026 with the portal deform and checked on both backends.
 
 ## Known gaps
 

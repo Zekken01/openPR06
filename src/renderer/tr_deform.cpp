@@ -1712,3 +1712,101 @@ void R_DeformDrawSurf( drawSurf_t *drawSurf ) {
 		break;
 	}
 }
+
+/*
+=====================
+R_PreyEntityDeformType
+
+Prey's game asks for a model deform per entity (idEntity::SetDeformation) through
+SHADERPARM_ANY_DEFORM, with its parameters in SHADERPARM_ANY_DEFORM_PARM1 and 2.
+Retail PREY.exe 1.4 runs it as the model is instantiated: 0x6b19b0 tests for
+one, which r_skipDeformations turns off, and the switch at 0x6b4490 runs it on
+each surface (md5 meshes from 0x4b3992, static models from 0x6b47cd). This
+renderer runs DEFORMTYPE_SCALE (md5 models only, R_PreyDeformScale) and
+DEFORMTYPE_PORTAL (R_PreyDeformPortal); the other types are not run yet.
+=====================
+*/
+int R_PreyEntityDeformType( const renderEntity_t *ent ) {
+	if ( ent == NULL || r_skipDeformations.GetBool() ) {
+		return DEFORMTYPE_NONE;
+	}
+	return static_cast<int>( ent->shaderParms[ SHADERPARM_ANY_DEFORM ] );
+}
+
+/*
+=====================
+R_PreyDeformPortalApplies
+
+Retail runs the portal deform only on a surface whose material is a direct
+portal (the switch at 0x6b4490 tests the material's subview class).
+=====================
+*/
+bool R_PreyDeformPortalApplies( const renderEntity_t *ent, const idMaterial *shader ) {
+	return shader != NULL && shader->GetSubviewClass() == SC_PORTAL
+		&& R_PreyEntityDeformType( ent ) == DEFORMTYPE_PORTAL;
+}
+
+/*
+=====================
+R_PreyDeformPortal
+
+DEFORMTYPE_PORTAL, PREY.exe 1.4 0x6b3d30. object_portal sets "deformType" "20"
+and object_glowportal inherits it.
+
+The glow portal's surface (portal_innerwarp in portal.md5mesh) is a dish 20
+units deep behind its ring, and portal.ase is a tray 16 units deep. A direct
+portal shows its view wherever that surface writes depth. Without the deform,
+from far enough to one side the back of the dish lay outside the ring on
+screen, and the far room showed there as a second, fatter disc. From behind
+and to one side, the inside of the dish drew as a black crescent.
+
+In the model's space, with the surface's bounds and the eye of the view that
+instantiates the model:
+  for each axis  s = clamp( 1 - ( |eye - centre| - half the size ) / 16, 0.1, 1 )
+  the factor     the least of the three, and at most 1
+  any vertex more than half the depth behind the front (the largest x) moves
+  toward the front by that factor.
+So a viewer at the portal sees the dish at its full depth, and from 14.4 units
+outside its bounds the back half is a tenth as deep. Retail leaves the
+surface's bounds as they were.
+=====================
+*/
+void R_PreyDeformPortal( const viewDef_t *view, const renderEntity_t *ent, srfTriangles_t *tri ) {
+	if ( view == NULL || ent == NULL || tri == NULL || tri->verts == NULL || tri->numVerts <= 0 ) {
+		return;
+	}
+
+	idBounds bounds;
+	bounds.Clear();
+	for ( int i = 0; i < tri->numVerts; i++ ) {
+		bounds.AddPoint( tri->verts[i].xyz );
+	}
+
+	// the eye in the model's space, from the entity's origin and axis
+	const idVec3 fromOrigin = view->renderView.vieworg - ent->origin;
+	const idVec3 eye( fromOrigin * ent->axis[0], fromOrigin * ent->axis[1], fromOrigin * ent->axis[2] );
+	const idVec3 toEye = eye - bounds.GetCenter();
+
+	float factor = 1.0f;
+	for ( int axis = 0; axis < 3; axis++ ) {
+		const float halfSize = ( bounds[1][axis] - bounds[0][axis] ) * 0.5f;
+		float axisFactor = 1.0f - ( idMath::Fabs( toEye[axis] ) - halfSize ) * 0.0625f;
+		if ( axisFactor < 0.1f ) {
+			axisFactor = 0.1f;
+		} else if ( axisFactor > 1.0f ) {
+			axisFactor = 1.0f;
+		}
+		if ( axisFactor < factor ) {
+			factor = axisFactor;
+		}
+	}
+
+	const float front = bounds[1].x;
+	const float halfDepth = ( bounds[1].x - bounds[0].x ) * 0.5f;
+	for ( int i = 0; i < tri->numVerts; i++ ) {
+		const float behind = tri->verts[i].xyz.x - front;
+		if ( idMath::Fabs( behind ) > halfDepth ) {
+			tri->verts[i].xyz.x = front + behind * factor;
+		}
+	}
+}

@@ -265,7 +265,8 @@ bool R_StaticIndexCacheAllowed( const idRenderEntityLocal *def ) {
 		return false;
 	}
 	const idRenderModel *model = ( def != NULL ) ? def->parms.hModel : NULL;
-	return model == NULL || model->IsDynamicModel() == DM_STATIC;
+	// a static model deformed per entity is copied every frame, as a dynamic one
+	return model == NULL || ( model->IsDynamicModel() == DM_STATIC && def->dynamicModel == NULL );
 }
 
 /*
@@ -3266,7 +3267,17 @@ idRenderModel *R_EntityDefDynamicModel( idRenderEntityLocal *def, bool collision
 	// that is gone; animation LOD reads its distance and coverage.
 	model->SetViewEntity( def->viewCount == tr.viewCount ? def->viewEntity : NULL );
 
-	if ( model->IsDynamicModel() == DM_STATIC ) {
+	// Retail instantiates a static model, every frame, for an entity with a
+	// deform (PREY.exe 1.4 0x4ddb40), so the deform follows the view. This
+	// renderer runs the portal deform on static models.
+	const bool preyDeformedStatic = model->IsDynamicModel() == DM_STATIC
+		&& R_PreyEntityDeformType( &def->parms ) == DEFORMTYPE_PORTAL;
+	if ( preyDeformedStatic && collisionOnly ) {
+		return model;	// traces use the model as it is
+	}
+	const dynamicModel_t dynamicType = preyDeformedStatic ? DM_CONTINUOUS : model->IsDynamicModel();
+
+	if ( dynamicType == DM_STATIC ) {
 		def->dynamicModel = NULL;
 		def->dynamicModelFrameCount = 0;
 		def->dynamicModelShadowOnly = false;
@@ -3283,13 +3294,13 @@ idRenderModel *R_EntityDefDynamicModel( idRenderEntityLocal *def, bool collision
 	// the render thread may still draw them; a tic-time trace waits for it.
 	if ( callbackUpdate || def->dynamicModel == NULL || upgradeFromShadowOnly || promoteTempCache
 			|| ( collisionOnly && def->dynamicCollisionModel == NULL )
-			|| ( model->IsDynamicModel() == DM_CONTINUOUS && def->dynamicModelFrameCount != tr.frameCount ) ) {
+			|| ( dynamicType == DM_CONTINUOUS && def->dynamicModelFrameCount != tr.frameCount ) ) {
 		R_RenderThread_SyncFrontEnd( "dynamic model" );
 	}
 
 	// continously animating models (particle systems, etc) will have their snapshot updated every single view
 	if ( callbackUpdate || upgradeFromShadowOnly
-			|| ( model->IsDynamicModel() == DM_CONTINUOUS && def->dynamicModelFrameCount != tr.frameCount ) ) {
+			|| ( dynamicType == DM_CONTINUOUS && def->dynamicModelFrameCount != tr.frameCount ) ) {
 		R_ClearEntityDefDynamicModel( def );
 		if ( upgradeFromShadowOnly ) {
 			def->stencilReceiverGeneration = -1;

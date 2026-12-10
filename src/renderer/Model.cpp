@@ -1891,15 +1891,114 @@ float idRenderModelStatic::DepthHack() const {
 /*
 ================
 idRenderModelStatic::InstantiateDynamicModel
+
+Retail PREY.exe 1.4 instantiates a static model for an entity that asks for a
+Prey model deform (0x6b4810, from R_EntityDefDynamicModel at 0x4ddb40): each
+surface is copied and handed to the deform switch (0x6b46c0), and the model's
+bounds are those of the copies. Here that is done for the one deform this
+renderer runs on static models, DEFORMTYPE_PORTAL (portal.ase). The copies
+borrow the model's indexes and silhouette data, as an md5 snapshot borrows
+its mesh's.
 ================
 */
+static const char *Prey_DeformedSnapshotName = "_Prey_Deformed_Snapshot_";
+
 idRenderModel *idRenderModelStatic::InstantiateDynamicModel( const struct renderEntity_s *ent, const struct viewDef_s *view, idRenderModel *cachedModel ) {
-	if ( cachedModel ) {
+	if ( cachedModel && !r_useCachedDynamicModels.GetBool() ) {
 		delete cachedModel;
 		cachedModel = NULL;
 	}
-	common->Error( "InstantiateDynamicModel called on static model '%s'", name.c_str() );
-	return NULL;
+	if ( R_PreyEntityDeformType( ent ) != DEFORMTYPE_PORTAL ) {
+		delete cachedModel;
+		common->Error( "InstantiateDynamicModel called on static model '%s'", name.c_str() );
+		return NULL;
+	}
+
+	if ( purged ) {
+		common->DWarning( "model %s instantiated while purged", Name() );
+		LoadModel();
+	}
+
+	idRenderModelStatic *staticModel;
+	if ( cachedModel ) {
+		assert( dynamic_cast<idRenderModelStatic *>( cachedModel ) != NULL );
+		assert( idStr::Icmp( cachedModel->Name(), Prey_DeformedSnapshotName ) == 0 );
+		staticModel = static_cast<idRenderModelStatic *>( cachedModel );
+	} else {
+		staticModel = new idRenderModelStatic;
+		staticModel->InitEmpty( Prey_DeformedSnapshotName );
+	}
+
+	// R_EntityDefDynamicModel adds the entity's overlays again
+	idRenderModelOverlay::RemoveOverlaySurfacesFromModel( staticModel );
+	staticModel->bounds.Clear();
+
+	// a copy keeps the index of its surface as its id: some models number all theirs 0
+	for ( int i = 0; i < surfaces.Num(); i++ ) {
+		const modelSurface_t &source = surfaces[i];
+		modelSurface_t *surf;
+		int surfaceNum;
+		if ( staticModel->FindSurfaceWithId( i, surfaceNum ) ) {
+			surf = &staticModel->surfaces[surfaceNum];
+		} else {
+			surf = &staticModel->surfaces.Alloc();
+			surf->id = i;
+			surf->shader = NULL;
+			surf->geometry = NULL;
+			surf->mOriginalSurfaceName = NULL;
+		}
+		surf->shader = source.shader;
+
+		const srfTriangles_t *sourceTri = source.geometry;
+		if ( sourceTri == NULL || sourceTri->verts == NULL || sourceTri->indexes == NULL ) {
+			R_FreeStaticTriSurf( surf->geometry );
+			surf->geometry = NULL;
+			continue;
+		}
+
+		srfTriangles_t *tri = surf->geometry;
+		if ( tri != NULL && tri->numVerts == sourceTri->numVerts && tri->numIndexes == sourceTri->numIndexes ) {
+			R_FreeStaticTriSurfVertexCaches( tri );
+		} else {
+			R_FreeStaticTriSurf( tri );
+			tri = R_AllocStaticTriSurf();
+			surf->geometry = tri;
+		}
+
+		// note that some of the data is references, and should not be freed
+		tri->deformedSurface = true;
+		tri->deformedFrame = tr.frameCount;
+		tri->tangentsCalculated = false;
+		tri->facePlanesCalculated = false;
+		tri->surfaceFlags = sourceTri->surfaceFlags;
+		tri->numIndexes = sourceTri->numIndexes;
+		tri->indexes = sourceTri->indexes;
+		tri->silIndexes = sourceTri->silIndexes;
+		tri->numMirroredVerts = sourceTri->numMirroredVerts;
+		tri->mirroredVerts = sourceTri->mirroredVerts;
+		tri->numDupVerts = sourceTri->numDupVerts;
+		tri->dupVerts = sourceTri->dupVerts;
+		tri->numSilEdges = sourceTri->numSilEdges;
+		tri->silEdges = sourceTri->silEdges;
+		tri->dominantTris = sourceTri->dominantTris;
+		tri->numVerts = sourceTri->numVerts;
+		if ( tri->verts == NULL ) {
+			R_AllocStaticTriSurfVerts( tri, tri->numVerts );
+		}
+		memcpy( tri->verts, sourceTri->verts, tri->numVerts * sizeof( tri->verts[0] ) );
+
+		if ( R_PreyDeformPortalApplies( ent, source.shader ) ) {
+			R_PreyDeformPortal( view, ent, tri );
+		}
+
+		R_BoundTriSurf( tri );
+		if ( !r_useDeferredTangents.GetBool() ) {
+			R_DeriveTangents( tri );
+		}
+		staticModel->bounds.AddBounds( tri->bounds );
+	}
+
+	return staticModel;
 }
 
 /*

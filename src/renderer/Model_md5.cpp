@@ -1479,10 +1479,7 @@ entity scissor and outdoor ones (scale 2) drew at half size.
 ====================
 */
 static float R_PreyDeformScale( const struct renderEntity_s *ent ) {
-	if ( ent == NULL || r_skipDeformations.GetBool() ) {
-		return 1.0f;
-	}
-	if ( static_cast<int>( ent->shaderParms[ SHADERPARM_ANY_DEFORM ] ) != DEFORMTYPE_SCALE ) {
+	if ( R_PreyEntityDeformType( ent ) != DEFORMTYPE_SCALE ) {
 		return 1.0f;
 	}
 	const float scale = ent->shaderParms[ SHADERPARM_ANY_DEFORM_PARM1 ];
@@ -1497,7 +1494,7 @@ static float R_PreyDeformScale( const struct renderEntity_s *ent ) {
 idMD5Mesh::UpdateSurface
 ====================
 */
-void idMD5Mesh::UpdateSurface( const struct renderEntity_s *ent, const idJointMat *entJoints, modelSurface_t *surf, bool calculateTangents, bool allowGpuSkinning ) {
+void idMD5Mesh::UpdateSurface( const struct renderEntity_s *ent, const idJointMat *entJoints, modelSurface_t *surf, bool calculateTangents, bool allowGpuSkinning, const struct viewDef_s *view ) {
 	int i, base;
 	srfTriangles_t *tri;
 
@@ -1559,9 +1556,11 @@ void idMD5Mesh::UpdateSurface( const struct renderEntity_s *ent, const idJointMa
 
 	const bool useLegacySkinScale = ( ent != NULL && ent->shaderParms[ SHADERPARM_MD5_SKINSCALE ] != 0.0f );
 	const float preyDeformScale = R_PreyDeformScale( ent );
+	const bool preyDeformPortal = view != NULL && R_PreyDeformPortalApplies( ent, shader );
 	bool gpuSkinningContractAttached = false;
-	if ( useLegacySkinScale || preyDeformScale != 1.0f ) {
-		// both scales are applied to the CPU-skinned positions only
+	if ( useLegacySkinScale || preyDeformScale != 1.0f || preyDeformPortal ) {
+		// the scales and Prey's deforms move the CPU-skinned positions only;
+		// retail skins on the CPU whenever an entity has a deform
 		R_GpuSkinning_ClearSurfaceContract( tri, GPU_SKINNING_FALLBACK_SKIN_SCALE );
 	} else if ( !allowGpuSkinning ) {
 		R_GpuSkinning_ClearSurfaceContract( tri, GPU_SKINNING_FALLBACK_UNSUPPORTED_PASS );
@@ -1627,6 +1626,11 @@ void idMD5Mesh::UpdateSurface( const struct renderEntity_s *ent, const idJointMa
 		}
 		tri->bounds[0] *= preyDeformScale;
 		tri->bounds[1] *= preyDeformScale;
+	}
+
+	if ( preyDeformPortal ) {
+		R_PreyDeformPortal( view, ent, tri );
+		tri->tangentsCalculated = false;	// derived again below, from the moved positions
 	}
 
 	if ( r_deriveBiTangents.GetBool() && tri->tangentsCalculated ) {
@@ -2668,17 +2672,19 @@ idRenderModel *idRenderModelMD5::InstantiateDynamicModelInternal( const struct r
 		gpuSkinningSurface_t gpuSkinningSurface;
 		const bool hasGpuSkinningContract = ( surf->geometry != NULL
 			&& R_GpuSkinning_GetSurface( surf->geometry, gpuSkinningSurface ) );
-		if ( collisionOnly || ( !shadowOnly && surf->geometry != NULL && !surf->geometry->tangentsCalculated && !hasGpuSkinningContract ) || mesh->UpdateLod( ent, viewEnt, surf ) ) {
+		// the portal deform follows the eye, so its surface is updated every time
+		if ( collisionOnly || ( !shadowOnly && surf->geometry != NULL && !surf->geometry->tangentsCalculated && !hasGpuSkinningContract )
+				|| mesh->UpdateLod( ent, viewEnt, surf ) || R_PreyDeformPortalApplies( ent, mesh->shader ) ) {
 			// GUI quads are positioned from CPU-skinned vertices. Keep their
 			// supporting surface on that same path so GPU rounding cannot place
 			// the mesh in front of its coplanar GUI (for example weapon displays).
 			// Off-screen shadow-only casters only need positions + UVs, so skip
 			// tangent/normal skinning (TransformVertsNew instead of TransformVertsAndTangents).
 			if ( shadowOnly ) {
-				mesh->UpdateSurface( ent, entJoints, surf, false, false );
+				mesh->UpdateSurface( ent, entJoints, surf, false, false, view );
 			} else {
 				mesh->UpdateSurface( ent, entJoints, surf, !collisionOnly,
-					!collisionOnly && gpuJointPaletteReady && !shader->HasGui() );
+					!collisionOnly && gpuJointPaletteReady && !shader->HasGui(), view );
 			}
 		} else if ( surf->geometry != NULL ) {
 			if ( surf->geometry->tempAmbientCache && surf->geometry->tempAmbientCacheFrame != tr.frameCount ) {

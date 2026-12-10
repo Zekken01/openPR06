@@ -334,7 +334,7 @@ def validate_model_integration_and_ownership() -> None:
         (
             "r_useNewSkinning.GetBool() && !collisionOnly",
             "mesh->UpdateSurface( ent, entJoints, surf, !collisionOnly,",
-            "!collisionOnly && gpuJointPaletteReady && !shader->HasGui() );",
+            "!collisionOnly && gpuJointPaletteReady && !shader->HasGui(), view );",
         ),
         "classic MD5 collision and GUI surface CPU skinning",
     )
