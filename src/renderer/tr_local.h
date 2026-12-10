@@ -1961,6 +1961,7 @@ extern idCVar r_playerRimlightPower;	// player rimlight falloff exponent
 extern idCVar r_playerRimlightFloor;	// player rimlight floor, keeps a sliver of colour on camera-facing surfaces
 extern idCVar r_skipSubviews;			// 1 = don't render any mirrors / cameras / etc
 extern idCVar r_skipSubviewClip;		// 1 = mirror and portal views keep no clip plane
+extern idCVar r_portalOpeningClip;		// 1 = a deep direct portal shows its view only through its opening
 extern idCVar r_skipGuiShaders;			// 1 = don't render any gui elements on surfaces
 extern idCVar r_skipParticles;			// 1 = don't render any particles
 extern idCVar r_skipUpdates;			// 1 = don't accept any entity or light updates, making everything static
