@@ -12781,6 +12781,47 @@ static void RB_DrawSharedWorldAmbientPhase(
 
 /*
 ==================
+RB_StageReadsDestinationAlpha
+
+True when a stage's blend weights by the destination alpha.
+==================
+*/
+static bool RB_StageReadsDestinationAlpha( int stateBits ) {
+	const int src = stateBits & GLS_SRCBLEND_BITS;
+	const int dst = stateBits & GLS_DSTBLEND_BITS;
+	return src == GLS_SRCBLEND_DST_ALPHA || src == GLS_SRCBLEND_ONE_MINUS_DST_ALPHA
+		|| src == GLS_SRCBLEND_ALPHA_SATURATE
+		|| dst == GLS_DSTBLEND_DST_ALPHA || dst == GLS_DSTBLEND_ONE_MINUS_DST_ALPHA;
+}
+
+/*
+==================
+RB_ClampDestinationAlpha
+
+OPENPR06: PREY drew into an 8-bit back buffer, whose alpha saturates at one.
+The float scene target does not saturate, so the depth fill's one plus the
+additive passes drawn over it piled the alpha behind the alarm hologram in
+Feeding Tower A up to about seven. A stage weighted by destination alpha then
+comes out that many times too bright: the hologram's static (`alarm_holo`,
+`blend gl_dst_alpha, gl_one`) drew as white bars instead of faint lines.
+Before such a stage, lower the alpha under the surface to at most one, as the
+8-bit buffer would have held it. min( a, 1 ) leaves an 8-bit target unchanged.
+==================
+*/
+static void RB_ClampDestinationAlpha( const srfTriangles_t *tri, int stageStateBits ) {
+	GL_State( GLS_SRCBLEND_ONE | GLS_DSTBLEND_ONE | GLS_COLORMASK | GLS_DEPTHMASK
+		| ( stageStateBits & ( GLS_DEPTHFUNC_ALWAYS | GLS_DEPTHFUNC_EQUAL | GLS_DEPTHFUNC_LESS ) ) );
+	GL_SelectTexture( 0 );
+	globalImages->whiteImage->Bind();
+	glColor4f( 1.0f, 1.0f, 1.0f, 1.0f );
+	// GL_MIN ignores the factors: alpha = min( 1, destination alpha )
+	glBlendEquationSeparate( GL_FUNC_ADD, GL_MIN );
+	RB_DrawElementsWithCounters( tri );
+	glBlendEquation( GL_FUNC_ADD );
+}
+
+/*
+==================
 RB_STD_T_RenderShaderPasses
 
 This is also called for the generated 2D rendering
@@ -12936,6 +12977,11 @@ void RB_STD_T_RenderShaderPasses( const drawSurf_t *surf ) {
 			RB_CaptureCurrentDepthImage(
 				backEnd.viewDef->viewport.x2 - backEnd.viewDef->viewport.x1 + 1,
 				backEnd.viewDef->viewport.y2 - backEnd.viewDef->viewport.y1 + 1 );
+		}
+
+		// the float scene target lets destination alpha pass one
+		if ( RB_StageReadsDestinationAlpha( pStage->drawStateBits ) ) {
+			RB_ClampDestinationAlpha( tri, pStage->drawStateBits );
 		}
 
 		// see if we are a new-style stage
