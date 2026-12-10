@@ -2068,7 +2068,8 @@ Game portraits, the save previews and the map shots.
   setting row or tab. The copy glows (`image-blend: glow`): its light is
   weighted by the texture's alpha, so a plate's faded end lights as faintly
   as it shows. A check box takes an outline in `prey.rail`, and a
-  bottom-bar action a hairline under it, which the pointer draws as well.
+  bottom-bar action a hairline under it, which the pointer draws as well
+  on the home bar's Updates, Credits and Mods.
   While the pointer leads, only the entry under it is lit.
 - The arrow keys and a controller step down the arc and wrap through the
   bottom bar; in a frame they step between its buttons and its bottom action.

@@ -595,10 +595,12 @@ def button(doc: Document, ident: str, key: str, box, *, action: str | None = Non
 
 
 def link(doc: Document, ident: str, key: str, box, *, action: str | None = None, event: str | None = None,
-         scale: float = 0.35, ty: float = 0.0, stock_scale: float | None = None, **more) -> dict:
+         scale: float = 0.35, ty: float = 0.0, stock_scale: float | None = None, hover_rim: bool = False,
+         **more) -> dict:
     """A display-face action on a bottom bar: prey.text.bottom, brightening to
-    prey.text.navHover under the pointer or focus, which also draw a hairline
-    in prey.rail under the label.
+    prey.text.navHover under the pointer or focus; focus also draws a hairline
+    in prey.rail under the label, and with `hover_rim` (the home bar's
+    Updates, Credits and Mods) the pointer draws it too.
     `stock_scale` is the stock button's textscale where `scale` is smaller:
     the label keeps the stock baseline (`label`)."""
     x, y, w, h = box
@@ -611,7 +613,7 @@ def link(doc: Document, ident: str, key: str, box, *, action: str | None = None,
     def lit(tint: list[float], rim_on: float) -> list:
         return [(f"{ident}-label", "color", colour(tint)), (f"{ident}-rim", "opacity", number(rim_on))]
     ids = doc.states(ident, {
-        "default": lit(TEXT_BOTTOM, 0), "hover": lit(TEXT_NAV_HOVER, 1), "focus": lit(TEXT_NAV_HOVER, 1),
+        "default": lit(TEXT_BOTTOM, 0), "hover": lit(TEXT_NAV_HOVER, 1 if hover_rim else 0), "focus": lit(TEXT_NAV_HOVER, 1),
         "pressed": lit(TEXT_HOVER, 0), "disabled": lit(rgb("#B3CCE6", 0.3), 0),
     }, enter=1, leave=1)
     return group(ident, absolute(x, y, w, h), [rim, *text_nodes],
@@ -1114,7 +1116,7 @@ def home_document(ident: str, in_game: bool) -> dict:
         navigation = {"up": nav_ids[-1], "down": nav_ids[0],
                       "left": link_ids[index - 1] if index else nav_ids[-1],
                       "right": link_ids[(index + 1) % len(links)]}
-        bottom_links.append(link(doc, name, key, box, event=event, navigation=navigation))
+        bottom_links.append(link(doc, name, key, box, event=event, navigation=navigation, hover_rim=True))
     if not in_game:
         # Resume Game shows while a save exists, as the stock entry does.
         entries[0]["properties"]["display"] = keyword("none")
