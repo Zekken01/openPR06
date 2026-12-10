@@ -202,9 +202,16 @@ All seven cases matched between OpenGL and Vulkan on 11 November 2026. The last 
 
 ## Known gaps
 
-- Glow stages differ between OpenGL and Vulkan (portal rings, lamps, Talon).
-  OpenGL's glow overlay follows retail since 20 November 2026 (a 256x256
-  image, taps weighted alpha squared, and the portal sky's glow stages
-  included; `levelshot-capture.md`); Vulkan's still blurs at full size.
-- With `r_skipPostProcess 1`, a sky drawn as the main view (camera inside the sky
-  scene) is brighter on OpenGL than on Vulkan for the same reason.
+- Vulkan's glow leaves out the portal sky's glow stages, so a sky seen through
+  skybox portals is brighter on OpenGL. OpenGL's glow pass draws the view's
+  skybox subview's glow stages first, as retail's full re-render does
+  (`levelshot-capture.md`); Vulkan's glow pass skips every portal-sky material
+  (`vk_GuiExecutor.cpp`). In `game/lotab` with `noclip` and
+  `setviewpos 552 -912 -500 90`, about a tenth of the view differs, with or
+  without `r_skipPostProcess 1`; with `r_skipGlowOverlay 1` the backends match.
+
+Since Vulkan's glow has used the 256x256 image (10 December 2026), the glow
+portal's ring matches between the backends, and so does a sky drawn as the
+main view (camera inside the sky scene: `lotab`, `noclip`,
+`setviewpos -6096 -2920 668 90`), with `r_skipPostProcess 1` too. Lamps and
+Talon were not checked again.
