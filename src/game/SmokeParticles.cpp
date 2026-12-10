@@ -362,30 +362,31 @@ idSmokeParticles::UpdateRenderEntity
 ================
 */
 bool idSmokeParticles::UpdateRenderEntity( renderEntity_s *renderEntity, const renderView_t *renderView ) {
-	// FIXME: re-use model surfaces
-	renderEntity->hModel->InitEmpty( smokeParticle_SnapshotName );
-
 	// this may be triggered by a model trace or other non-view related source,
 	// to which we should look like an empty model
 	if ( !renderView ) {
+		renderEntity->hModel->InitEmpty( smokeParticle_SnapshotName );
+		currentParticleTime = -1;	// the next view builds the particles again
 		return false;
 	}
 
 	// don't regenerate it if it is current
 	//HUMANHEAD rww - viewID 0 is used only for subviews such as portals, so don't check the time against them
-	if (g_forceSingleSmokeView.GetBool() || renderView->viewID != 0) {
-		if ( renderView->time == currentParticleTime && !renderView->forceUpdate ) {
-			return false;
-		}
-		currentParticleTime = renderView->time;
+	const bool trackViewTime = g_forceSingleSmokeView.GetBool() || renderView->viewID != 0;
+	if ( trackViewTime && renderView->time == currentParticleTime && !renderView->forceUpdate ) {
+		// openPR06: the model still holds the particles built for this time.
+		// PREY emptied it before this test, which drew nothing whenever a
+		// view came back with the same time. PREY drew one frame per game
+		// tic, so that never happened; openPR06 draws frames between tics
+		// (com_maxfps above 60), and every one of them hid the smoke.
+		return false;
 	}
+	// A subview builds the particles for its own eye; the next player view
+	// builds them again for the player's.
+	currentParticleTime = trackViewTime ? renderView->time : -1;
 
-	//HUMANHEAD rww
-	//for renderdemo hackery purposes this is moved down here. we need to not clear surfaces until we are about
-	//to actually render, so that they can be saved off.
-	//note: this causes terribleness with orphaned surfaces, need a proper workaround
-	//renderEntity->hModel->InitEmpty( smokeParticle_SnapshotName );
-	//HUMANHEAD END
+	// FIXME: re-use model surfaces
+	renderEntity->hModel->InitEmpty( smokeParticle_SnapshotName );
 
 	particleGen_t g;
 
