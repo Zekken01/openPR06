@@ -1058,6 +1058,7 @@ void idWindow::CommonInit() {
 	}
 
 	hideCursor = false;
+	desktopNonInteractive = NULL;
 
 	ops.clear();
 	numOps = 0;
@@ -1218,6 +1219,8 @@ void idWindow::CleanUp() {
 		Mem_Free( saveTemps );
 		saveTemps = NULL;
 	}
+	delete desktopNonInteractive;
+	desktopNonInteractive = NULL;
 	CommonInit();
 }
 
@@ -7488,6 +7491,47 @@ bool idWindow::ContainsStateVars() {
 idWindow::Interactive
 ================
 */
+/*
+================
+idWindow::DesktopNonInteractiveVar
+
+openPR06: PREY's GUIs lock a one-shot control by setting desktop::noninteractive
+once it has acted: guis/nodraw_script1.gui does so after its script runs unless
+gui_parm25 is 0, as do eighteen other retail GUIs, and a PowerOn event clears it
+again. PREY's windows carry a noninteractive window variable for it, and
+idUserInterfaceLocal::IsInteractive refuses input while the desktop's is set
+(PREY.exe 1.4, sub_5633D0). openQ4's windows have no such variable, so the set
+found nothing and the control stayed usable: the Roadhouse washroom's loose
+tile turned at every press.
+
+PREY writes the variable into each window's save record. openPR06 keeps the
+desktop's in the GUI's state instead, which every save already carries, so a
+lock survives a save and payloads written before it read unchanged. A desktop
+that parsed a noninteractive property (guis/roadhouse/jukeboxouter.gui) keeps
+it as the defined variable it always was; IsNonInteractive reads that too.
+================
+*/
+static const char *const WINDOW_DESKTOP_NONINTERACTIVE_KEY = "desktop_noninteractive";
+
+idWinVar *idWindow::DesktopNonInteractiveVar() {
+	if ( gui == NULL || gui->GetDesktop() != this ) {
+		return NULL;
+	}
+	if ( desktopNonInteractive == NULL ) {
+		desktopNonInteractive = new idWinBool();
+		desktopNonInteractive->SetGuiInfo( gui->GetStateDict(), WINDOW_DESKTOP_NONINTERACTIVE_KEY );
+	}
+	return desktopNonInteractive;
+}
+
+bool idWindow::IsNonInteractive() {
+	idWinVar *parsed = FindDefinedVarByNameNoCreate( "noninteractive" );
+	if ( parsed != NULL ) {
+		return atof( parsed->c_str() ) != 0.0;
+	}
+	return gui != NULL && gui->GetStateDict()->GetBool( WINDOW_DESKTOP_NONINTERACTIVE_KEY );
+}
+
 bool idWindow::Interactive() {
 	// Release-only controls are interactive too: retail Prey's shuttle console
 	// (guis/vehicles/shuttle1.gui) acts from onActionRelease and has no

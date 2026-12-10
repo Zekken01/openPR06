@@ -57,6 +57,10 @@ public:
 
 	bool Parse(idParser *src);
 	void Execute(idWindow *win) {
+		if ( desktopLock != NULL ) {
+			ExecuteDesktopLock( win );
+			return;
+		}
 		if (handler) {
 			handler(win, &parms);
 		}
@@ -81,6 +85,10 @@ protected:
 	idGuiScriptList *elseList;
 	idList<idGSWinVar> parms;
 	void (*handler) (idWindow *window, idList<idGSWinVar> *src);
+	// openPR06: the desktop lock a set of desktop::noninteractive names, found at
+	// fixup and never saved (GuiScript_DesktopNonInteractive)
+	idWinVar *desktopLock;
+	void ExecuteDesktopLock( idWindow *win );
 
 };
 

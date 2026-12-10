@@ -362,6 +362,9 @@ public:
 void Script_Set(idWindow *, idList<idGSWinVar> *) {}
 void Script_Inc(idWindow *, idList<idGSWinVar> *) {}  // openPR06: Prey "inc" command
 void Script_SetLightColor(idWindow *, idList<idGSWinVar> *) {}
+// openPR06: a set of desktop::noninteractive; no transition names it
+static idWinVar *GuiScript_DesktopNonInteractive(idWindow *, const char *) { return nullptr; }
+void idGuiScript::ExecuteDesktopLock(idWindow *) {}
 '''
 
 MAIN = r'''

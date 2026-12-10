@@ -1399,6 +1399,11 @@ const char *idUserInterfaceLocal::Comment() const {
 }
 
 bool idUserInterfaceLocal::IsInteractive() const {
+	// PREY.exe (sub_5633D0): a desktop locked by desktop::noninteractive takes
+	// no input (idWindow::DesktopNonInteractiveVar)
+	if ( desktop != NULL && desktop->IsNonInteractive() ) {
+		return false;
+	}
 	return interactive;
 }
 

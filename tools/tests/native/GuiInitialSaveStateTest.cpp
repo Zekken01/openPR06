@@ -47,6 +47,7 @@ struct idWindow {
     int measuredFont;
     const void* levelLoadDirectBackground;
     bool* saveTemps;
+    void* desktopNonInteractive;  // Window.h: the desktop's noninteractive lock
     static constexpr int SCRIPT_COUNT=3,SCREEN_ALIGN_X_MIDDLE=0,SCREEN_ALIGN_Y_MIDDLE=0;
     void* scripts[SCRIPT_COUNT];
     std::string backGroundName,name="Desktop";

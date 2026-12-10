@@ -747,6 +747,7 @@ idGuiScript::idGuiScript() {
 	elseList = NULL;
 	conditionReg = -1;
 	handler = NULL;
+	desktopLock = NULL;
 	parms.SetGranularity( 2 );
 }
 
@@ -980,6 +981,58 @@ void idGuiScriptList::Execute(idWindow *win) {
 
 /*
 =========================
+GuiScript_DesktopNonInteractive
+
+openPR06: a set of desktop::noninteractive (or of noninteractive from the
+desktop itself) names the variable PREY's windows have for locking a GUI;
+it resolves to the desktop's lock (idWindow::DesktopNonInteractiveVar).
+The script keeps the target it parsed as its own parameter: a GUI script's
+saved record carries the parameters it owns, so replacing that one would
+move every field after it in a save written before this fix. The lock is
+held beside the parameters instead, is not saved, and Execute sets it.
+=========================
+*/
+static idWinVar *GuiScript_DesktopNonInteractive( idWindow *win, const char *target ) {
+	idUserInterfaceLocal *gui = win != NULL ? win->GetGui() : NULL;
+	idWindow *desktop = gui != NULL ? gui->GetDesktop() : NULL;
+	if ( desktop == NULL || target == NULL ) {
+		return NULL;
+	}
+	const char *separator = strstr( target, "::" );
+	if ( separator != NULL ) {
+		const idStr windowName( target, 0, static_cast<int>( separator - target ) );
+		if ( idStr::Icmp( windowName, desktop->GetName() ) != 0 ) {
+			return NULL;
+		}
+		target = separator + 2;
+	} else if ( win != desktop ) {
+		return NULL;
+	}
+	if ( idStr::Icmp( target, "noninteractive" ) != 0 ) {
+		return NULL;
+	}
+	return desktop->DesktopNonInteractiveVar();
+}
+
+/*
+=========================
+idGuiScript::ExecuteDesktopLock
+=========================
+*/
+void idGuiScript::ExecuteDesktopLock( idWindow *win ) {
+	if ( parms.Num() < 2 || parms[1].var == NULL ) {
+		return;
+	}
+	desktopLock->Set( parms[1].var->c_str() );
+	if ( gui_debugScript.GetInteger() > 2 ) {
+		common->Printf( "GUI: set desktop::noninteractive = %s (caller=%s gui=%s)\n",
+			parms[1].var->c_str(), win ? win->GetName() : "<null>",
+			win && win->GetGui() ? win->GetGui()->GetSourceFile() : "<null>" );
+	}
+}
+
+/*
+=========================
 idGuiScriptList::FixupParms
 =========================
 */
@@ -998,6 +1051,9 @@ void idGuiScript::FixupParms(idWindow *win) {
 			return;
 		}
 		idWinVar *dest = win->GetWinVarByName(*str, true);
+		if ( dest == NULL && handler == &Script_Set ) {
+			desktopLock = GuiScript_DesktopNonInteractive( win, str->c_str() );
+		}
 		if (dest) {
 			delete parms[0].var;
 			parms[0].var = dest;
