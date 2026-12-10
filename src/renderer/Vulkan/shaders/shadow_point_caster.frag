@@ -46,6 +46,17 @@ float StableAlphaHashThreshold(vec3 hashCoord, float worldPhase) {
         + worldPhase));
 }
 
+// How far the hashed threshold reaches: the alpha map's mip level, from 0
+// at native or magnified size to 1 once a sample spans two texels across.
+// Hashed coverage estimates what share of a minified footprint passes the
+// material's alpha test. Where one sample is one texel there is nothing to
+// estimate and the material's own test is exact, so the hash fades out: an
+// authored gradient (the Roadhouse dissolve ramp behind alphaTest 0) is not a
+// coverage fraction, and hashing it there cut holes in a solid caster.
+float AlphaHashReach(vec2 texCoord) {
+    return clamp(textureQueryLod(alphaMap, texCoord).x, 0.0, 1.0);
+}
+
 float AlphaCoverage(float alpha) {
     float alphaRef = clamp(pc.params.y, 0.0, 0.9999);
     float scaledAlpha = clamp(alpha, 0.0, 1.0);
@@ -62,13 +73,14 @@ void main() {
     float depthSlope = max(abs(dFdx(rawDepth)), abs(dFdy(rawDepth)));
     if (pc.params.x != 0.0) {
         float alpha = texture(alphaMap, vAlphaTexCoord).a * pc.params.z;
+        float hashReach = AlphaHashReach(vAlphaTexCoord);
         if (pc.params.w > 0.5 && pc.params.x > 0.5
                 && pc.params.x < 1.5) {
             float coverage = AlphaCoverage(alpha);
             float threshold = pc.params.w > 1.5
                 ? StableAlphaHashThreshold(vAlphaHashCoord, fract(pc.params.w))
                 : AlphaHashThreshold(gl_FragCoord.xy);
-            if (coverage <= 0.0 || coverage <= threshold) {
+            if (coverage <= 0.0 || coverage <= threshold * hashReach) {
                 discard;
             }
         } else {

@@ -8,6 +8,7 @@ uniform float uAlphaScale;
 uniform float uAlphaTestEnabled;
 uniform float uAlphaHashEnabled;
 uniform float uAlphaHashStable;
+uniform vec2 uAlphaMapSize;	// the alpha map's size when it has mips, else zero
 uniform float uPointShadowDepthMode;
 uniform vec2 uShadowCasterDepthOffset;
 
@@ -34,6 +35,25 @@ float StableAlphaHashThreshold( vec3 hashCoord ) {
 	return fract( 52.9829189 * fract( texel.x * 0.06711056 + texel.y * 0.00583715 + texel.z * 0.01327111 ) );
 }
 
+// How far the hashed threshold reaches: the alpha map's mip level, from 0
+// at native or magnified size to 1 once a sample spans two texels across.
+// Hashed coverage estimates what share of a minified footprint passes the
+// material's alpha test. Where one sample is one texel there is nothing to
+// estimate and the material's own test is exact, so the hash fades out: an
+// authored gradient (the Roadhouse dissolve ramp behind alphaTest 0) is not a
+// coverage fraction, and hashing it there cut holes in a solid caster. GLSL
+// 1.10 has no textureQueryLod, so the level comes from the texture
+// coordinate's derivatives and uAlphaMapSize, zero for a map without mips.
+float AlphaHashReach( vec2 texCoord ) {
+	vec2 dx = dFdx( texCoord ) * uAlphaMapSize;
+	vec2 dy = dFdy( texCoord ) * uAlphaMapSize;
+	float footprint = max( dot( dx, dx ), dot( dy, dy ) );
+	if ( footprint <= 1.0 ) {
+		return 0.0;
+	}
+	return clamp( 0.5 * log2( footprint ), 0.0, 1.0 );
+}
+
 float AlphaCoverage( float alpha ) {
 	float alphaRef = clamp( uAlphaRef, 0.0, 0.9999 );
 	float scaledAlpha = clamp( alpha, 0.0, 1.0 );
@@ -53,10 +73,11 @@ bool AlphaTestPass( float alpha ) {
 void main() {
 	if ( uAlphaTestEnabled > 0.5 ) {
 		float alpha = texture2D( uAlphaMap, vAlphaTexCoord ).a * uAlphaScale;
+		float hashReach = AlphaHashReach( vAlphaTexCoord );
 		if ( uAlphaHashEnabled > 0.5 && uAlphaTestMode > 0.5 ) {
 			float coverage = AlphaCoverage( alpha );
 			float threshold = ( uAlphaHashStable > 0.5 ) ? StableAlphaHashThreshold( vAlphaHashCoord ) : AlphaHashThreshold( gl_FragCoord.xy );
-			if ( coverage <= 0.0 || coverage <= threshold ) {
+			if ( coverage <= 0.0 || coverage <= threshold * hashReach ) {
 				discard;
 			}
 		} else if ( !AlphaTestPass( alpha ) ) {

@@ -1987,6 +1987,7 @@ typedef struct {
 	GLint			alphaScale;
 	GLint			alphaHashEnabled;
 	GLint			alphaHashStable;
+	GLint			alphaMapSize;
 	GLint			modelMatrixRow0;
 	GLint			modelMatrixRow1;
 	GLint			modelMatrixRow2;
@@ -2145,6 +2146,7 @@ typedef struct {
 	GLint			alphaTestEnabled;
 	GLint			alphaHashEnabled;
 	GLint			alphaHashStable;
+	GLint			alphaMapSize;
 	GLint			pointShadowDepthMode;
 	GLint			casterDepthOffset;
 	GLint			alphaMap;
@@ -5935,6 +5937,7 @@ static const char *programBaseName = "glprogs/shadow_proj_caster";
 	g_shadowMapCasterProgram.alphaScale = glGetUniformLocationARB( programObject, "uAlphaScale" );
 	g_shadowMapCasterProgram.alphaHashEnabled = glGetUniformLocationARB( programObject, "uAlphaHashEnabled" );
 	g_shadowMapCasterProgram.alphaHashStable = glGetUniformLocationARB( programObject, "uAlphaHashStable" );
+	g_shadowMapCasterProgram.alphaMapSize = glGetUniformLocationARB( programObject, "uAlphaMapSize" );
 	g_shadowMapCasterProgram.modelMatrixRow0 = glGetUniformLocationARB( programObject, "uModelMatrixRow0" );
 	g_shadowMapCasterProgram.modelMatrixRow1 = glGetUniformLocationARB( programObject, "uModelMatrixRow1" );
 	g_shadowMapCasterProgram.modelMatrixRow2 = glGetUniformLocationARB( programObject, "uModelMatrixRow2" );
@@ -6415,6 +6418,7 @@ static const char *programBaseName = "glprogs/shadow_point_caster";
 	g_pointShadowCasterProgram.alphaTestEnabled = glGetUniformLocationARB( programObject, "uAlphaTestEnabled" );
 	g_pointShadowCasterProgram.alphaHashEnabled = glGetUniformLocationARB( programObject, "uAlphaHashEnabled" );
 	g_pointShadowCasterProgram.alphaHashStable = glGetUniformLocationARB( programObject, "uAlphaHashStable" );
+	g_pointShadowCasterProgram.alphaMapSize = glGetUniformLocationARB( programObject, "uAlphaMapSize" );
 	g_pointShadowCasterProgram.pointShadowDepthMode = glGetUniformLocationARB( programObject, "uPointShadowDepthMode" );
 	g_pointShadowCasterProgram.casterDepthOffset = glGetUniformLocationARB( programObject, "uShadowCasterDepthOffset" );
 	g_pointShadowCasterProgram.depthCompareMode = depthCompareMode;
@@ -8128,6 +8132,25 @@ static void RB_TranslucentShadowMapSetCoverageTexCoordMatrix( const float *regs,
 	RB_ShadowMapSetTexCoordUniforms( g_translucentShadowCasterProgram.coverageTexCoordS, g_translucentShadowCasterProgram.coverageTexCoordT, regs, texture );
 }
 
+// The stage image's base size for a caster's uAlphaMapSize when the image
+// has mips, else zero. The caster derives the sample's mip level from it and
+// lets the hashed threshold reach only minified texels (AlphaHashReach in
+// shadow_proj_caster.fs and shadow_point_caster.fs). A video frame or a
+// render target has no mips.
+static void RB_ShadowMapSetAlphaMapSize( const GLint location, const textureStage_t *texture ) {
+	if ( location < 0 ) {
+		return;
+	}
+	float width = 0.0f;
+	float height = 0.0f;
+	const idImage *image = texture != NULL && texture->cinematic == NULL && texture->dynamic == DI_STATIC ? texture->image : NULL;
+	if ( image != NULL && image->GetFilter() == TF_DEFAULT && image->GetOpts().numLevels != 1 ) {
+		width = static_cast<float>( image->GetUploadWidth() );
+		height = static_cast<float>( image->GetUploadHeight() );
+	}
+	glUniform2fARB( location, width, height );
+}
+
 static void RB_ShadowMapDrawPerforatedCasterProgram( const drawSurf_t *surf, const srfTriangles_t *casterGeo, idDrawVert *ac, const int cascadeIndex, const bool useHashedAlpha ) {
 	const idMaterial *shader = surf->material;
 	const float *regs = surf->shaderRegisters;
@@ -8174,6 +8197,7 @@ static void RB_ShadowMapDrawPerforatedCasterProgram( const drawSurf_t *surf, con
 			glUniform1fARB( g_shadowMapCasterProgram.alphaScale, alphaScale );
 		}
 		RB_ShadowMapSetAlphaTexCoordMatrix( regs, &pStage->texture );
+		RB_ShadowMapSetAlphaMapSize( g_shadowMapCasterProgram.alphaMapSize, &pStage->texture );
 		RB_BindVariableStageImage( &pStage->texture, regs );
 		RB_DrawElementsWithCounters( casterGeo );
 	}
@@ -8608,6 +8632,7 @@ static bool RB_PointShadowMapPrepareAlphaTestStage( const shaderStage_t *pStage,
 	if ( g_pointShadowCasterProgram.alphaHashStable >= 0 ) {
 		glUniform1fARB( g_pointShadowCasterProgram.alphaHashStable, r_shadowMapStableAlphaHash.GetBool() ? 1.0f : 0.0f );
 	}
+	RB_ShadowMapSetAlphaMapSize( g_pointShadowCasterProgram.alphaMapSize, &pStage->texture );
 
 	RB_BindVariableStageImage( &pStage->texture, regs );
 	return true;

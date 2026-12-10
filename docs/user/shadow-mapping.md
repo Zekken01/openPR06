@@ -171,7 +171,7 @@ vid_restart
 | `r_shadowMapPointLights` | `1` | `0..1` | Shadow-maps point lights when `r_useShadowMap 1` is enabled. Point lights are the dominant light class in PREY (2006) content, so disabling this makes shadow mapping nearly a no-op; set `0` to fall back to stencil shadows for point lights only. |
 | `r_shadowMapProgramReceivers` | `1` | `0..1` | OpenGL. Shadows surfaces drawn by PREY's own per-light shader programs (skin, cloth, hair, parallax, masked) from the light's shadow map through a destination-alpha visibility pass. `0` shadows them with the light's stencil volumes, as before. |
 | `r_shadowMapPointSize` | `512` | `128..2048` | Point-light cube face resolution, separate from `r_shadowMapSize`: each cached point light stores six faces of depth (and of colour as well on OpenGL when something samples it, see `r_shadowMapPointDepthOnly`), so cube resolution dominates shadow VRAM. |
-| `r_shadowMapHashedAlpha` | `1` | `0..1` | Uses hashed alpha testing for perforated/alpha-tested casters when supported. |
+| `r_shadowMapHashedAlpha` | `1` | `0..1` | Uses hashed alpha testing for perforated/alpha-tested casters when supported. The hash applies where the shadow map shrinks the caster's alpha texture; at native or magnified size the material's own alpha test decides. |
 | `r_shadowMapStableAlphaHash` | `1` | `0..1` | Seeds hashed alpha from world-space caster coordinates to reduce atlas/camera-space dither drift. |
 | `r_shadowMapProjectionPad` | `0.15` | `0..1` | Padding around projected-light shadow coverage. |
 | `r_shadowMapPointFarScale` | `1.25` | `1..4` | Padding multiplier for point-light shadow range. |
@@ -250,6 +250,7 @@ Hashed alpha notes:
 - Usually gives more stable distant foliage/fence shadows than hard binary alpha test.
 - Can look slightly noisy on some surfaces.
 - If you prefer harder but cleaner cutout edges, set `r_shadowMapHashedAlpha 0`.
+- Hashed alpha estimates how much of a shrunken alpha texture's footprint passes the material's alpha test. Where one shadow-map sample covers one texel or less, there is nothing to estimate, so the material's exact test runs instead. An alpha channel that is a gradient rather than a mask, like the Roadhouse dissolve ramp, therefore no longer breaks into square holes up close.
 
 ### Blended / Translucent Materials
 
