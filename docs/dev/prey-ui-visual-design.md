@@ -1274,6 +1274,16 @@ cursor (`guis/assets/guicursor_*.tga`). Roadhouse cabinets ask for the
 not in the data; retail `PREY.exe` 1.4 loads them as arrow 0, hand 1 and menu
 2, as Doom 3 does.
 
+Each event a GUI's desktop handles picks the cursor for its background by the
+kind of GUI: the menu cursor on a menu GUI (`menugui 1`) and the arrow on any
+other, an in-world screen included (`PREY.exe` 1.4 at `0x577DEA`). A window
+under the pointer then sets its own (`RouteMouseCoords`): the hand for a
+window with an `onAction` or `onActionRelease` script, which can also take
+focus (`SetupFromState`, `0x566F26`), and otherwise the cursor its `cursor`
+key names, the arrow by default. The session sends the open menu an empty
+event every frame (`idSessionLocal::GuiFrameEvents`, `0x4652A0`), so a menu
+is back on the menu cursor before each frame is drawn and never shows the hand.
+
 All three are 32-texel art. Retail draws the pointer's box at 16 units of the
 640x480 canvas on a menu GUI (`menugui 1`) and at 32 on a world GUI, half
 Doom 3's 32 and 64 (`idUserInterfaceLocal::DrawCursor` in `PREY.exe` 1.4). The

@@ -2094,7 +2094,10 @@ const char *idWindow::HandleEvent(const sysEvent_t *event, bool *updateVisuals) 
 		}
 		RunTimeEvents(gui->GetTime());
 		CalcRects(0,0);
-		dc->SetCursor( idDeviceContext::CURSOR_MENU );
+		// As PREY.exe 1.4 does (0x577DEA): a menu GUI's background shows the menu
+		// cursor, any other GUI's the arrow. A window under the pointer then
+		// sets its own (RouteMouseCoords).
+		dc->SetCursor( ( flags & WIN_MENUGUI ) ? idDeviceContext::CURSOR_MENU : idDeviceContext::CURSOR_ARROW );
 
 		if ( controllerEvent && event->evValue2 && !gui->ControllerNavigation() && !GetCaptureChild() ) {
 			ClearMouseHover();
@@ -3309,7 +3312,11 @@ void idWindow::SetupFromState() {
 	}
 	
 	CalcClientRect(0,0);
-	if ( scripts[ ON_ACTION ] ) {
+	// PREY.exe 1.4 (0x566F26) gives the hand, and focus, to a window that acts on a
+	// release as well as one that acts on a press: the stock message box's,
+	// the multiplayer menu's and the shuttle console's buttons have only
+	// onActionRelease.
+	if ( scripts[ ON_ACTION ] || scripts[ ON_ACTIONRELEASE ] ) {
 		cursor = idDeviceContext::CURSOR_HAND;
 		flags |= WIN_CANFOCUS;
 	}
