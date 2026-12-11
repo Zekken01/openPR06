@@ -2968,6 +2968,11 @@ static bool RB_ShadowMapDepthClampAvailable( void ) {
 	return g_shadowMapDepthClampAvailable;
 }
 
+// RB_STD_DrawShaderPasses clamps a mirror or portal view's material stages
+bool RB_DepthClampAvailable( void ) {
+	return RB_ShadowMapDepthClampAvailable();
+}
+
 static bool RB_TranslucentShadowMomentsRequested( void ) {
 	return r_shadowMapTranslucentMoments.GetBool();
 }

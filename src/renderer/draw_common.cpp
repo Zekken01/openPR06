@@ -13505,6 +13505,19 @@ int RB_STD_DrawShaderPasses( drawSurf_t **drawSurfs, int numDrawSurfs, rbShaderP
 	// suppress the full pass and make most of the world miss baked lighting.
 	const bool drawInlineLightGrid = false;
 
+	// Retail clips a mirror or portal view only in its depth fill, with the
+	// alpha-notch texgen; these passes bind nothing to that unit, so they are
+	// not clipped. The oblique near plane (R_SetupObliqueNearPlane) clips every
+	// pass, and a translucent surface on the plane, such as a particle in the
+	// slot a portal moves through, was cut into hard-edged pieces. Depth clamp
+	// gives what lies on the camera side the nearest depth instead; an opaque
+	// stage tests EQUAL against the clipped depth fill and still draws nothing.
+	const bool clampObliqueDepth = backEnd.viewDef != NULL && backEnd.viewDef->obliqueNearPlane
+		&& RB_DepthClampAvailable();
+	if ( clampObliqueDepth ) {
+		glEnable( GL_DEPTH_CLAMP_NV );
+	}
+
 	// we don't use RB_RenderDrawSurfListWithFunction()
 	// because we want to defer the matrix load because many
 	// surfaces won't draw any ambient passes
@@ -13553,6 +13566,10 @@ int RB_STD_DrawShaderPasses( drawSurf_t **drawSurfs, int numDrawSurfs, rbShaderP
 			rbLightGridInlineSubmittedThisView = true;
 			backEnd.currentRenderCopied = false;
 		}
+	}
+
+	if ( clampObliqueDepth ) {
+		glDisable( GL_DEPTH_CLAMP_NV );
 	}
 
 	GL_Cull( CT_FRONT_SIDED );

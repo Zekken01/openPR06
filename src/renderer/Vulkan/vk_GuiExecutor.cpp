@@ -244,6 +244,10 @@ typedef struct vkPipelineTarget_s {
 	VkFormat			depthFormat;
 	VkFormat			stencilFormat;
 	VkSampleCountFlagBits samples;
+	// a mirror or portal view's material stages, which retail left unclipped
+	// (VK_Exec_DrawAmbientStages): depth clamp keeps what lies on the camera
+	// side of the oblique near plane instead of clipping it
+	bool				depthClamp;
 } vkPipelineTarget_t;
 
 typedef struct vkGuiPipeline_s {
@@ -575,6 +579,7 @@ typedef struct vkGuiExecutor_s {
 	// multisampled targets
 	bool				alphaToCoverageSurface;
 	bool				glowViewOnly;		// VK_Exec_DrawGlowOverlay: draw glowStage stages only
+	bool				stageDepthClamp;	// VK_Exec_DrawAmbientStages in an oblique view: pipelines clamp depth
 	vkGuiPipeline_t		screenPipelines[ VK_MAX_SCREEN_PIPELINES ];
 	int					numScreenPipelines;
 	vkCubePipeline_t	cubePipelines[ VK_MAX_CUBE_PIPELINES ];
@@ -983,6 +988,7 @@ static vkPipelineTarget_t VK_Exec_CurrentPipelineTarget( void ) {
 	if ( vkExec.frameOpen ) {
 		vkPipelineTarget_t target = vkExec.activePipelineTarget;
 		target.hdrAccumulation = VK_HDRScene_Accumulating();
+		target.depthClamp = vkExec.stageDepthClamp;
 		return target;
 	}
 	return VK_Exec_SwapchainPipelineTarget();
@@ -995,7 +1001,8 @@ static bool VK_Exec_PipelineTargetsMatch( const vkPipelineTarget_t &a, const vkP
 			&& memcmp( a.colorFormats, b.colorFormats, a.colorCount * sizeof( VkFormat ) ) == 0
 			&& a.depthFormat == b.depthFormat
 			&& a.stencilFormat == b.stencilFormat
-			&& a.samples == b.samples;
+			&& a.samples == b.samples
+			&& a.depthClamp == b.depthClamp;
 }
 
 /*
@@ -2126,7 +2133,7 @@ static VkPipeline VK_Exec_CreatePipeline( VkShaderModule vertModule, VkShaderMod
 	raster.cullMode = VK_CULL_MODE_NONE;	// 2D
 	raster.frontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE;
 	raster.lineWidth = 1.0f;
-	raster.depthClampEnable = enableDepthClamp ? VK_TRUE : VK_FALSE;
+	raster.depthClampEnable = ( enableDepthClamp || target.depthClamp ) ? VK_TRUE : VK_FALSE;
 
 	VkPipelineMultisampleStateCreateInfo multisample;
 	memset( &multisample, 0, sizeof( multisample ) );
@@ -15614,7 +15621,34 @@ static const idCinematic *	vkGuiLastCinematic = NULL;
 static int					vkGuiLastCinematicSerial = 0;
 static unsigned long long	vkGuiLastCinematicStorageGeneration = 0;
 
+static void VK_Exec_DrawAmbientStagesClamped( const viewDef_t *viewDef, const drawSurf_t *drawSurf,
+		const srfTriangles_t *tri, const float mvp[ 16 ], bool worldDepthState );
+
+/*
+====================
+VK_Exec_DrawAmbientStages
+
+Retail clips a mirror or portal view only in its depth fill (the alpha-notch
+texgen of RB_STD_FillDepthBuffer); RB_STD_DrawShaderPasses binds nothing to
+that unit, so its material stages are not clipped. An oblique near plane
+(R_SetupObliqueNearPlane) clips every pass instead, and a translucent
+surface on the plane, such as a particle in the slot a portal moves through,
+was cut into hard-edged pieces. The stages of such a view draw with depth
+clamp, as RB_STD_DrawShaderPasses does on OpenGL: what lies on the camera side
+of the plane gets the nearest depth instead of being clipped. An opaque stage
+tests EQUAL against a depth fill that stayed clipped, so it still draws
+nothing there.
+====================
+*/
 static void VK_Exec_DrawAmbientStages( const viewDef_t *viewDef, const drawSurf_t *drawSurf,
+		const srfTriangles_t *tri, const float mvp[ 16 ], bool worldDepthState ) {
+	const bool previousClamp = vkExec.stageDepthClamp;
+	vkExec.stageDepthClamp = viewDef != NULL && viewDef->obliqueNearPlane && vkCtx.depthClampSupported;
+	VK_Exec_DrawAmbientStagesClamped( viewDef, drawSurf, tri, mvp, worldDepthState );
+	vkExec.stageDepthClamp = previousClamp;
+}
+
+static void VK_Exec_DrawAmbientStagesClamped( const viewDef_t *viewDef, const drawSurf_t *drawSurf,
 		const srfTriangles_t *tri, const float mvp[ 16 ], bool worldDepthState ) {
 	VkCommandBuffer cmd = vkExec.cmd;
 	const idMaterial *shader = drawSurf->material;

@@ -1845,6 +1845,7 @@ void R_ShadowMapReceiverScanPrintInfo( const bool reset );
 void R_ShadowMapAssignAtlasTiles( viewDef_t *viewDef );
 // backend-published: shadow-map resources were successfully prepared this video generation (draw_arb2.cpp)
 bool RB_ShadowMapResourcesKnownGood( bool pointLight );
+bool RB_DepthClampAvailable( void );
 // Whether every point pass of the next view is sure of a cube to render into.
 // False on a back end whose cube pool is bounded and nearly full: the front
 // end then keeps point lights' stencil volumes (R_ShadowMapLightWillUseShadowMaps).

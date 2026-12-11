@@ -91,7 +91,7 @@ portal crossed.
 Doom 3 clipped only its depth fill, with an alpha-tested texgen that no
 programmable pass honours. `R_SetupObliqueNearPlane` (`tr_main.cpp`) makes the
 plane the projection's near plane instead (an oblique frustum, after Lengyel).
-That clips every pass of both backends with no shader change. Three things
+That clips every pass of both backends with no shader change. Four things
 follow from it:
 
 - **Depth is no longer a function of eye z alone.** `viewDef->obliqueNearPlane`
@@ -103,6 +103,17 @@ follow from it:
 - **A camera on the visible side keeps the ordinary projection.** Retail's gate
   admits a viewer up to 16 units behind a portal, which puts its camera in
   front of the exit plane.
+- **Material stages draw with depth clamp.** Retail binds the notch only in
+  `RB_STD_FillDepthBuffer`; `RB_STD_DrawShaderPasses` binds nothing to that
+  unit, so ambient, decal, particle and translucent stages were never clipped
+  (the 1.4 Mac build). Under the oblique plane a particle on it was cut into
+  hard-edged pieces: the energy cores in the Thin Thing's slot in `game/salvage`
+  showed as torn shards in the office portal. `RB_STD_DrawShaderPasses` enables
+  `GL_DEPTH_CLAMP`, and Vulkan's `VK_Exec_DrawAmbientStages` picks pipelines
+  with `depthClampEnable` (a bit of `vkPipelineTarget_t`). What lies on the
+  camera side of the plane then gets the nearest depth instead of being cut,
+  and draws over the view as it did in retail. An opaque stage tests `EQUAL`
+  against a depth fill that stayed clipped, so it still draws nothing there.
 
 `r_skipSubviewClip 1` (cheat) draws both views unclipped, for comparisons.
 Unclipped, the glow portal in `game/shuttlea` showed a body standing behind its
