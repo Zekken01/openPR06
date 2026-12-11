@@ -2323,6 +2323,13 @@ bool idRenderWorldLocal::Trace( modelTrace_t &trace, const idVec3 &start, const 
 					continue;
 				}
 
+				// retail PREY.exe traces through translucent surfaces, so a
+				// corona's visibility trace sees through glass, cloud layers and
+				// the corona's own quad
+				if ( surf->shader != NULL && surf->shader->Coverage() == MC_TRANSLUCENT ) {
+					continue;
+				}
+
 #if 1 /* _D3XP addition. could use a cleaner approach */
 				if ( skipPlayer ) {
 					const char *name = shader->GetName();

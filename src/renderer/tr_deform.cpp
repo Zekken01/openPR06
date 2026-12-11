@@ -274,14 +274,24 @@ static void R_AutospriteDeform( drawSurf_t *surf ) {
 =====================
 R_CoronaDeform
 
-Prey coronas are authored as quads and billboarded using a material-driven
-scale. The center is nudged toward the viewer to avoid shallow-angle z-fighting.
+Prey's coronas, as retail PREY.exe draws them (R_CoronaDeform in the 1.4 Mac
+build). The surface draws only when a world trace from the eye to its centre
+is clear; otherwise it keeps its authored quads. Each quad becomes a
+view-facing square 10 units from the eye, toward the quad's centre, with a
+half-size of twice the deform register, so a corona keeps the same size on
+screen at any distance. An occluded or off-screen sun no longer leaves a
+glare, and a large authored quad no longer grows into a billboard that covers
+the screen.
 =====================
 */
 static void R_CoronaDeform( drawSurf_t *surf ) {
 	const srfTriangles_t *tri = surf->geo;
-	if ( ( tri->numVerts & 3 ) != 0 || tri->numIndexes != ( tri->numVerts >> 2 ) * 6 ) {
-		common->Warning( "R_CoronaDeform: material '%s' has invalid quad geometry", surf->material->GetName() );
+	if ( ( tri->numVerts & 3 ) != 0 ) {
+		common->Warning( "R_CoronaDeform: corona had odd vertex count" );
+		return;
+	}
+	if ( tri->numIndexes != ( tri->numVerts >> 2 ) * 6 ) {
+		common->Warning( "R_CoronaDeform: corona had odd index count" );
 		return;
 	}
 
@@ -295,31 +305,46 @@ static void R_CoronaDeform( drawSurf_t *surf ) {
 		leftDir = -leftDir;
 	}
 
+	// retail traces from the eye to the centre of the whole surface (radius 1,
+	// static world only) and leaves an occluded corona undeformed
+	idVec3 localCenter = vec3_origin;
+	for ( int i = 0; i < tri->numVerts; i++ ) {
+		localCenter += R_DeformQuadVertexPosition( tri, i );
+	}
+	if ( tri->numVerts > 0 ) {
+		localCenter *= 1.0f / tri->numVerts;
+	}
+	idVec3 globalCenter;
+	R_LocalPointToGlobal( surf->space->modelMatrix, localCenter, globalCenter );
+	if ( tr.viewDef->renderWorld != NULL ) {
+		modelTrace_t trace;
+		memset( &trace, 0, sizeof( trace ) );
+		tr.viewDef->renderWorld->Trace( trace, tr.viewDef->renderView.vieworg, globalCenter, 1.0f, true, false );
+		if ( trace.fraction < 1.0f ) {
+			return;
+		}
+	}
+
 	srfTriangles_t *newTri = static_cast<srfTriangles_t *>( R_ClearedFrameAlloc( sizeof( *newTri ) ) );
 	newTri->numVerts = tri->numVerts;
 	newTri->numIndexes = tri->numIndexes;
 	newTri->indexes = static_cast<glIndex_t *>( R_FrameAlloc( newTri->numIndexes * sizeof( newTri->indexes[0] ) ) );
 	idDrawVert *verts = static_cast<idDrawVert *>( _alloca16( newTri->numVerts * sizeof( idDrawVert ) ) );
-	const float scale = 2.0f * surf->shaderRegisters[ surf->material->GetDeformRegister( 0 ) ];
+	const float size = 2.0f * surf->shaderRegisters[ surf->material->GetDeformRegister( 0 ) ];
+	const idVec3 left = leftDir * size;
+	const idVec3 up = upDir * size;
 
 	for ( int i = 0; i < tri->numVerts; i += 4 ) {
-		idVec3 positions[4];
+		idVec3 center = vec3_origin;
 		for ( int j = 0; j < 4; ++j ) {
-			positions[j] = R_DeformQuadVertexPosition( tri, i + j );
+			center += R_DeformQuadVertexPosition( tri, i + j );
 			verts[i + j] = tri->verts[i + j];
+			verts[i + j].SetColor( 0xffffffff );
 		}
-		idVec3 center = ( positions[0] + positions[1] + positions[2] + positions[3] ) * 0.25f;
-		float radius = ( positions[0] - center ).Length() * scale;
-		if ( radius <= 0.0f ) {
-			radius = 1.0f;
-		}
-		idVec3 toEye = localViewer - center;
-		const float eyeDistance = toEye.Normalize();
-		if ( eyeDistance > 0.0f ) {
-			center += toEye * Min( radius, eyeDistance );
-		}
-		const idVec3 left = leftDir * radius;
-		const idVec3 up = upDir * radius;
+		center *= 0.25f;
+		idVec3 toCenter = center - localViewer;
+		toCenter.Normalize();
+		center = localViewer + toCenter * 10.0f;
 		verts[i + 0].xyz = center + left + up;
 		verts[i + 1].xyz = center - left + up;
 		verts[i + 2].xyz = center - left - up;
