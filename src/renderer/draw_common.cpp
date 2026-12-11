@@ -13766,6 +13766,69 @@ static const viewDef_t *RB_GlowSkyboxSubview( const viewDef_t *viewDef ) {
 	return sky;
 }
 
+// The index'th direct portal or mirror view drawn over the view, if it belongs
+// to this view and draws into its viewport.
+static const viewDef_t *RB_GlowDirectSubview( const viewDef_t *viewDef, int index ) {
+	const viewDef_t *sub = viewDef->directSubviews[ index ];
+	if ( sub == NULL || sub->superView != viewDef || sub->drawSurfs == NULL || sub->numDrawSurfs <= 0
+			|| !sub->viewport.Equals( viewDef->viewport ) ) {
+		return NULL;
+	}
+	return sub;
+}
+
+// Subview levels the glow view follows: a sky seen through a portal is two.
+static const int GLOW_SUBVIEW_DEPTH = 4;
+
+// The view's skybox subview, then its direct subviews: child 0 is the sky.
+static const viewDef_t *RB_GlowChildView( const viewDef_t *viewDef, int child ) {
+	return child == 0 ? RB_GlowSkyboxSubview( viewDef ) : RB_GlowDirectSubview( viewDef, child - 1 );
+}
+
+// Whether a subview drawn under the view in its glow view has glow stages.
+static bool RB_GlowSubviewsHaveGlowStages( const viewDef_t *viewDef, int depth ) {
+	if ( depth >= GLOW_SUBVIEW_DEPTH ) {
+		return false;
+	}
+	for ( int child = 0; child <= viewDef->numDirectSubviews; child++ ) {
+		const viewDef_t *sub = RB_GlowChildView( viewDef, child );
+		if ( sub != NULL && ( RB_GlowViewHasGlowStages( sub ) || RB_GlowSubviewsHaveGlowStages( sub, depth + 1 ) ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+// Draws the glow of the view's subviews, each inside its own scissor, deepest
+// first: a subview's depth fill paints its own surfaces black and keeps the
+// colour behind its subview surfaces, then its glow stages draw.
+static void RB_GlowDrawSubviews( const viewDef_t *viewDef, const viewDef_t *glowView, const idScreenRect &scissor, int depth ) {
+	if ( depth >= GLOW_SUBVIEW_DEPTH ) {
+		return;
+	}
+	for ( int child = 0; child <= viewDef->numDirectSubviews; child++ ) {
+		const viewDef_t *sub = RB_GlowChildView( viewDef, child );
+		if ( sub == NULL ) {
+			continue;
+		}
+		idScreenRect subScissor = sub->scissor;
+		subScissor.Intersect( scissor );
+		if ( subScissor.IsEmpty() ) {
+			continue;
+		}
+		RB_GlowDrawSubviews( sub, glowView, subScissor, depth + 1 );
+		viewDef_t subGlowView = *sub;
+		subGlowView.isGlowView = true;
+		subGlowView.viewport = glowView->viewport;
+		subGlowView.scissor = subScissor;
+		backEnd.viewDef = &subGlowView;
+		RB_BeginDrawingView();
+		RB_STD_FillDepthBuffer( (drawSurf_t **)sub->drawSurfs, sub->numDrawSurfs );
+		glStencilFunc( GL_ALWAYS, 128, 255 );
+		RB_STD_DrawShaderPasses( (drawSurf_t **)sub->drawSurfs, sub->numDrawSurfs );
+	}
+}
+
 static void RB_STD_DrawGlowView( const viewDef_t *sourceView ) {
 	drawSurf_t **drawSurfs = (drawSurf_t **)&backEnd.viewDef->drawSurfs[0];
 	const int numDrawSurfs = backEnd.viewDef->numDrawSurfs;
@@ -13777,22 +13840,18 @@ static void RB_STD_DrawGlowView( const viewDef_t *sourceView ) {
 	glClearColor( 0, 0, 0, 1 );
 	glClear( GL_COLOR_BUFFER_BIT );
 
-	// Retail's glow view is a full re-render, so its skybox subview draws its
-	// own glowStage stages first (game/dmshuttle1's light cones tint the sky
-	// through the window). The view's depth fill below keeps the colour behind
-	// its skyboxportal surfaces and paints the rest black, as in the scene.
-	const viewDef_t *sky = RB_GlowSkyboxSubview( sourceView );
-	if ( sky != NULL ) {
+	// Retail renders every view's glow into one image before it draws any
+	// view, subviews first: the skybox, then the direct portals and mirrors
+	// (R_RenderView and RB_ExecuteBackEndCommands in the 1.4 Mac build).
+	// RB_BeginDrawingView clears only depth and stencil, and a view's depth
+	// fill paints its surfaces black but keeps the colour behind its subview
+	// surfaces, so a subview's glow shows through the surface that shows it:
+	// game/dmshuttle1's light cones tint the sky through the window, and a
+	// portal's far side glows through the portal. The view's own fill below
+	// does the same.
+	if ( RB_GlowSubviewsHaveGlowStages( sourceView, 0 ) ) {
 		const viewDef_t *glowView = backEnd.viewDef;
-		viewDef_t skyGlowView = *sky;
-		skyGlowView.isGlowView = true;
-		skyGlowView.viewport = glowView->viewport;
-		skyGlowView.scissor = glowView->scissor;
-		backEnd.viewDef = &skyGlowView;
-		RB_BeginDrawingView();
-		RB_STD_FillDepthBuffer( (drawSurf_t **)sky->drawSurfs, sky->numDrawSurfs );
-		glStencilFunc( GL_ALWAYS, 128, 255 );
-		RB_STD_DrawShaderPasses( (drawSurf_t **)sky->drawSurfs, sky->numDrawSurfs );
+		RB_GlowDrawSubviews( sourceView, glowView, glowView->scissor, 0 );
 		backEnd.viewDef = glowView;
 		RB_BeginDrawingView();
 	}
@@ -13805,9 +13864,7 @@ static void RB_STD_GlowOverlay( void ) {
 	if ( !RB_GlowEnabledForCurrentView() ) {
 		return;
 	}
-	const viewDef_t *skyboxSubview = RB_GlowSkyboxSubview( backEnd.viewDef );
-	if ( !RB_GlowViewHasGlowStages( backEnd.viewDef )
-			&& ( skyboxSubview == NULL || !RB_GlowViewHasGlowStages( skyboxSubview ) ) ) {
+	if ( !RB_GlowViewHasGlowStages( backEnd.viewDef ) && !RB_GlowSubviewsHaveGlowStages( backEnd.viewDef, 0 ) ) {
 		return;
 	}
 	RB_LogComment( "---------- RB_STD_GlowOverlay ----------\n" );

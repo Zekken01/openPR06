@@ -12,6 +12,15 @@ OpenGL's glow view also draws the view's skybox subview's glow stages first,
 as retail's full re-render does (RB_STD_DrawGlowView). Vulkan drew only the
 view's own surfaces, so a sky seen through skybox portals (game/lotab) lacked
 its glow. Verified in windowed runs on 2026-12-10.
+
+Retail renders every view's glow into one image before it draws any view,
+subviews first, and a view's depth fill keeps the colour behind its subview
+surfaces (R_RenderView, RB_ExecuteBackEndCommands and RB_T_FillDepthBuffer in
+the 1.4 Mac build). So the glow of a direct portal or mirror view shows
+through the surface that shows it. Both back ends drew only the sky's: the
+lights and the hologram seen through the Thin Thing's portal in game/salvage
+had no bloom. The frontend now records each view's direct subviews, and both
+glow views walk the sky, then those, deepest first.
 """
 from __future__ import annotations
 
@@ -59,29 +68,67 @@ def main() -> None:
     # OpenGL's glow images are 8-bit: every read of them is clamped
     require(shader, "return clamp( texture( Source, uv ).rgb, vec3( 0.0 ), vec3( 1.0 ) );", "post_glow.frag")
 
-    # the skybox subview's glow stages, under the view's own depth fill
+    # the subviews' glow stages, each under its own fill, then the view's own
     executor = read("src/renderer/Vulkan/vk_GuiExecutor.cpp")
+    subview = read("src/renderer/tr_subview.cpp")
+    require(subview, "tr.viewDef->numDirectSubviews = 0;", "R_GenerateSubViews")
+    require(subview, "tr.viewDef->directSubviews[ tr.viewDef->numDirectSubviews++ ] = parms;",
+            "R_GenerateSurfaceSubview")
+
     gl_view = function_body(draw, "static void RB_STD_DrawGlowView")
-    require(gl_view, "const viewDef_t *sky = RB_GlowSkyboxSubview( sourceView );", "RB_STD_DrawGlowView")
+    require(gl_view, "if ( RB_GlowSubviewsHaveGlowStages( sourceView, 0 ) ) {", "RB_STD_DrawGlowView")
+    require(gl_view, "RB_GlowDrawSubviews( sourceView, glowView, glowView->scissor, 0 );", "RB_STD_DrawGlowView")
     require(gl_view, "RB_STD_FillDepthBuffer( drawSurfs, numDrawSurfs );", "RB_STD_DrawGlowView")
-    gl_sky = function_body(draw, "static const viewDef_t *RB_GlowSkyboxSubview")
-    vk_sky = function_body(executor, "static const viewDef_t *VK_Exec_GlowSkyboxSubview")
+    if gl_view.index("RB_GlowDrawSubviews(") > gl_view.index("RB_STD_FillDepthBuffer( drawSurfs, numDrawSurfs );"):
+        raise AssertionError("RB_STD_DrawGlowView must draw the subviews' glow before the view's own fill")
+
     sky_test = "sky == NULL || sky->superView != viewDef || sky->drawSurfs == NULL || sky->numDrawSurfs <= 0"
-    require(gl_sky, sky_test, "RB_GlowSkyboxSubview")
-    require(vk_sky, sky_test, "VK_Exec_GlowSkyboxSubview")
+    direct_test = "sub == NULL || sub->superView != viewDef || sub->drawSurfs == NULL || sub->numDrawSurfs <= 0"
+    for prefix, src in (("RB_Glow", draw), ("VK_Exec_Glow", executor)):
+        require(function_body(src, "static const viewDef_t *%sSkyboxSubview" % prefix), sky_test,
+                prefix + "SkyboxSubview")
+        direct = function_body(src, "static const viewDef_t *%sDirectSubview" % prefix)
+        require(direct, direct_test, prefix + "DirectSubview")
+        require(direct, "!sub->viewport.Equals( viewDef->viewport )", prefix + "DirectSubview")
+        child = function_body(src, "static const viewDef_t *%sChildView" % prefix)
+        require(child, "return child == 0 ? %sSkyboxSubview( viewDef ) : %sDirectSubview( viewDef, child - 1 );"
+                % (prefix, prefix), prefix + "ChildView")
+
+    gl_walk = function_body(draw, "static void RB_GlowDrawSubviews")
+    for token in (
+        "subScissor.Intersect( scissor );",
+        "RB_GlowDrawSubviews( sub, glowView, subScissor, depth + 1 );",
+        "subGlowView.isGlowView = true;",
+        "subGlowView.viewport = glowView->viewport;",
+        "RB_STD_FillDepthBuffer( (drawSurf_t **)sub->drawSurfs, sub->numDrawSurfs );",
+        "RB_STD_DrawShaderPasses( (drawSurf_t **)sub->drawSurfs, sub->numDrawSurfs );",
+    ):
+        require(gl_walk, token, "RB_GlowDrawSubviews")
+    if gl_walk.index("RB_GlowDrawSubviews( sub,") > gl_walk.index("RB_STD_FillDepthBuffer("):
+        raise AssertionError("RB_GlowDrawSubviews must draw a subview's own subviews first")
+
+    vk_walk = function_body(executor, "static void VK_Exec_DrawGlowSubviews")
+    for token in (
+        "subScissor.Intersect( scissor );",
+        "VK_Exec_DrawGlowSubviews( sub, outerView, subScissor, sceneViewport, depth + 1 );",
+        "subGlowView.viewport = outerView->viewport;",
+        "if ( VK_Exec_DrawWorldDepth( &subGlowView, VK_Exec_GlowFillAll, true ) ) {",
+        "VK_Exec_DrawGlowStages( &subGlowView, sub, sceneViewport );",
+    ):
+        require(vk_walk, token, "VK_Exec_DrawGlowSubviews")
+    if vk_walk.index("VK_Exec_DrawGlowSubviews( sub,") > vk_walk.index("VK_Exec_DrawWorldDepth("):
+        raise AssertionError("VK_Exec_DrawGlowSubviews must draw a subview's own subviews first")
+
     overlay = function_body(executor, "static bool VK_Exec_DrawGlowOverlay")
     for token in (
-        "const viewDef_t *sky = VK_Exec_GlowSkyboxSubview( viewDef );",
-        "const bool skyGlow = sky != NULL && VK_Exec_ViewHasGlowStages( sky );",
-        "skyGlowView.viewport = viewDef->viewport;",
-        "if ( VK_Exec_DrawWorldDepth( &skyGlowView, VK_Exec_GlowFillAll ) ) {",
-        "VK_Exec_DrawGlowStages( &skyGlowView, sky, sceneViewport );",
+        "const bool subviewGlow = VK_Exec_GlowSubviewsHaveGlowStages( viewDef, 0 );",
+        "VK_Exec_DrawGlowSubviews( viewDef, viewDef, viewDef->scissor, sceneViewport, 0 );",
         "(void)VK_Exec_DrawWorldDepth( viewDef, VK_Exec_GlowFillAll, true );",
         "VK_Exec_DrawGlowStages( viewDef, viewDef, sceneViewport );",
     ):
         require(overlay, token, "VK_Exec_DrawGlowOverlay")
-    if overlay.index("VK_Exec_DrawGlowStages( &skyGlowView") > overlay.index("VK_Exec_DrawGlowStages( viewDef, viewDef"):
-        raise AssertionError("VK_Exec_DrawGlowOverlay must draw the sky's glow before the view's own")
+    if overlay.index("VK_Exec_DrawGlowSubviews(") > overlay.index("VK_Exec_DrawGlowStages( viewDef, viewDef"):
+        raise AssertionError("VK_Exec_DrawGlowOverlay must draw the subviews' glow before the view's own")
     # the refill paints black but keeps the subview surfaces' colour (RB_STD_FillDepthBuffer)
     depth = function_body(executor, "bool VK_Exec_DrawWorldDepth(")
     require(depth, "VK_Exec_FillDepthSurface( cmd, slot, viewDef, drawSurf, fbHeight, fill, !writeColor );",

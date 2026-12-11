@@ -403,6 +403,9 @@ ID_INLINE bool R_SpaceWindsReflected( const viewEntity_t *space ) {
 const int	MAX_CLIP_PLANES	= 1;				// we may expand this to six for some subview issues
 
 // viewDefs are allocated on the frame temporary stack memory
+// direct subviews a view keeps for its glow overlay; more are drawn but not glowed
+#define MAX_GLOW_DIRECT_SUBVIEWS	8
+
 typedef struct viewDef_s {
 	bool frameSnapshot;
 	bool lightGridAvailable;
@@ -491,10 +494,14 @@ typedef struct viewDef_s {
 
 	struct viewDef_s *	superView;				// never go into an infinite subview loop 
 	struct drawSurf_s *	subviewSurface;
-	// the skybox portal view drawn under this one, set by R_GenerateSubViews;
-	// the glow overlay redraws its glowStage stages, as retail Prey's glow
-	// view, a full re-render, regenerated its subviews
+	// the skybox portal view drawn under this one, and the direct portal and
+	// mirror views drawn over it, in the order R_GenerateSubViews made them.
+	// Retail renders every view's glow into one image before it draws any
+	// view, subviews first; the glow overlay redraws their glowStage stages
+	// under this view's own (RB_STD_DrawGlowView)
 	const struct viewDef_s *skyboxSubview;
+	const struct viewDef_s *directSubviews[MAX_GLOW_DIRECT_SUBVIEWS];
+	int					numDirectSubviews;
 
 	// drawSurfs are the visible surfaces of the viewEntities, sorted
 	// by the material sort parameter

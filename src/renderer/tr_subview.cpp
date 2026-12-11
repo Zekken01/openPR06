@@ -937,6 +937,8 @@ bool	R_GenerateSurfaceSubview( drawSurf_t *drawSurf ) {
 	R_RenderView( parms );
 	if ( skyboxPortal ) {
 		tr.viewDef->skyboxSubview = parms;
+	} else if ( tr.viewDef->numDirectSubviews < MAX_GLOW_DIRECT_SUBVIEWS ) {
+		tr.viewDef->directSubviews[ tr.viewDef->numDirectSubviews++ ] = parms;
 	}
 	return true;
 }
@@ -982,8 +984,9 @@ static subviewPass_t R_SubviewPassForMaterial( const idMaterial *shader ) {
 }
 
 bool R_GenerateSubViews( void ) {
-	// a subview starts as a copy of its parent; its own sky is set below
+	// a subview starts as a copy of its parent; its own subviews are set below
 	tr.viewDef->skyboxSubview = NULL;
+	tr.viewDef->numDirectSubviews = 0;
 
 	// for testing the performance hit, or when no surface in this view has a subview
 	if ( r_skipSubviews.GetBool() || !tr.viewDef->hasSubviewSurfaces ) {

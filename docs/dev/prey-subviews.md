@@ -200,6 +200,24 @@ the map (`game/feedingtowera`) or a cinematic that never ends
 
 All seven cases matched between OpenGL and Vulkan on 11 November 2026. The last three were added on 21 November 2026 with the clip plane and game portals. On 22 November 2026 the mirror, the self-facing portal and the glow portal matched again with the alpha-notch clip removed; before that, OpenGL drew neither Tommy nor alpha-tested decals in them. The side-on portal case was added on 28 November 2026 and checked on both backends.
 
+## Glow through subviews
+
+Retail renders the glow of every view into one image before it draws any
+view, subviews first: the skybox, then the direct portals and mirrors
+(`R_RenderView` and `RB_ExecuteBackEndCommands` in the 1.4 Mac build). Its
+`RB_BeginDrawingView` clears only depth and stencil, and its depth fill paints
+a view's surfaces black but modulates under the view's subview surfaces. So a
+subview's glow shows through the surface that shows it.
+
+The frontend records each view's sky and up to eight direct subviews
+(`skyboxSubview`, `directSubviews`). `RB_STD_DrawGlowView` and
+`VK_Exec_DrawGlowOverlay` draw their glow stages first, deepest first, each
+under its own depth fill, then the view's own fill and stages. Retail renders
+each subview's glow over the whole view, so one portal's glow could show
+behind another's surface; here each subview draws inside its own scissor.
+Until 10 December 2026 only the sky's glow was drawn: the lights seen through
+the Thin Thing's portal in `game/salvage` had no bloom.
+
 ## Known gaps
 
 None known. The glow stages used to differ between OpenGL and Vulkan: Vulkan
