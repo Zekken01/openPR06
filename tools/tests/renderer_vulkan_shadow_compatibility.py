@@ -8365,7 +8365,11 @@ def validate_map_investigation_repairs() -> None:
     material = read("src/renderer/Material.cpp")
     for directive in ('else if ( !token.Icmp( "noShadows" ) )',
                       # openPR06: Prey groups its decal/scorch/overlay macros in one branch.
-                      'else if ( !token.Icmp( "DECAL_MACRO" ) || !token.Icmp( "DECAL_ALPHATEST_MACRO" ) ||'):
+                      'else if ( !token.Icmp( "DECAL_MACRO" ) || !token.Icmp( "DECAL_ALPHATEST_MACRO" ) ||',
+                      # twoSided/backSided imply noShadows in PREY.exe for every coverage,
+                      # so translucent casting must not override them either.
+                      'else if ( !token.Icmp( "twoSided" ) )',
+                      'else if ( !token.Icmp( "backSided" ) )'):
         policy = braced_body(material, directive, "authored shadow opt-out")
         require(policy, "MF_NOSHADOWS | MF_NOSHADOWS_EXPLICIT", "authored shadow opt-out provenance")
     stencil_policy = braced_body(interaction, "static bool R_TranslucentStencilCasterEligible(",

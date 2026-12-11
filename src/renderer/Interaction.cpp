@@ -489,9 +489,11 @@ static bool R_ShadowMapShaderCanCastStencilParityTranslucent( const idMaterial *
 static bool R_ShadowMapExplicitNoShadowsSelfTest( void ) {
 	static const char *directives[] = {
 		"translucent", "translucent noShadows", "translucent DECAL_MACRO",
-		"translucent noShadows forceShadows", "translucent forceShadows noShadows"
+		"translucent noShadows forceShadows", "translucent forceShadows noShadows",
+		"translucent twoSided", "translucent backSided"
 	};
-	for ( int test = 0; test < 5; ++test ) {
+	const int numDirectives = sizeof( directives ) / sizeof( directives[0] );
+	for ( int test = 0; test < numDirectives; ++test ) {
 		idDecl *decl = declManager->AllocateDecl( DECL_MATERIAL );
 		if ( decl == NULL ) {
 			return false;
@@ -500,7 +502,7 @@ static bool R_ShadowMapExplicitNoShadowsSelfTest( void ) {
 		char source[256];
 		idStr::snPrintf( source, sizeof( source ),
 			"material _shadow_noShadows_selftest { %s { blend diffusemap map _white } }", directives[test] );
-		const bool blocked = test == 1 || test == 2;
+		const bool blocked = test == 1 || test == 2 || test >= 5;
 		const bool ok = material->Parse( source, static_cast<int>( strlen( source ) ) ) &&
 			material->Coverage() == MC_TRANSLUCENT &&
 			material->TestMaterialFlag( MF_NOSHADOWS ) &&
@@ -508,14 +510,14 @@ static bool R_ShadowMapExplicitNoShadowsSelfTest( void ) {
 			R_TranslucentStencilCasterEligible( material, true ) == !blocked &&
 			!R_TranslucentStencilCasterEligible( material, false ) &&
 			R_ShadowMapShaderCanCastTranslucent( material ) == !blocked &&
-			material->SurfaceCastsShadow() == ( test >= 3 );
+			material->SurfaceCastsShadow() == ( test == 3 || test == 4 );
 		DeclManager_FreeAllocatedDecl( decl );
 		if ( !ok ) {
 			common->Printf( "ShadowMap explicit noShadows self-test failed: %s\n", directives[test] );
 			return false;
 		}
 	}
-	common->Printf( "ShadowMap explicit noShadows self-test passed: 5 parsed material policies\n" );
+	common->Printf( "ShadowMap explicit noShadows self-test passed: %d parsed material policies\n", numDirectives );
 	return true;
 }
 

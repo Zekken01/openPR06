@@ -4499,14 +4499,17 @@ void idMaterial::ParseMaterial( idLexer &src ) {
 			// volume would be coplanar with the surface, giving depth fighting
 			// we could make this no-self-shadows, but it may be more important
 			// to receive shadows from no-self-shadow monsters
-			SetMaterialFlag( MF_NOSHADOWS );
+			// openPR06: the opt-out is authored, so translucent casting
+			// (r_stencilTranslucentShadows) honours it as retail does: a twoSided
+			// surface never casts in PREY.exe, translucent or not.
+			SetMaterialFlag( MF_NOSHADOWS | MF_NOSHADOWS_EXPLICIT );
 		}
 		// backSided
 		else if ( !token.Icmp( "backSided" ) ) {
 			cullType = CT_BACK_SIDED;
 			// the shadow code doesn't handle this, so just disable shadows.
 			// We could fix this in the future if there was a need.
-			SetMaterialFlag( MF_NOSHADOWS );
+			SetMaterialFlag( MF_NOSHADOWS | MF_NOSHADOWS_EXPLICIT );
 		}
 		// foglight
 		else if ( !token.Icmp( "fogLight" ) ) {

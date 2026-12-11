@@ -533,7 +533,7 @@ typedef enum {
 	MF_EDITOR_VISIBLE = BIT(6),	// in use (visible) per editor
 	MF_SKY = BIT(7),
 	MF_NEED_CURRENT_RENDER = BIT(8),
-	MF_NOSHADOWS_EXPLICIT = BIT(9) // authored noShadows/DECAL_MACRO, not inferred from translucent coverage
+	MF_NOSHADOWS_EXPLICIT = BIT(9) // authored noShadows/DECAL_MACRO/twoSided/backSided, not inferred from translucent coverage
 } materialFlags_t;
 
 // contents flags, NOTE: make sure to keep the defines in doom_defs.script up to date with these!
